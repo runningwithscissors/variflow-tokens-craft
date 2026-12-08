@@ -85,7 +85,7 @@ counts down a trial: every page, command and template function works the same on
 
 ## Support
 
-- This guide online: [gobison.digital/docs/variflow-tokens-craft](https://gobison.digital/docs/variflow-tokens-craft).
+- This guide online: [gobison.digital/docs-craft/variflow-tokens-craft](https://gobison.digital/docs-craft/variflow-tokens-craft).
 - Help and questions: [gobison.digital/support](https://gobison.digital/support) or
   [jon@gobison.digital](mailto:jon@gobison.digital).
 - Version history: [CHANGELOG.md](CHANGELOG.md).
