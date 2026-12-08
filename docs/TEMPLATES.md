@@ -28,6 +28,56 @@ The stylesheet declares every token on `:root`, then one block per scheme. Each 
 (`variflow.tokens`, `variflow.schemes`, and `variflow.variants` when the token file has
 [component variants](#component-variants)), so your own CSS wins without fighting specificity.
 
+## Tailwind CSS
+
+Variflow can give Tailwind CSS v4 your tokens as its theme, so `bg-action-primary`, `p-md`,
+`text-lg` and `rounded-pill` are utilities. Set a file in `config/variflow.php`:
+
+```php
+return [
+    'tailwindFile' => '@root/src/css/variflow.css',
+];
+```
+
+Every build writes the theme there. Import it after Tailwind in your stylesheet:
+
+```css
+@import "tailwindcss";
+@import "./variflow.css";
+```
+
+Keep `{{ variflowCss() }}` in your layout: the utilities use Variflow's CSS variables
+(`bg-action-primary` is `background-color: var(--vf-color-action-primary)`).
+
+- **Schemes and variants work.** A utility inside `data-vf-scheme="dark"` takes the dark value,
+  because the variable changes, not the class.
+- **New values need no Tailwind build.** The file changes only when tokens are added, renamed or
+  removed, so commit it and let your front-end build pick it up like any other source file. A
+  build with the same tokens leaves it alone.
+- **Tailwind's own values stay** (`bg-red-500`, `p-4`). To keep to your tokens, set
+  `'tailwindDefaults' => 'replace'`: then only tokens get utilities wherever you have tokens of
+  that kind (colours, spacing, font sizes and so on), and Tailwind keeps its own everywhere else.
+- **Several sites:** `{site}` in the path is the site's handle
+  (`'@root/src/css/{site}.variflow.css'`), or set `tailwindFile` per site under `sites`.
+
+| Tokens | Tailwind | Example utility |
+|---|---|---|
+| Colours | `--color-*` | `color.action.primary` → `bg-action-primary` |
+| `space.*`, `spacing.*` | `--spacing-*` | `space.md` → `p-md`, `gap-md` |
+| `font.size.*` | `--text-*` | `font.size.lg` → `text-lg` |
+| Typography tokens | `--text-*`, with line height, weight and letter spacing | `typography.body` → `text-body` |
+| Font families, weights | `--font-*`, `--font-weight-*` | `font-body`, `font-bold` |
+| `line-height.*`, `letter-spacing.*` | `--leading-*`, `--tracking-*` | `leading-tight` |
+| `radius.*`, `shadow.*` | `--radius-*`, `--shadow-*` | `rounded-pill`, `shadow-md` |
+| `breakpoint.*` | `--breakpoint-*` | `md:p-xl` |
+| `container.*`, `grid.container.*` | `--container-*` | `max-w-wide` |
+| Easing | `--ease-*` | `ease-out` |
+
+The start of the name is dropped (`font.size.lg` is `text-lg`). Component-tier tokens stay out:
+they belong in your components' CSS. A breakpoint is written as its value, because media queries
+can't read variables, so it needs a plain length (`760px`, `48rem`). A token that would take a name
+another token already has is left out, and the file's opening comment says which.
+
 ## Layouts
 
 When the token file has a [grid and layout presets](TOKEN-FILES.md#grid-and-layout-presets), a

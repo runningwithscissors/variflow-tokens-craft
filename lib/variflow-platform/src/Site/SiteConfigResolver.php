@@ -31,6 +31,10 @@ final class SiteConfigResolver
         'keep_builds' => 5,
         // 1.5.0: soften, off or none; null leaves it to the token file (motion › reducedMotion).
         'reduced_motion' => null,
+        // Tailwind CSS v4: a .css path each build writes the theme to ("{site}" = the site's short
+        // name), or null for none; "keep" adds tokens beside Tailwind's defaults, "replace" removes them.
+        'tailwind_file' => null,
+        'tailwind_defaults' => 'keep',
     ];
 
     /** The settings the CP may store (variflow_settings keys, without the "cp_" prefix). */
@@ -145,6 +149,21 @@ final class SiteConfigResolver
             $reducedMotion = null;
         }
 
+        $tailwindFile = $get('tailwind_file');
+        $tailwindFile = $tailwindFile === null || $tailwindFile === '' || $tailwindFile === false ? null : trim((string) $tailwindFile);
+        if ($tailwindFile !== null) {
+            $tailwindFile = $this->absolute(str_replace('{site}', $shortName, $tailwindFile), $sitePath);
+            if (! str_ends_with(strtolower($tailwindFile), '.css')) {
+                $problems[] = sprintf('%s must be a path to a .css file; it is "%s".', $this->key('tailwind_file'), $tailwindFile);
+                $tailwindFile = null;
+            }
+        }
+        $tailwindDefaults = strtolower(trim((string) ($get('tailwind_defaults') ?? 'keep')));
+        if (! in_array($tailwindDefaults, ['keep', 'replace'], true)) {
+            $problems[] = sprintf('%s must be "keep" or "replace"; it is "%s".', $this->key('tailwind_defaults'), $tailwindDefaults);
+            $tailwindDefaults = 'keep';
+        }
+
         return new SiteConfig(
             $siteId,
             $shortName,
@@ -162,6 +181,8 @@ final class SiteConfigResolver
             rtrim($webroot ?? $sitePath, '/'),
             $baseUrl,
             $reducedMotion,
+            $tailwindFile,
+            $tailwindDefaults === 'replace',
         );
     }
 

@@ -164,7 +164,7 @@ Both are in [Retrofitting a site](RETROFITTING.md) and
 ## Settings
 
 - **Read-only:** what `config/variflow.php` sets: the token file, base file, prefix, output
-  folder, output URL and framework maps. They come from the config file only, because they differ
+  folder, output URL, Tailwind theme file and framework maps. They come from the config file only, because they differ
   between local, staging and production while the database travels between them. Each has a
   **Copy** button for its config line (`'tokensFile' => '…',`).
 - **Editable per site:**

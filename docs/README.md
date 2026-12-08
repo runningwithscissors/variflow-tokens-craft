@@ -27,6 +27,9 @@ Change the token file, build, and every entry follows.
     draft token file;
   - convert Plain Text, Dropdown, Radio Buttons and Color fields to Variflow Token fields, with
     a review of every value and Undo.
+- **Tailwind CSS v4:** each build can write your tokens as a Tailwind theme, so
+  `bg-action-primary` and `p-md` are utilities that follow schemes and rebuilds.
+  [Tailwind CSS](TEMPLATES.md#tailwind-css)
 - **Framework maps:** a Bootstrap 5.3 preset sets Bootstrap's own variables from your tokens.
 - **Grid and layout presets:** define the grid (columns, gutter, containers, breakpoints) and
   layout presets in the token file; an opt-in layout stylesheet renders them, with their reflow,

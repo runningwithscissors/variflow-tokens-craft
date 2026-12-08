@@ -342,6 +342,8 @@ class CpController extends Controller
                 // The setting names the parent folder; each site builds into <folder>/<handle>.
                 ['variflow_cp_set_output', $key('output_dir'), $this->relative(dirname($site->outputDir)), is_dir($site->outputDir)],
                 ['variflow_cp_set_output_url', $key('output_url'), substr($site->outputUrl, 0, -strlen('/' . rawurlencode($site->shortName))), null],
+                ['variflow_cp_set_tailwind', $key('tailwind_file'), $site->tailwindFile === null ? null : $this->relative($site->tailwindFile), $site->tailwindFile === null ? null : is_file($site->tailwindFile)],
+                ['variflow_cp_set_tailwind_defaults', $key('tailwind_defaults'), $site->tailwindReplace ? 'replace' : 'keep', null],
             ],
             'maps' => array_map(fn (string $path) => str_contains($path, '/lib/variflow-core/maps/') ? basename($path, '.map.json') : $this->relative($path), $site->maps),
             'values' => [

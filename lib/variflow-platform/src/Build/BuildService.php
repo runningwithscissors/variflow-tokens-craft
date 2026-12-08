@@ -6,6 +6,7 @@ use BisonDigital\Variflow\Core\Compile\CompileOptions;
 use BisonDigital\Variflow\Core\Compile\CompileRefused;
 use BisonDigital\Variflow\Core\Compile\FrameworkMap;
 use BisonDigital\Variflow\Core\Compile\MapPlanner;
+use BisonDigital\Variflow\Core\Compile\TailwindTheme;
 use BisonDigital\Variflow\Core\Diff\Diff;
 use BisonDigital\Variflow\Core\Exception\InvalidTokenFile;
 use BisonDigital\Variflow\Core\Model\TokenSet;
@@ -100,12 +101,13 @@ final class BuildService
             $this->store->makeLive($site->siteId, (int) $build->id);
             $now = $this->store->find((int) $build->id) ?? $build;
             $this->published($now);
+            $tailwind = $this->tailwind($site, $this->files->read($site->path((string) $now->manifestFile)));
 
             return new BuildResult(
                 BuildResult::ROLLED_BACK,
                 $site->shortName,
                 $now,
-                messages: [sprintf('Build #%d is live again%s.', $build->id, $live === null ? '' : sprintf(' (replacing #%d)', $live->id))],
+                messages: [sprintf('Build #%d is live again%s.', $build->id, $live === null ? '' : sprintf(' (replacing #%d)', $live->id)), ...$tailwind],
                 cssUrl: $site->url((string) $now->cssFile),
             );
         });
@@ -237,7 +239,7 @@ final class BuildService
                 $message = sprintf('Unchanged: the output matches live build #%d (%s). Its files were missing from the output folder; wrote them again.', $live->id, $compiled->hash);
             }
 
-            return new BuildResult(BuildResult::UNCHANGED, $site->shortName, $live, $report, $diff, [$message], $site->url((string) $live->cssFile), $compiled->notes);
+            return new BuildResult(BuildResult::UNCHANGED, $site->shortName, $live, $report, $diff, [$message, ...$this->tailwind($site, $compiled->manifestJson)], $site->url((string) $live->cssFile), $compiled->notes);
         }
 
         // 6. Write. A write failure leaves the live build alone.
@@ -255,6 +257,7 @@ final class BuildService
         // 8. Prune. 9. Hook.
         $this->prune($site);
         $this->published($record);
+        $tailwind = $this->tailwind($site, $compiled->manifestJson);
 
         $warnings = count($report->warnings());
 
@@ -264,7 +267,7 @@ final class BuildService
             $record,
             $report,
             $diff,
-            [sprintf('Published build #%d (%s)%s.', $id, $compiled->hash, $warnings === 0 ? '' : sprintf(' with %d warning%s', $warnings, $warnings === 1 ? '' : 's'))],
+            [sprintf('Published build #%d (%s)%s.', $id, $compiled->hash, $warnings === 0 ? '' : sprintf(' with %d warning%s', $warnings, $warnings === 1 ? '' : 's')), ...$tailwind],
             $site->url($compiled->cssFileName),
             $compiled->notes,
         );
@@ -285,6 +288,34 @@ final class BuildService
             $this->files->write($site->path($compiled->motionFileName), $compiled->motionCss);
             $this->files->write($site->path($compiled->motionScriptFileName), (string) $compiled->motionJs);
         }
+    }
+
+    /**
+     * The Tailwind CSS v4 theme for the live build, written to the site's Tailwind file when it set
+     * one and the file differs. Runs after publishing, so a failure is reported, not a failed build.
+     *
+     * @return list<string> what happened, for the build's messages; nothing when there's nothing to say
+     */
+    private function tailwind(SiteConfig $site, ?string $manifestJson): array
+    {
+        if ($site->tailwindFile === null) {
+            return [];
+        }
+        $manifest = $manifestJson === null ? null : json_decode($manifestJson, true);
+        if (! is_array($manifest)) {
+            return ['Couldn\'t write the Tailwind theme: the build\'s manifest is missing.'];
+        }
+        $css = (new TailwindTheme($manifest))->css($site->tailwindReplace);
+        if ($this->files->read($site->tailwindFile) === $css) {
+            return [];
+        }
+        try {
+            $this->files->replace($site->tailwindFile, $css);
+        } catch (\RuntimeException $e) {
+            return ['Couldn\'t write the Tailwind theme: ' . $e->getMessage()];
+        }
+
+        return [sprintf('Wrote the Tailwind theme to %s.', $site->tailwindFile)];
     }
 
     private function diffAgainst(?BuildRecord $live, SiteConfig $site, TokenSet $set, UsageProvider $usage): ?Diff

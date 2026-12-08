@@ -12,6 +12,8 @@ final class SiteConfig
      * @param string|null $webroot  the site's base path, absolute: where "/…" asset paths live (1.4.0)
      * @param string|null $siteUrl  the site's base URL, which "/…" asset paths are appended to (1.4.0)
      * @param string|null $reducedMotion soften, off or none: overrides the token file's reducedMotion (1.5.0); null = the file's
+     * @param string|null $tailwindFile  where each build writes the Tailwind CSS v4 theme (TailwindTheme), absolute; null = not written
+     * @param bool        $tailwindReplace the theme removes Tailwind's own values in the namespaces tokens fill
      */
     public function __construct(
         public readonly int $siteId,
@@ -30,6 +32,8 @@ final class SiteConfig
         public readonly ?string $webroot = null,
         public readonly ?string $siteUrl = null,
         public readonly ?string $reducedMotion = null,
+        public readonly ?string $tailwindFile = null,
+        public readonly bool $tailwindReplace = false,
     ) {
     }
 

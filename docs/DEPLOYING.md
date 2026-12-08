@@ -33,6 +33,7 @@ its own token file.
 | **Project config** | Variflow Token fields and their settings, the plugin's installed state, user group permissions |
 | **The database** | Builds and their history, the usage index, queued changes, conversions, and the Settings page's per-site values |
 | **The output folder** | The built CSS and manifests, per environment |
+| **Your repository, written by builds** | The Tailwind theme, when `tailwindFile` is set ([Tailwind CSS](TEMPLATES.md#tailwind-css)) |
 
 So:
 - **Field changes** (new Variflow fields, a converted field's new type) are made in development

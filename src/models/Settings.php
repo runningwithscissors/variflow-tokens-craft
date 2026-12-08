@@ -44,6 +44,15 @@ class Settings extends Model
     /** Reduced motion for the motion presets (1.5.0): soften, off or none. Null: the token file's reducedMotion (soften by default). */
     public ?string $reducedMotion = null;
 
+    /**
+     * Tailwind CSS v4: a .css file each build writes the tokens to as a theme, for your stylesheet
+     * to import after Tailwind ("@root/src/css/variflow.css"; "{site}" is the site's handle). Null: none.
+     */
+    public ?string $tailwindFile = null;
+
+    /** "keep" (the default) adds tokens beside Tailwind's own values; "replace" leaves only tokens where they exist. */
+    public ?string $tailwindDefaults = null;
+
     /** @var array<string, array<string, mixed>> Per-site overrides, keyed by site handle, with the same keys. */
     public array $sites = [];
 
@@ -56,7 +65,7 @@ class Settings extends Model
     public function configured(): array
     {
         $out = [];
-        foreach (['tokensFile', 'baseTokensFile', 'prefix', 'outputDir', 'outputUrl', 'maps', 'autoBuild', 'contrastStrict', 'keepBuilds', 'reducedMotion', 'sites'] as $key) {
+        foreach (['tokensFile', 'baseTokensFile', 'prefix', 'outputDir', 'outputUrl', 'maps', 'autoBuild', 'contrastStrict', 'keepBuilds', 'reducedMotion', 'tailwindFile', 'tailwindDefaults', 'sites'] as $key) {
             $value = $this->$key;
             if ($value !== null && $value !== '' && $value !== []) {
                 $out[$key] = $value;

@@ -336,6 +336,8 @@ return array (
   'variflow_cp_set_prefix' => 'CSS prefix',
   'variflow_cp_set_output' => 'Output folder',
   'variflow_cp_set_output_url' => 'Output URL',
+  'variflow_cp_set_tailwind' => 'Tailwind theme',
+  'variflow_cp_set_tailwind_defaults' => 'Tailwind defaults',
   'variflow_cp_not_set' => 'Not set',
   'variflow_cp_set_builds' => 'Builds',
   'variflow_cp_set_auto' => 'Automatic builds',

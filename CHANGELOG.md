@@ -23,6 +23,10 @@ for ExpressionEngine does, with Craft's commands, Twig functions, field and cont
   hidden without the script.
 - Assets: an asset's URL, an `<img>` with its alt text, or inline SVG, refusing SVG that could run
   script.
+- Tailwind CSS v4: set `tailwindFile` and every build writes your tokens as a Tailwind theme, so
+  `bg-action-primary`, `p-md` and `text-lg` are utilities that follow schemes and rebuilds.
+  `tailwindDefaults` keeps Tailwind's own values beside them or replaces them. See
+  [Tailwind CSS](TEMPLATES.md#tailwind-css).
 
 ### The Variflow Token field
 - Editors pick colours, spacing, type, schemes, variants and motion from a visual picker of the
