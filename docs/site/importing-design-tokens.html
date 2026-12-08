@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Figma, Tokens Studio or Sketch · Variflow Tokens for Craft</title>
+<meta name="description" content="Import a design system; its modes become schemes.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html" aria-current="page">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>From Figma, Tokens Studio or Sketch</h1>
+    <article class="prose">
+<p>Your design system already lives in Figma, as variables with modes (Light, Dark, Brand…), or in
+Tokens Studio, as token sets and themes. Variflow calls modes <strong>schemes</strong>. Import turns an export
+into a token file with one scheme per mode: export, import, build, with no JSON to edit by hand.</p>
+<p>Variflow never connects to Figma. You export the files and give them to Variflow.</p>
+<p>Sketch's token export imports too; see <a href="#from-sketch">From Sketch</a>.</p>
+<h2 id="1-export"><a class="anchor" href="#1-export" aria-hidden="true">#</a>1. Export</h2>
+<h3 id="from-figma"><a class="anchor" href="#from-figma" aria-hidden="true">#</a>From Figma</h3>
+<ol>
+<li>
+<p>Open the <strong>Variables</strong> panel (Local variables).</p>
+</li>
+<li>
+<p>Right-click the collection that has your modes, for example <strong>Theme</strong> with Light and Dark,
+and choose <strong>Export modes</strong>. Figma writes one <code>.tokens.json</code> file per mode, for example
+<code>Light.tokens.json</code> and <code>Dark.tokens.json</code>. To export a single mode instead, right-click the
+mode and choose <strong>Export mode</strong>.</p>
+</li>
+<li>
+<p>Do the same for the collections those variables point at (your primitives), or a reference
+to them can't be kept.</p>
+</li>
+<li>
+<p>Put each collection's files in a folder named after the collection:</p>
+<pre><code>figma-export/
+  Primitives/Value.tokens.json
+  Theme/Light.tokens.json
+  Theme/Dark.tokens.json
+</code></pre>
+<p>Figma doesn't write the collection's name into its files, so Variflow takes it from the
+folder. Each file's mode comes from the file itself (Figma writes it as
+<code>$extensions[&quot;com.figma.modeName&quot;]</code>), or from its name.</p>
+</li>
+</ol>
+<p>Variables plugins that write DTCG files, one per mode, work the same way.</p>
+<h3 id="from-tokens-studio"><a class="anchor" href="#from-tokens-studio" aria-hidden="true">#</a>From Tokens Studio</h3>
+<p>Either of these works:</p>
+<ul>
+<li><strong>One file:</strong> export or sync to a single JSON file. It holds your token sets, <code>$themes</code> and
+<code>$metadata</code>.</li>
+<li><strong>A folder:</strong> sync to a folder (GitHub, GitLab, a local folder) with <strong>multi-file</strong> storage. It
+holds a <code>.json</code> file per token set, plus <code>$themes.json</code> and <code>$metadata.json</code>. Import the
+whole folder, or a zip of it in the control panel.</li>
+</ul>
+<p>Each <strong>theme</strong> is a mode, and a theme <strong>group</strong> is a mode group. A theme's tokens are its token
+sets marked <strong>Enabled</strong> or <strong>Source</strong>, in your token set order, later sets winning. Both the
+legacy format (<code>value</code>, <code>type</code>) and the W3C DTCG format (<code>$value</code>, <code>$type</code>) are read.</p>
+<h3 id="from-sketch"><a class="anchor" href="#from-sketch" aria-hidden="true">#</a>From Sketch</h3>
+<p>In the Sketch web app, open the document or Library, choose <strong>Document details › Export Design
+Tokens</strong>, pick <strong>JSON</strong> and download it. Import that one file; color variables, text styles and
+their colours arrive as tokens. Sketch has no modes, so groups such as &quot;Light Mode&quot; and &quot;Dark
+Mode&quot; import as ordinary groups, not schemes.</p>
+<p>Expect a few warnings in the review:</p>
+<ul>
+<li><strong>Names:</strong> Sketch names keep their spaces (&quot;Dark Mode&quot;), which Variflow names can't have, so
+they become <code>Dark-Mode</code>. Labels keep the original wording.</li>
+<li><strong>Line height:</strong> Sketch writes <code>0</code> for an Auto line height. It's left out, so the browser's
+normal line height applies, rather than becoming <code>line-height: 0</code>.</li>
+<li><strong>Font names:</strong> Sketch writes PostScript names, such as <code>TimesNewRomanPSMT</code> or
+<code>Inter-Bold</code>. Change them to the family name your CSS loads (<code>Times New Roman</code>, <code>Inter</code>).</li>
+</ul>
+<p>Layer styles (fills, borders, shadows) aren't imported yet. Make colour, border and shadow
+tokens for them by hand.</p>
+<h3 id="from-a-dtcg-resolver-document"><a class="anchor" href="#from-a-dtcg-resolver-document" aria-hidden="true">#</a>From a DTCG resolver document</h3>
+<p>The <a href="https://www.designtokens.org/TR/2025.10/resolver/">DTCG 2025.10 Resolver Module</a> describes
+sets and modifiers in a <code>.resolver.json</code> file. Import that file together with every file it refers
+to. Sets are shared by every mode; one modifier's contexts become the schemes, and its <code>default</code>
+is the default mode unless you pick another. Remote <code>$ref</code> URLs aren't fetched: download them
+and import them with the rest.</p>
+<h2 id="2-import"><a class="anchor" href="#2-import" aria-hidden="true">#</a>2. Import</h2>
+<p><strong>In the control panel:</strong> <strong>Variflow Tokens › Tokens › Import</strong>, the <strong>Design tokens</strong> tab (with
+&quot;Run builds and roll back&quot;).
+Upload the <code>.json</code> files, or a <code>.zip</code> of the export folder. The limit is 1 MB a file and 2 MB in all.
+If you keep an <a href="#the-extras-file">extras file</a> for what the export can't carry, choose it under
+<strong>Extras file (optional)</strong>. Then:</p>
+<ol>
+<li>Pick which group's modes become schemes, if the export has more than one group.</li>
+<li>Pick the default mode.</li>
+<li>Read the preview: each scheme's name, label and number of overrides, then what was skipped and
+any warnings.</li>
+<li>Review what was inferred: labels, tiers, contrast pairs and derive rules (see
+<a href="#whats-inferred">What's inferred</a>). Turn a kind off or untick items, then <strong>Update preview</strong>.
+With an extras file, <strong>Added from …</strong> lists what it added, and any entry left out, with why.</li>
+<li><strong>Save draft</strong> writes it, with what's ticked, next to your token file. <strong>Download</strong> gives you
+the file instead.</li>
+<li>On a site with no token file yet, the saved draft's banner offers <strong>Use as the token file</strong>: it
+renames <code>site.tokens.import.json</code> to <code>site.tokens.json</code> and links to <strong>Rebuild from file</strong>. It
+never replaces a token file, so the button isn't there when you have one.</li>
+</ol>
+<p><strong>On the command line:</strong></p>
+<pre><code class="language-sh">php craft variflow/import-tokens figma-export --default=Light
+php craft variflow/import-tokens tokens.json --schemes-from=Mode --default=Light
+php craft variflow/import-tokens figma-export --default=Light --extras=brand.variflow-extras.json
+</code></pre>
+<p>This writes <code>site.tokens.import.json</code> next to your token file and prints the review, with what
+was inferred. Add <code>--no-pairs</code> (or <code>--no-labels</code>, <code>--no-tiers</code>, <code>--no-derive</code>) to leave a kind out. See
+<a href="cli.html#variflowimport-tokens">Console commands</a> for every option. Paths are from the project root.</p>
+<p>On a site with no token file yet, add <code>--use-as-token-file</code> to make the draft the token file once
+it's written, or run <code>variflow/import-tokens --use-as-token-file</code> on its own to use the draft
+you've already saved. Either is refused when the site has a token file.</p>
+<p>The import never replaces your live token file. With <code>allowAdminChanges</code> off (production,
+usually), it's review-only: <strong>Download</strong> works, but <strong>Save draft</strong> and <strong>Use as the token file</strong>
+write nothing and say why, and the command prints the review and writes nothing (<code>--json</code> still
+prints the draft). Import in development, commit the token file, and deploy it.</p>
+<h2 id="3-check-it-then-swap-it-in"><a class="anchor" href="#3-check-it-then-swap-it-in" aria-hidden="true">#</a>3. Check it, then swap it in</h2>
+<pre><code class="language-sh">php craft variflow/verify --file=config/tokens/site.tokens.import.json
+</code></pre>
+<p>This checks the draft against your site's content without using it. A token your entries use that
+the draft doesn't have is reported, for example. Then (if you didn't use it as the token file
+already):</p>
+<ol>
+<li>Replace your token file with the draft, or point <code>tokensFile</code> in <code>config/variflow.php</code> at it.</li>
+<li>Commit it.</li>
+<li>Run <code>php craft variflow/build</code>.</li>
+</ol>
+<h2 id="what-becomes-a-scheme"><a class="anchor" href="#what-becomes-a-scheme" aria-hidden="true">#</a>What becomes a scheme</h2>
+<ul>
+<li><strong>The base:</strong> the default mode's tokens, plus everything every mode shares (usually your
+primitives), make up the file's tokens. <code>defaultScheme</code> is that mode.</li>
+<li><strong>The schemes:</strong> each other mode becomes a scheme. Its name is the mode's name as a slug, so
+&quot;Dark · night forest&quot; becomes <code>dark-night-forest</code>, and its label is the mode's name.</li>
+<li><strong>Overrides:</strong> a scheme holds only the tokens whose value differs from the default mode.
+References stay references (<code>{color.fern.950}</code>) and are never resolved to values.</li>
+<li><strong>Figma's links to other collections:</strong> Figma exports a variable that points into another
+collection as a value, plus <code>com.figma.aliasData</code>. When the target is in the import, it is
+written as a reference again.</li>
+<li><strong>Tokens some modes lack:</strong>
+<ul>
+<li>A token that isn't in the default mode joins the base from the first mode that has it, with a
+warning.</li>
+<li>A token missing from another mode keeps the default's value in that scheme.</li>
+</ul>
+</li>
+<li><strong>Names:</strong> a name Variflow can't use, such as &quot;Brand Name&quot;, is changed (&quot;Brand-Name&quot;), and the
+references to it follow. Each change is listed.</li>
+</ul>
+<p>In every scheme, each token resolves to the value it had in that mode.</p>
+<h2 id="several-mode-groups"><a class="anchor" href="#several-mode-groups" aria-hidden="true">#</a>Several mode groups</h2>
+<p>Variflow's schemes are one dimension. If the export has two mode groups, say colour (Light,
+Dark) and density (Comfortable, Compact), you pick the group that becomes schemes.</p>
+<ul>
+<li>Every other group uses one mode: its first, or the one you pick (<code>--use=Density:Compact</code>).</li>
+<li>The review lists what was left out, for example &quot;Density: Compact, where 2 tokens differ
+from Comfortable&quot;.</li>
+<li>On the command line, an export with several groups and no <code>--schemes-from</code> lists the groups and
+exits 2 without writing. So does a missing <code>--default</code>.</li>
+</ul>
+<p>A group with only one mode, such as a Figma primitives collection, is simply shared.</p>
+<h2 id="motion"><a class="anchor" href="#motion" aria-hidden="true">#</a>Motion</h2>
+<p>Figma's motion variables come in as motion tokens. Modes on them become schemes, as other modes
+do, with one exception (1.5.0): a mode named like &quot;Reduced&quot; (&quot;Reduced motion&quot;, &quot;Reduce&quot;) on motion
+variables isn't a scheme. Its values become the file's reduced-motion values (<code>reduced</code> under the
+<code>motion</code> group's <code>$extensions.variflow</code>), which apply when a visitor asks for reduced motion, and
+the review says so. See <a href="token-files.html#reduced-motion">Reduced motion</a>. A &quot;Reduced&quot; mode on
+colours or sizes is a scheme as before.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>In Figma</th>
+<th>Becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Timing</strong> variable</td>
+<td><code>duration</code> (Figma stores seconds: 0.4 becomes <code>400ms</code>)</td>
+</tr>
+<tr>
+<td><strong>Easing</strong>, a Bézier or preset (Ease out, Ease in and out back…)</td>
+<td><code>cubicBezier</code> with the curve</td>
+</tr>
+<tr>
+<td><strong>Easing</strong>, a spring preset (Gentle, Quick, Bouncy, Slow) or custom spring</td>
+<td><code>cubicBezier</code> with <code>$extensions.variflow.spring</code> (time-based or physics, as Figma has it), and the nearest Bézier as the curve other tools read (or your own, from an <a href="#the-extras-file">extras file</a>)</td>
+</tr>
+<tr>
+<td><strong>Easing</strong>, Hold</td>
+<td>skipped: CSS easings can't draw it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tokens Studio's <code>cubicBezier</code> and <code>transition</code> tokens map directly; its string forms
+(<code>&quot;0.4, 0, 0.2, 1&quot;</code>, <code>&quot;cubic-bezier(…)&quot;</code>) are read too.</p>
+<p>See <a href="token-files.html#motion">Motion</a> for what they compile to.</p>
+<blockquote>
+<p>Figma Motion is new. These mappings follow Figma's documentation and its plugin API; check the
+review against your own export, and tell us if a value comes in wrong.</p>
+</blockquote>
+<h2 id="whats-skipped"><a class="anchor" href="#whats-skipped" aria-hidden="true">#</a>What's skipped</h2>
+<p>Nothing is dropped silently. The review lists each skipped token and the reason:</p>
+<ul>
+<li><strong>Unsupported types:</strong> for example Figma's string and boolean variables, or Tokens Studio's
+<code>asset</code> and <code>text</code> types. You get the same warning as in a token file.</li>
+<li><strong>Tokens Studio math:</strong> a value such as <code>{space.base} * 2</code>.</li>
+<li><strong>Type clashes:</strong> a token whose <code>$type</code> differs between modes.</li>
+<li><strong>Broken references:</strong> a token that refers to a skipped or missing token.</li>
+<li><strong>Values that aren't tokens:</strong> an object with fields but no <code>$value</code> (or <code>value</code>), such as a
+style written as <code>{&quot;fontSize&quot;: 32, &quot;type&quot;: &quot;typography&quot;}</code>. It's named with its fields, so you
+can move them under <code>$value</code> and import again.</li>
+</ul>
+<p>The import keeps:</p>
+<ul>
+<li><code>$description</code>, Tokens Studio's <code>description</code> included;</li>
+<li>every <code>$extensions</code> block, Figma's (<code>com.figma.variableId</code>, scopes, <code>hiddenFromPublishing</code>)
+included. Variflow ignores them;</li>
+<li>hidden and scoped Figma variables, which aren't filtered out.</li>
+</ul>
+<p>Typography is tidied as it comes in, each change listed as a warning:</p>
+<ul>
+<li><strong>Line heights become ratios,</strong> as CSS and DTCG expect: <code>40</code> or <code>40px</code> on a 32px font becomes
+<code>1.25</code>, and <code>150%</code> becomes <code>1.5</code>. A plain number of 3 or less is already a ratio and is kept.
+A line height that can't become a ratio (pixels on a <code>rem</code> font size, say) and Sketch's <code>0</code>
+for Auto are left out.</li>
+<li><strong>Fields a typography token has no place for,</strong> such as <code>color</code>, <code>textTransform</code> and
+<code>textAlign</code>, are left out. Make a colour token for a text colour.</li>
+</ul>
+<p>Figma's number variables arrive as <code>number</code> tokens, without units. Give spacing tokens a unit
+afterwards if you want <code>px</code> or <code>rem</code>.</p>
+<h2 id="whats-inferred"><a class="anchor" href="#whats-inferred" aria-hidden="true">#</a>What's inferred</h2>
+<p>An export has no place for editor labels, tiers, contrast pairs or hover rules. Variflow infers
+them from how your tokens are named and organised, and writes them into the draft. The review lists
+each one with its reason (&quot;on-primary sits on primary&quot;, &quot;12% toward black in every mode, ΔE ≤ 0.4&quot;).
+In the control panel, each kind has a switch and each item a tick box; <strong>Save draft</strong> writes only
+what's ticked. On the command line, turn a kind off with <code>--no-labels</code>, <code>--no-tiers</code>, <code>--no-pairs</code>
+or <code>--no-derive</code>; <code>--json</code> lists every proposal.</p>
+<p>Nothing your export already says is replaced: a token that has a label, tier or derive rule keeps
+it. Nothing is inferred from colour values alone: every rule needs a naming signal.</p>
+<h3 id="labels"><a class="anchor" href="#labels" aria-hidden="true">#</a>Labels</h3>
+<p>Every token without a label gets <code>$extensions.variflow.label</code>, written out so it's easy to edit:
+the readable name editors would see anyway (&quot;Surface default&quot;, from the last two parts of the
+name). When a name had to change on import (&quot;Brand Name&quot; became <code>Brand-Name</code>), or is written
+in camelCase (<code>primaryHover</code>), the label keeps its words (&quot;Brand Name&quot;, &quot;Primary hover&quot;).</p>
+<h3 id="tiers"><a class="anchor" href="#tiers" aria-hidden="true">#</a>Tiers</h3>
+<p>In this order:</p>
+<ol>
+<li><strong>A collection, set or group named like a tier:</strong> <code>primitive(s)</code>, <code>base</code>, <code>core</code>, <code>palette</code> are
+primitive; <code>semantic</code>, <code>alias(es)</code>, <code>theme</code>, <code>system</code> are semantic; <code>component(s)</code> is component.
+For Figma that's the collection's folder (<code>Primitives/Value.tokens.json</code>), for Tokens Studio the
+token set (<code>core</code>, <code>semantic/light</code>), for a resolver document the set or modifier.</li>
+<li><strong>A derived colour</strong> (see Derive rules below) is semantic.</li>
+<li><strong>A component-like path</strong> (<code>button.…</code>, <code>card.…</code>, <code>input.…</code>, <code>nav.…</code>, or <code>color.button.…</code>) whose
+tokens refer to semantic ones is component.</li>
+<li><strong>A plain value that's the same in every mode</strong> is primitive.</li>
+<li><strong>A reference, or a value that differs between modes,</strong> is semantic.</li>
+</ol>
+<p>The tier goes on the highest group whose tokens all agree, and on single tokens otherwise. The
+review counts the tokens per tier and per reason.</p>
+<h3 id="contrast-pairs"><a class="anchor" href="#contrast-pairs" aria-hidden="true">#</a>Contrast pairs</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Convention</th>
+<th>Pairs with</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on-X</code> or <code>onX</code> (<code>action.on-primary</code>, <code>fg.on-brand</code>)</td>
+<td><code>X</code>, and its <code>-hover</code>, <code>-pressed</code>, <code>-active</code> and <code>-focus</code> shades</td>
+<td>text</td>
+</tr>
+<tr>
+<td><code>text</code>, <code>fg</code>, <code>foreground</code>, <code>content</code>, <code>icon</code></td>
+<td>each surface in the same family</td>
+<td>text</td>
+</tr>
+<tr>
+<td>status colours: <code>success</code>, <code>warning</code>, <code>danger</code>, <code>error</code>, <code>info</code>, <code>feedback</code>…</td>
+<td>each surface in the same family</td>
+<td>text</td>
+</tr>
+<tr>
+<td><code>border</code>, <code>divider</code>, <code>stroke</code>, <code>focus</code>, <code>ring</code></td>
+<td>each surface in the same family, except the background a border outlines (below)</td>
+<td>ui</td>
+</tr>
+<tr>
+<td>an action colour (<code>action</code>, <code>primary</code>, <code>secondary</code>, <code>brand</code>, <code>accent</code>…) that has an <code>on-</code> colour</td>
+<td>the default surface</td>
+<td>ui</td>
+</tr>
+<tr>
+<td>an action colour without one, so it's used as text</td>
+<td>each surface in the same family</td>
+<td>text</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Surfaces</strong> are names with <code>surface</code>, <code>background</code>, <code>bg</code>, <code>canvas</code>, <code>container</code> or <code>fill</code>.</li>
+<li><strong>The family</strong> is the name before the role word: <code>color</code> in <code>color.text.default</code>, <code>button</code> in
+<code>button.text</code>. When a family has no surfaces, the nearest family above it is used.</li>
+<li><strong>Inverse:</strong> a name with <code>inverse</code> pairs only with inverse surfaces, and the others never do.</li>
+<li><strong>At most 6 surfaces per colour,</strong> the closest names first: same group, then the same last part
+(<code>text.default</code> with <code>surface.default</code>), then <code>default</code>. The rest are listed.</li>
+<li><strong>A border isn't paired with the background it outlines:</strong> one in its own group
+(<code>component.card.border</code> with <code>component.card.background</code>, and that background's hover and
+pressed shades), or one it takes its colour from in every scheme (a filled button whose border is
+<code>{color.action.primary}</code>, like its fill). The contrast that makes such a border visible is against
+what's around the component, which the names don't say. A whole-palette group such as <code>color</code>
+doesn't count as one thing's group, so <code>color.border</code> still pairs with <code>color.background</code>. Focus
+rings are always paired. The review lists the backgrounds left out.</li>
+<li><strong>Kept:</strong> only pairs of two colours that every mode has. Palette steps (<code>blue.500</code>) and tokens in a
+primitive collection are never paired.</li>
+<li><strong>Checked:</strong> each pair in every scheme, with the same contrast check as a build. The review shows
+its worst ratio and the scheme. A failing pair is kept and flagged, not dropped or &quot;fixed&quot;: it's
+the finding. <code>variflow/verify</code> reports it as a warning.</li>
+</ul>
+<h3 id="derive-rules"><a class="anchor" href="#derive-rules" aria-hidden="true">#</a>Derive rules</h3>
+<p>A hover or pressed shade arrives from a design tool as a plain value in each mode. Variflow turns it
+back into a <a href="token-files.html#derived-colours">derive rule</a> when one rule reproduces it everywhere.</p>
+<ul>
+<li><strong>Candidates:</strong> a colour whose last part is <code>hover</code>, <code>pressed</code>, <code>active</code>, <code>focus</code>, <code>subtle</code>,
+<code>muted</code>, <code>strong</code> or <code>emphasis</code>, or ends with one (<code>primary-hover</code>, <code>primaryHover</code>).</li>
+<li><strong>Its base:</strong> the name without the state (<code>primary-hover</code> → <code>primary</code>), else the group above it
+(<code>button.background.hover</code> → <code>button.background</code>), else a <code>default</code> or <code>base</code> beside it.</li>
+<li><strong>The fit:</strong> a mix toward <code>black</code>, <code>white</code> or <code>transparent</code> in <code>oklab</code>, <code>oklch</code> or <code>srgb</code>, with one
+amount in whole percents, within ΔE 1.0 (OK ΔE) in every mode. ΔE 1 is about the smallest
+difference anyone notices side by side; the export's 8-bit colours and the rounding to a whole
+percent take up most of it.</li>
+<li><strong>Black in some modes, white in others:</strong> the rule mixes toward <code>color.mix.target</code>, one semantic
+token that's black or white per scheme. Your export's own <code>color.mix.target</code> is used if it has
+one; otherwise the import adds it.</li>
+<li><strong>When it fits,</strong> the token gets <code>$extensions.variflow.derive</code>, its scheme overrides go (the rule
+covers every scheme), and <code>$value</code> keeps the default mode's value as a fallback.</li>
+<li><strong>Every value is checked again</strong> after the rules are written. A rule that would move any token's
+value by more than ΔE 1.0 in any scheme isn't written.</li>
+</ul>
+<p>A shade that's a reference (<code>{color.fern.800}</code>) in every mode stays a reference: it's a palette
+choice, not a mix.</p>
+<h3 id="whats-left-to-you"><a class="anchor" href="#whats-left-to-you" aria-hidden="true">#</a>What's left to you</h3>
+<p>The review lists, per kind, what wasn't inferred and why. Typically:</p>
+<ul>
+<li><strong>A shade with no base by its name,</strong> such as <code>outline-hover</code> when there's no <code>outline</code>.</li>
+<li><strong>A hover made by hand,</strong> whose amount differs between modes (&quot;10% toward black in Light, 30%
+toward white in Dark&quot;) or that no mix reproduces within ΔE 1.0. Its plain values stay.</li>
+<li><strong>Translucent colours and shadows</strong> named without a state word (<code>overlay.scrim</code>,
+<code>shadow.soft</code>): kept as plain values and, being the same in every mode, primitive.</li>
+<li><strong>Pairs no convention reveals,</strong> and the surfaces past the 6 per colour.</li>
+</ul>
+<p>Scheme labels come from the mode names. Add a <code>description</code> under <code>$extensions.variflow.schemes</code>
+if you want one, or keep labels, descriptions and the rest in an <a href="#the-extras-file">extras file</a>,
+so every import gets them back. Your next export can be imported the same way; compare the new
+draft with your token file before you swap it in, so you keep what you edited by hand.</p>
+<h2 id="the-extras-file"><a class="anchor" href="#the-extras-file" aria-hidden="true">#</a>The extras file</h2>
+<p>Figma and Tokens Studio have no place for some of what a Variflow token file holds: grid layout
+presets, component variants, scheme labels and descriptions, group descriptions, flags such as
+<code>hidden</code>, a spring's Bézier fallback, and the contrast pairs you've chosen. Keep them in a small JSON file beside the export
+and give it to the import with the export, as the CP's <strong>Extras file</strong> or <code>--extras=&lt;file&gt;</code>. The
+import merges it in before the review, so the draft you save already has them.</p>
+<pre><code class="language-json">{
+  &quot;variflowExtras&quot;: 1,
+  &quot;description&quot;: &quot;Fernhaven Outfitters: the Variflow Tokens demo set.&quot;,
+  &quot;schemes&quot;: {
+    &quot;dark&quot;: { &quot;label&quot;: &quot;Dark · night forest&quot;, &quot;description&quot;: &quot;Footers, evening trips.&quot; }
+  },
+  &quot;groups&quot;: {
+    &quot;grid&quot;: {
+      &quot;variflow&quot;: {
+        &quot;presets&quot;: [
+          { &quot;name&quot;: &quot;full&quot;, &quot;label&quot;: &quot;Full width&quot;, &quot;spans&quot;: [12] },
+          { &quot;name&quot;: &quot;8/4&quot;, &quot;label&quot;: &quot;Wide and narrow&quot;, &quot;spans&quot;: [8, 4] }
+        ]
+      }
+    },
+    &quot;color.illustration&quot;: {
+      &quot;description&quot;: &quot;Duotone photo placeholders. Not offered to editors.&quot;,
+      &quot;variflow&quot;: { &quot;hidden&quot;: true }
+    },
+    &quot;component.button&quot;: {
+      &quot;variflow&quot;: {
+        &quot;defaultVariant&quot;: &quot;primary&quot;,
+        &quot;variants&quot;: {
+          &quot;primary&quot;: { &quot;label&quot;: &quot;Primary&quot;, &quot;overrides&quot;: {} },
+          &quot;outline&quot;: {
+            &quot;label&quot;: &quot;Outline&quot;,
+            &quot;overrides&quot;: {
+              &quot;component.button.background&quot;: &quot;{color.surface.default}&quot;,
+              &quot;component.button.text&quot;: &quot;{color.action.secondary}&quot;
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;tokens&quot;: {
+    &quot;color.mix.target&quot;: { &quot;variflow&quot;: { &quot;hidden&quot;: true } },
+    &quot;motion.easing.bouncy&quot;: {
+      &quot;variflow&quot;: {
+        &quot;spring&quot;: { &quot;duration&quot;: { &quot;value&quot;: 500, &quot;unit&quot;: &quot;ms&quot; }, &quot;bounce&quot;: 0.3 },
+        &quot;fallback&quot;: [0.3, 1.4, 0.6, 1]
+      }
+    }
+  },
+  &quot;contrastPairs&quot;: [
+    { &quot;fg&quot;: &quot;color.text.default&quot;, &quot;bg&quot;: &quot;color.surface.default&quot;, &quot;rule&quot;: &quot;text&quot; },
+    { &quot;fg&quot;: &quot;color.focus.ring&quot;, &quot;bg&quot;: &quot;color.surface.raised&quot;, &quot;rule&quot;: &quot;ui&quot; }
+  ]
+}
+</code></pre>
+<p>Every key is optional.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>variflowExtras</code></td>
+<td>The format's version, <code>1</code>. Recommended, so the file says what it is.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>The token file's <code>$description</code>.</td>
+</tr>
+<tr>
+<td><code>schemes</code></td>
+<td>Per scheme, its <code>label</code> and <code>description</code>, and <code>fallbacks</code>: a curve per token whose spring differs in that scheme (below). A scheme is named by its name (<code>dark</code>) or its mode's (<code>Dark</code>), in any case.</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>Per group (a dotted path), its <code>description</code> and <code>variflow</code>: what goes in the group's <code>$extensions.variflow</code>, such as <code>presets</code>, <code>variants</code>, <code>defaultVariant</code> or <code>hidden</code>.</td>
+</tr>
+<tr>
+<td><code>tokens</code></td>
+<td>Per token, the same: <code>description</code>, and <code>variflow</code> for its <code>$extensions.variflow</code> (<code>hidden</code>, a <code>label</code>…). On a spring easing, <code>fallback</code> is its Bézier (below).</td>
+</tr>
+<tr>
+<td><code>contrastPairs</code></td>
+<td>The pairs to check, as in a <a href="token-files.html#contrast-pairs">token file</a>: <code>fg</code>, <code>bg</code> and <code>rule</code> (<code>text</code> or <code>ui</code>; <code>text</code> when left out).</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Merged over what the import wrote:</strong> a <code>label</code> here replaces the inferred one; keys you don't
+give are left as they are.</li>
+<li><strong>A spring's Bézier fallback.</strong> A spring easing also has a Bézier, for browsers without <code>linear()</code>
+(see <a href="token-files.html#motion">Motion</a>). Figma's springs have no place for it, so the import fits
+one. To keep the one you wrote, give it as <code>fallback</code>, four numbers as in a <code>cubicBezier</code> token.
+It becomes the token's <code>$value</code>, in every mode with the default mode's spring. A scheme with a
+different spring takes its own from <code>schemes.&lt;name&gt;.fallbacks</code>, such as
+<code>&quot;fallbacks&quot;: { &quot;motion.easing.bouncy&quot;: [0.2, 1.6, 0.5, 1] }</code>, or stays fitted. A curve the export
+gives itself always wins, and the review says which was used.</li>
+<li><strong>Contrast pairs replace inference.</strong> When the file has <code>contrastPairs</code> (even an empty list), the
+import writes exactly those and infers none. Each is checked in every scheme, and the review shows
+its worst ratio, as it does for inferred pairs.</li>
+<li><strong>Conflicts are left out, and say so.</strong> An entry naming a scheme, group or token the import
+doesn't have (renamed in Figma, say) isn't written; its line in the review shows a warning with
+the reason. So is an entry that would stop the draft validating. The rest is still written.</li>
+<li><strong>What isn't an extras file is refused</strong> with the reason: a key other than those above (or
+<code>$comment</code> and <code>$schema</code>, which are ignored), or a value of the wrong shape. Uploading the export
+itself as the extras file is the usual slip.</li>
+<li>The draft notes the file's name in <code>$extensions.variflow.import.extras</code>.</li>
+</ul>
+<p>To start one from a token file you already have, copy those parts out of it: the scheme labels and
+descriptions from <code>$extensions.variflow.schemes</code>, each group's <code>$description</code> and
+<code>$extensions.variflow</code> (leave out <code>label</code> and <code>tier</code>, which the import infers), token flags such as
+<code>hidden</code>, each spring with its <code>$value</code> as <code>fallback</code>, and <code>$extensions.variflow.contrastPairs</code>.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="token-files.html">Token files</a></li>
+<li><a href="retrofitting.html">Retrofitting a site</a></li>
+<li><a href="cli.html">Console commands</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="retrofitting.html"><span>Previous</span>Retrofitting a site</a>
+      <a class="next" href="deploying.html"><span>Next</span>Deploying</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#1-export">1. Export</a></li>
+      <li class="l3"><a href="#from-figma">From Figma</a></li>
+      <li class="l3"><a href="#from-tokens-studio">From Tokens Studio</a></li>
+      <li class="l3"><a href="#from-sketch">From Sketch</a></li>
+      <li class="l3"><a href="#from-a-dtcg-resolver-document">From a DTCG resolver document</a></li>
+      <li class="l2"><a href="#2-import">2. Import</a></li>
+      <li class="l2"><a href="#3-check-it-then-swap-it-in">3. Check it, then swap it in</a></li>
+      <li class="l2"><a href="#what-becomes-a-scheme">What becomes a scheme</a></li>
+      <li class="l2"><a href="#several-mode-groups">Several mode groups</a></li>
+      <li class="l2"><a href="#motion">Motion</a></li>
+      <li class="l2"><a href="#whats-skipped">What's skipped</a></li>
+      <li class="l2"><a href="#whats-inferred">What's inferred</a></li>
+      <li class="l3"><a href="#labels">Labels</a></li>
+      <li class="l3"><a href="#tiers">Tiers</a></li>
+      <li class="l3"><a href="#contrast-pairs">Contrast pairs</a></li>
+      <li class="l3"><a href="#derive-rules">Derive rules</a></li>
+      <li class="l3"><a href="#whats-left-to-you">What's left to you</a></li>
+      <li class="l2"><a href="#the-extras-file">The extras file</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

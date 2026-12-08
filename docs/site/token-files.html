@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token files · Variflow Tokens for Craft</title>
+<meta name="description" content="The DTCG format, labels, tiers, schemes, derived colours and contrast.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html" aria-current="page">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Token files</h1>
+    <article class="prose">
+<p>Your tokens live in one JSON file per site, in the W3C Design Tokens (DTCG) format. Anything
+Variflow-specific goes under <code>$extensions.variflow</code>, so other DTCG tools read the file unchanged.
+The file is the source of truth: the control panel reads it but never writes it.</p>
+<h2 id="where-it-lives"><a class="anchor" href="#where-it-lives" aria-hidden="true">#</a>Where it lives</h2>
+<p><code>config/tokens/site.tokens.json</code> by default. Set another location in <code>config/variflow.php</code>:</p>
+<pre><code class="language-php">return [
+    'tokensFile' =&gt; '@config/tokens/site.tokens.json',
+];
+</code></pre>
+<p>A path may start with an alias (<code>@config</code>, <code>@root</code>), be relative to the project root, or be
+absolute, and any value may be an environment variable (<code>'$VARIFLOW_TOKENS_FILE'</code>). Keep the file
+in your repository.</p>
+<h2 id="tokens-and-groups"><a class="anchor" href="#tokens-and-groups" aria-hidden="true">#</a>Tokens and groups</h2>
+<pre><code class="language-json">{
+  &quot;color&quot;: {
+    &quot;$type&quot;: &quot;color&quot;,
+    &quot;stone&quot;: {
+      &quot;50&quot;: { &quot;$value&quot;: &quot;#f8f6f2&quot; },
+      &quot;950&quot;: { &quot;$value&quot;: &quot;#1f1c19&quot; }
+    },
+    &quot;surface&quot;: {
+      &quot;default&quot;: {
+        &quot;$value&quot;: &quot;{color.stone.50}&quot;,
+        &quot;$description&quot;: &quot;Page background.&quot;,
+        &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;label&quot;: &quot;Page background&quot; } }
+      }
+    }
+  },
+  &quot;space&quot;: {
+    &quot;$type&quot;: &quot;dimension&quot;,
+    &quot;md&quot;: { &quot;$value&quot;: { &quot;value&quot;: 1, &quot;unit&quot;: &quot;rem&quot; } }
+  }
+}
+</code></pre>
+<ul>
+<li>
+<p><strong>Names and references:</strong> a token's name is its path, <code>color.surface.default</code>. A reference
+points at another token: <code>{color.stone.50}</code>.</p>
+</li>
+<li>
+<p><strong><code>$type</code> is inherited</strong> from the group.</p>
+</li>
+<li>
+<p><strong>Supported types:</strong></p>
+<ul>
+<li><code>color</code>, <code>dimension</code>, <code>fontFamily</code>, <code>fontWeight</code>, <code>number</code>, <code>duration</code>, <code>shadow</code>;</li>
+<li><code>cubicBezier</code> (an easing) and <code>transition</code> (see <a href="#motion">Motion</a>);</li>
+<li><code>typography</code> (a composite: <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>lineHeight</code>,
+<code>letterSpacing</code>).</li>
+</ul>
+<p>Other types are reported as warnings and skipped; they never stop a build.</p>
+</li>
+<li>
+<p><strong>Value forms:</strong> both DTCG 2025.10 objects (<code>{ &quot;value&quot;: 1, &quot;unit&quot;: &quot;rem&quot; }</code>, colour objects
+with <code>colorSpace</code>) and the older string forms (<code>&quot;1rem&quot;</code>, <code>&quot;#f8f6f2&quot;</code>) are accepted.</p>
+</li>
+<li>
+<p><strong>Tokens Studio exports</strong> are read too. Their themes aren't read from a token file;
+<code>variflow/import-tokens</code> (or <strong>Import › Design tokens</strong>) turns themes, and Figma's modes, into
+schemes, and infers labels, tiers, contrast pairs and hover rules from your naming. See
+<a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a>.</p>
+</li>
+</ul>
+<p>Each token compiles to a CSS custom property: <code>color.surface.default</code> becomes
+<code>--vf-color-surface-default</code>. Change the prefix with <code>'prefix'</code> in <code>config/variflow.php</code>.</p>
+<h2 id="what-editors-see-labels"><a class="anchor" href="#what-editors-see-labels" aria-hidden="true">#</a>What editors see: labels</h2>
+<p>Editors never see token names. They see <code>$extensions.variflow.label</code>, or a readable version of
+the name (&quot;Surface default&quot;) when there's none. Give the tokens editors pick from proper labels.</p>
+<h2 id="hiding-tokens-from-editors"><a class="anchor" href="#hiding-tokens-from-editors" aria-hidden="true">#</a>Hiding tokens from editors</h2>
+<p>Some tokens are only for templates: the colours that draw placeholder art, a mix target, an
+internal shade. Mark them hidden and no picker offers them:</p>
+<pre><code class="language-json">&quot;illustration&quot;: {
+  &quot;$description&quot;: &quot;Placeholder art. Not offered to editors.&quot;,
+  &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;hidden&quot;: true } },
+  &quot;fog&quot;: { &quot;top&quot;: { &quot;$value&quot;: &quot;{color.mist.300}&quot; } }
+}
+</code></pre>
+<ul>
+<li><strong>Where:</strong> on a token, or on a group, which hides every token in it, at any depth. A token
+(or a group) inside a hidden group can say <code>&quot;hidden&quot;: false</code> to be offered again.</li>
+<li><strong>The value</strong> is <code>true</code> or <code>false</code>; anything else stops the build, with its line.</li>
+<li><strong>Still a token:</strong> a hidden token compiles to its CSS custom property, resolves, can be
+referenced, and appears in the control panel, as before.</li>
+<li><strong>Content that already uses one</strong> keeps working: the picker shows it as the current value,
+and it saves unchanged. Editors just can't choose it anew.</li>
+</ul>
+<h2 id="groups-in-pickers"><a class="anchor" href="#groups-in-pickers" aria-hidden="true">#</a>Groups in pickers</h2>
+<p>A picker with many choices groups them by the file's structure: with choices from <code>color</code>,
+<code>color.action.*</code> is one group and <code>color.surface.*</code> another. Each group is headed by its
+<code>$extensions.variflow.label</code> when it has one (&quot;Actions&quot;), or its name (&quot;Action&quot;); its
+<code>$description</code> is the heading's tooltip. Numbered ramps (<code>color.bark.50</code> … <code>color.bark.950</code>)
+become a <strong>Palette</strong> group, one strip per hue, in step order. Within a group, choices keep the
+order of the file. See <a href="field.html#what-editors-see">What editors see</a>.</p>
+<pre><code class="language-json">&quot;action&quot;: {
+  &quot;$description&quot;: &quot;Buttons and links.&quot;,
+  &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;label&quot;: &quot;Actions&quot; } },
+  &quot;primary&quot;: { &quot;$value&quot;: &quot;{color.fern.700}&quot; }
+}
+</code></pre>
+<h2 id="tiers"><a class="anchor" href="#tiers" aria-hidden="true">#</a>Tiers</h2>
+<p>Each token is a <strong>primitive</strong> (a raw value: <code>color.stone.50</code>), <strong>semantic</strong> (a role:
+<code>color.surface.default</code>) or <strong>component</strong> (<code>button.background</code>). Fields can be limited to a tier,
+so editors pick roles rather than raw palette colours.</p>
+<ul>
+<li>If you don't set a tier: a literal value is primitive, and a reference is semantic.</li>
+<li>Set one with <code>&quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;tier&quot;: &quot;component&quot; } }</code> on a token or on a group.
+A token inherits its group's tier.</li>
+</ul>
+<h2 id="schemes"><a class="anchor" href="#schemes" aria-hidden="true">#</a>Schemes</h2>
+<p>A scheme is a named set of overrides: the same token names with different values. A section
+marked <code>data-vf-scheme=&quot;dark&quot;</code> takes the Dark values, and so does everything inside it. Schemes
+can nest.</p>
+<pre><code class="language-json">&quot;$extensions&quot;: {
+  &quot;variflow&quot;: {
+    &quot;defaultScheme&quot;: &quot;light&quot;,
+    &quot;schemes&quot;: {
+      &quot;light&quot;: { &quot;label&quot;: &quot;Light&quot;, &quot;overrides&quot;: {} },
+      &quot;dark&quot;: {
+        &quot;label&quot;: &quot;Dark&quot;,
+        &quot;description&quot;: &quot;Dark backgrounds, light text.&quot;,
+        &quot;overrides&quot;: {
+          &quot;color.surface.default&quot;: &quot;{color.fern.950}&quot;,
+          &quot;color.text.default&quot;: &quot;{color.stone.50}&quot;
+        }
+      }
+    }
+  }
+}
+</code></pre>
+<p>The compiled CSS declares, in each scheme block, every token whose value differs in that scheme,
+including tokens that depend on an overridden one. So aliases follow the scheme without any work
+on your part.</p>
+<h2 id="assets"><a class="anchor" href="#assets" aria-hidden="true">#</a>Assets</h2>
+<p>A logo isn't a design token: DTCG has no type for a file. Assets give such files a home in the
+token file anyway. Each one is named, can change per scheme, and reaches both templates and CSS.
+Declare them under the root's <code>$extensions.variflow</code>, beside the schemes. A scheme swaps a file in
+its own <code>assets</code>:</p>
+<pre><code class="language-json">&quot;$extensions&quot;: {
+  &quot;variflow&quot;: {
+    &quot;assets&quot;: {
+      &quot;logo&quot;: {
+        &quot;value&quot;: &quot;/images/logo.svg&quot;,
+        &quot;label&quot;: &quot;Logo&quot;,
+        &quot;alt&quot;: &quot;Fernhaven&quot;,
+        &quot;description&quot;: &quot;Primary wordmark, header and footer.&quot;
+      },
+      &quot;logo-mark&quot;: &quot;/images/mark.svg&quot;,
+      &quot;og.default&quot;: { &quot;value&quot;: &quot;https://cdn.example.com/og.png&quot;, &quot;label&quot;: &quot;Social image&quot;, &quot;alt&quot;: &quot;&quot; }
+    },
+    &quot;schemes&quot;: {
+      &quot;dark&quot;: {
+        &quot;overrides&quot;: { &quot;color.surface.default&quot;: &quot;{color.fern.950}&quot; },
+        &quot;assets&quot;: { &quot;logo&quot;: &quot;/images/logo-reversed.svg&quot; }
+      }
+    }
+  }
+}
+</code></pre>
+<ul>
+<li><strong>Names:</strong> lowercase letters, digits and <code>-</code>, starting with a letter. Dots group:
+<code>og.default</code>.</li>
+<li><strong><code>value</code>:</strong> a path from the web root, starting with <code>/</code>, or an <code>https://</code> URL. A plain string
+is shorthand for <code>{ &quot;value&quot;: … }</code>.</li>
+<li><strong><code>alt</code>:</strong> the text an <code>&lt;img&gt;</code> or inline SVG gets. <code>&quot;&quot;</code> marks the asset as decorative. Leave it
+out and a labelled asset gets a warning.</li>
+<li><strong>Schemes</strong> may swap only assets declared at the root. A scheme that doesn't swap one uses the
+asset's own file.</li>
+<li><strong>A shared base file:</strong> the site file's asset replaces the base's of the same name, and scheme
+swaps merge per asset.</li>
+</ul>
+<p>Each asset compiles to a custom property, <code>--vf-asset-logo: url(&quot;/images/logo.svg&quot;)</code>.
+A swapped asset is declared again in every scheme block, so it follows <code>data-vf-scheme</code> like a
+token. <code>background-image: var(--vf-asset-logo)</code> shows the reversed logo inside a Dark section.
+The CSS keeps the path as written. If the site lives in a subfolder, <code>/…</code> in a stylesheet means
+the domain root, so use an <code>https://</code> URL there. In templates, <code>variflowAsset('logo')</code> gives the
+URL, an <code>&lt;img&gt;</code> or inline SVG (see <a href="templates.html#assets">Assets in templates</a>).</p>
+<ul>
+<li><strong>Paths are checked:</strong> every <code>/…</code> file, and each scheme's, must exist under <code>@webroot</code>. Verify
+and build fail with <code>asset_file_missing</code> and the file's line otherwise. <code>https://</code> URLs aren't
+fetched.</li>
+</ul>
+<h3 id="the-assets-file"><a class="anchor" href="#the-assets-file" aria-hidden="true">#</a>The assets file</h3>
+<p>Assets can also live in a file of their own beside the token file, named after it:
+<code>site.tokens.json</code> gets <code>site.assets.json</code>, and <code>tokens.json</code> gets <code>tokens.assets.json</code>. It's a
+token file that holds only assets and schemes' asset swaps, in the same shape as above, so an
+entry can be moved into the token file as it is. <a href="control-panel.html#assets">Tokens › Assets</a>
+writes it; you can also write it by hand.</p>
+<ul>
+<li><strong>Builds lay it over the token file.</strong> Its assets replace the token file's of the same name, and
+its swaps merge per scheme and asset.</li>
+<li><strong>It only holds assets.</strong> Anything else in it (tokens, overrides, settings) is left out with a
+warning, and so are swaps for a scheme the token file doesn't have.</li>
+<li><strong>It's part of the build.</strong> Verify and build check it like the token file and name it in errors,
+and a change to it counts as a change for auto-build and for &quot;the file has changed since&quot;.</li>
+<li><strong>Deploying:</strong> commit it with the token file. A site without one builds exactly as from the
+token file alone. It isn't project config, so <code>php craft up</code> doesn't apply it: it travels in
+git, like the token file.</li>
+</ul>
+<h2 id="derived-colours"><a class="anchor" href="#derived-colours" aria-hidden="true">#</a>Derived colours</h2>
+<p>A hover or pressed shade that follows its base colour in every scheme:</p>
+<pre><code class="language-json">&quot;primary-pressed&quot;: {
+  &quot;$value&quot;: &quot;#263f2d&quot;,
+  &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;derive&quot;: { &quot;from&quot;: &quot;color.action.primary&quot;, &quot;mix&quot;: &quot;black&quot;, &quot;amount&quot;: 0.24, &quot;space&quot;: &quot;oklab&quot; } } }
+}
+</code></pre>
+<ul>
+<li><strong>What it compiles to:</strong> <code>color-mix(in oklab, var(--vf-color-action-primary), black 24%)</code>.</li>
+<li><strong><code>mix</code>:</strong> <code>black</code>, <code>white</code>, <code>transparent</code>, a hex, or a token reference.</li>
+<li><strong><code>amount</code>:</strong> from 0 to 1, the share of <code>mix</code>.</li>
+<li><strong><code>space</code>:</strong> <code>oklch</code> (the default), <code>oklab</code> or <code>srgb</code>.</li>
+<li><strong><code>$value</code>:</strong> a static fallback for other tools; Variflow ignores it.</li>
+</ul>
+<p>A scheme may override a derived token, which replaces the mix in that scheme.</p>
+<p><strong>Mixing toward a token.</strong> When <code>mix</code> is a reference, the mix follows that token in every
+scheme. The demo set darkens buttons in light schemes and lightens them in dark ones with one
+token, <code>color.mix.target</code> (black in Light, white in Dark), that each scheme overrides:</p>
+<pre><code class="language-json">&quot;primary-hover&quot;: {
+  &quot;$value&quot;: &quot;#2a4832&quot;,
+  &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;derive&quot;: { &quot;from&quot;: &quot;color.action.primary&quot;, &quot;mix&quot;: &quot;{color.mix.target}&quot;, &quot;amount&quot;: 0.12, &quot;space&quot;: &quot;oklab&quot; } } }
+}
+</code></pre>
+<p>That compiles to <code>color-mix(in oklab, var(--vf-color-action-primary), var(--vf-color-mix-target) 12%)</code>,
+declared again in every scheme block, so a Light card inside a Dark section gets Light's hover.</p>
+<p><strong>Translucent colours.</strong> <code>&quot;mix&quot;: &quot;transparent&quot;</code> with <code>amount</code> 0.9 gives the base colour at 10%
+opacity: shadow colours, scrims and tints stay tokens instead of hand-typed <code>rgba()</code>.</p>
+<h2 id="contrast-pairs"><a class="anchor" href="#contrast-pairs" aria-hidden="true">#</a>Contrast pairs</h2>
+<pre><code class="language-json">&quot;contrastPairs&quot;: [
+  { &quot;fg&quot;: &quot;color.text.default&quot;, &quot;bg&quot;: &quot;color.surface.default&quot;, &quot;rule&quot;: &quot;text&quot; },
+  { &quot;fg&quot;: &quot;color.action.primary&quot;, &quot;bg&quot;: &quot;color.surface.default&quot;, &quot;rule&quot;: &quot;ui&quot; }
+]
+</code></pre>
+<ul>
+<li><strong>The rules:</strong> <code>text</code> needs 4.5:1, and <code>ui</code> needs 3:1 (WCAG 2.x).</li>
+<li><strong>Every scheme:</strong> each pair is checked in each scheme.</li>
+<li><strong>What a failure does:</strong> a failing pair is a warning, unless you set <code>'contrastStrict' =&gt; true</code>
+in <code>config/variflow.php</code> (or <strong>Contrast checks</strong> on the Settings page); then a failing <code>text</code>
+pair blocks the build.</li>
+<li><strong>Translucent colours:</strong> a translucent foreground is mixed over its background first.</li>
+<li><strong>Component variants:</strong> a pair with a token that <a href="#component-variants">variants</a> change is
+checked in every scheme × variant combination, and a failure names it (&quot;in scheme &quot;dark&quot; with
+button:ghost&quot;).</li>
+</ul>
+<h2 id="component-variants"><a class="anchor" href="#component-variants" aria-hidden="true">#</a>Component variants</h2>
+<p>A variant is a named look for one component: Primary, Outline or Ghost for a button. Editors pick
+the name (a <a href="field.html#variant-mode">variant field</a>), never a colour. A variant is a set of overrides on one component group, applied where an element says
+<code>data-vf-variant=&quot;button:outline&quot;</code>, exactly as a scheme is for the whole set where an element
+says <code>data-vf-scheme=&quot;dark&quot;</code>.</p>
+<pre><code class="language-json">&quot;component&quot;: {
+  &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;tier&quot;: &quot;component&quot; } },
+  &quot;button&quot;: {
+    &quot;$type&quot;: &quot;color&quot;,
+    &quot;background&quot;: { &quot;$value&quot;: &quot;{color.action.primary}&quot; },
+    &quot;text&quot;:       { &quot;$value&quot;: &quot;{color.action.on-primary}&quot; },
+    &quot;border&quot;:     { &quot;$value&quot;: &quot;{color.action.primary}&quot; },
+    &quot;background-hover&quot;: {
+      &quot;$value&quot;: &quot;#2a4832&quot;,
+      &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;derive&quot;: { &quot;from&quot;: &quot;{component.button.background}&quot;, &quot;mix&quot;: &quot;{color.mix.target}&quot;, &quot;amount&quot;: 0.12, &quot;space&quot;: &quot;oklab&quot; } } }
+    },
+    &quot;$extensions&quot;: { &quot;variflow&quot;: {
+      &quot;label&quot;: &quot;Button&quot;,
+      &quot;defaultVariant&quot;: &quot;primary&quot;,
+      &quot;variants&quot;: {
+        &quot;primary&quot;: { &quot;label&quot;: &quot;Primary&quot;, &quot;overrides&quot;: {} },
+        &quot;outline&quot;: { &quot;label&quot;: &quot;Outline&quot;, &quot;description&quot;: &quot;An edge and no fill.&quot;, &quot;overrides&quot;: {
+          &quot;component.button.background&quot;: &quot;{color.surface.default}&quot;,
+          &quot;component.button.text&quot;: &quot;{color.action.secondary}&quot;,
+          &quot;component.button.border&quot;: &quot;{color.action.secondary}&quot;
+        } }
+      }
+    } }
+  }
+}
+</code></pre>
+<ul>
+<li><strong>Where:</strong> on a group under <code>component</code> (<code>component.button</code>, <code>component.nav.link</code>), not on
+<code>component</code> itself, and not inside another group that has variants. Its <strong>key</strong> is the path
+after <code>component.</code>: <code>button</code>, <code>nav.link</code>. The key <code>scheme</code> is reserved.</li>
+<li><strong>Names</strong> are slugs (lower-case letters, digits and <code>-</code>), unique in the group. <code>label</code> is what
+editors see (the name, capitalised, when there's none); <code>description</code> shows under it on the
+picker's cards. The group's own <code>label</code> names the component (&quot;Button&quot;).</li>
+<li><strong><code>defaultVariant</code></strong> must name one of the variants. The default is the group's own values: what
+an element without the attribute shows. So it has no overrides; change the tokens themselves.</li>
+<li><strong>Overrides</strong> may only change tokens inside the group, and must keep each token's type. Values
+are written as anywhere else: a reference (<code>{color.surface.default}</code>) or a literal. A
+reference resolves as usual, so a variant stays a choice between semantic tokens and every
+scheme still applies.</li>
+<li><strong>Derived colours follow.</strong> A derived token in the group (the hover above) recomputes from the
+variant's values, so Outline's hover is Outline's fill mixed, in every scheme. A variant may
+also override a derived token outright.</li>
+<li><strong>Schemes set colours; variants choose between them.</strong> A scheme can't override a token a
+variant changes (the build says which); override the semantic token it refers to instead.</li>
+<li><strong>Not yet:</strong> typography composites (give the group a font-size or font-weight token instead),
+and variants on groups outside <code>component</code>.</li>
+</ul>
+<p><strong>In markup,</strong> the attribute names the component and the variant; several components can share
+an element, and the tokens are the same variables whatever the variant, so partials need no
+change (<a href="templates.html#component-variants">Variants in templates</a>):</p>
+<pre><code class="language-html">&lt;a class=&quot;btn&quot; data-vf-variant=&quot;button:outline&quot;&gt;Book a trip&lt;/a&gt;
+&lt;li class=&quot;card&quot; data-vf-variant=&quot;card:flat button:ghost&quot;&gt;…&lt;/li&gt;
+</code></pre>
+<p><strong>Nesting</strong> works in every order: a variant inside a Dark section takes Dark's colours; a Dark
+section inside an Outline element stays Outline, in Dark's colours; a variant inside another
+variant of the same component wins, and resets what the outer one changed.</p>
+<p><strong>What it compiles to:</strong> a <code>variflow.variants</code> layer after the schemes, with one block per
+variant, <code>[data-vf-variant~=&quot;button:outline&quot;]</code>, re-declaring what the group's variants change.
+Values stay <code>var()</code> references, so they resolve where they're used. For a scheme section nested
+inside a variant, each scheme block carries small &quot;space toggle&quot; helpers for the tokens variants
+override, so it evaluates the active variant's value with its own colours. Only tokens a variant
+changes get them; a token file without variants compiles exactly as before.</p>
+<p><strong>Renames and content.</strong> Renaming a token rewrites variant overrides that refer to it (and the
+override's key, when it's the token a variant overrides). A variant's reference (<code>button:outline</code>)
+is what fields store: usage counts it, and the build guard refuses a token file
+that removes or renames a variant content still uses, as it does for tokens. The failed build's
+<strong>Remap</strong> screen then offers the component's other variants.</p>
+<h2 id="motion"><a class="anchor" href="#motion" aria-hidden="true">#</a>Motion</h2>
+<p>Durations, easings and transitions are tokens like any other. By convention they live under
+<code>motion</code>: <code>motion.duration.*</code>, <code>motion.easing.*</code> (<code>standard</code>, <code>enter</code>, <code>exit</code>…), <code>motion.distance.*</code>
+(dimensions: how far something moves) and <code>motion.stagger.*</code> (durations). The names aren't
+enforced.</p>
+<pre><code class="language-json">{
+  &quot;motion&quot;: {
+    &quot;duration&quot;: {
+      &quot;$type&quot;: &quot;duration&quot;,
+      &quot;quick&quot;: { &quot;$value&quot;: { &quot;value&quot;: 150, &quot;unit&quot;: &quot;ms&quot; } },
+      &quot;gentle&quot;: { &quot;$value&quot;: { &quot;value&quot;: 400, &quot;unit&quot;: &quot;ms&quot; } }
+    },
+    &quot;easing&quot;: {
+      &quot;$type&quot;: &quot;cubicBezier&quot;,
+      &quot;standard&quot;: { &quot;$value&quot;: [0.2, 0, 0, 1] },
+      &quot;bouncy&quot;: {
+        &quot;$value&quot;: [0.3, 1.4, 0.6, 1],
+        &quot;$extensions&quot;: {
+          &quot;variflow&quot;: { &quot;spring&quot;: { &quot;duration&quot;: { &quot;value&quot;: 500, &quot;unit&quot;: &quot;ms&quot; }, &quot;bounce&quot;: 0.3 } }
+        }
+      }
+    },
+    &quot;fade&quot;: {
+      &quot;$type&quot;: &quot;transition&quot;,
+      &quot;$value&quot;: { &quot;duration&quot;: &quot;{motion.duration.quick}&quot;, &quot;timingFunction&quot;: &quot;{motion.easing.standard}&quot; }
+    }
+  }
+}
+</code></pre>
+<ul>
+<li><strong><code>cubicBezier</code></strong> is an easing curve, <code>[x1, y1, x2, y2]</code>. The x values must be between 0 and 1;
+the y values may go outside that, for curves that pull back or overshoot. It compiles to
+<code>cubic-bezier(0.2, 0, 0, 1)</code>.</li>
+<li><strong><code>transition</code></strong> has a <code>duration</code>, a <code>timingFunction</code> and an optional <code>delay</code> (0ms when left
+out). Each is a value or a reference, to a <code>duration</code> and a <code>cubicBezier</code> token. It compiles to
+<code>150ms cubic-bezier(0.2, 0, 0, 1) 0ms</code>, with no property, so your CSS says what moves:
+<code>transition: opacity var(--vf-motion-fade);</code>.</li>
+<li><strong>Springs</strong> are a Variflow extension on a <code>cubicBezier</code> token, so the file stays valid DTCG and
+other tools read the curve. As in Figma, a spring is either:
+<ul>
+<li><strong>time-based:</strong> <code>{ &quot;duration&quot;: &quot;500ms&quot;, &quot;bounce&quot;: 0.3 }</code>, with bounce from -1 to 1 (0 is no
+overshoot); or</li>
+<li><strong>physics:</strong> <code>{ &quot;stiffness&quot;: 170, &quot;damping&quot;: 26, &quot;mass&quot;: 1 }</code>, with stiffness and mass above
+0 and damping 0 or more (mass defaults to 1).</li>
+</ul>
+</li>
+</ul>
+<h3 id="what-a-spring-compiles-to"><a class="anchor" href="#what-a-spring-compiles-to" aria-hidden="true">#</a>What a spring compiles to</h3>
+<p>CSS can't run a spring, but its <code>linear()</code> easing can follow one. Variflow solves the spring and
+writes it as <code>linear()</code> (at most 40 points), with the token's own curve as the fallback for
+browsers without <code>linear()</code>:</p>
+<pre><code class="language-css">:root {
+  --vf-motion-easing-bouncy: linear(0, 0.0192 2%, 0.0859 4.5%, …, 1.0015 72%, 1);
+  --vf-motion-easing-bouncy-duration: 983ms;
+}
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --vf-motion-easing-bouncy: cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+}
+</code></pre>
+<ul>
+<li>The <code>linear()</code> runs until the spring settles. Its <code>-duration</code> property is that settle time, so
+use the two together:
+<code>transition: transform var(--vf-motion-easing-bouncy-duration) var(--vf-motion-easing-bouncy);</code>.
+A time-based spring's own duration is how long it takes to look arrived; it settles a little
+later.</li>
+<li>A CSS <code>linear()</code> easing imported from a stylesheet is kept the same way: it compiles back as
+written, with the nearest Bézier as its <code>$value</code> and fallback.</li>
+<li><strong>Schemes and variants</strong> override motion tokens like any other token (a calmer scheme with
+longer durations, say). An override can be a spring too, written as the token is:
+<code>&quot;motion.easing.enter&quot;: { &quot;$value&quot;: [0.2, 0, 0, 1], &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;spring&quot;: { … } } } }</code>.
+Each scheme block gets its own fallback. Where a token is a spring in one scheme but not in
+another, the other scheme's block resets its <code>-duration</code> (to the alias target's, or to nothing),
+so a section never borrows another scheme's settle time. Give the <code>var()</code> a fallback for that
+case: <code>var(--vf-motion-easing-enter-duration, 200ms)</code>.</li>
+<li><strong>The build warns</strong> when a duration under <code>motion</code> is longer than 1s, and when a spring takes
+longer than 1.5s to settle. Motion that long feels slow.</li>
+<li>The Tokens page draws each easing's curve. Hover a row and a dot runs along it for the token's
+duration (none if your system asks for reduced motion).</li>
+</ul>
+<h2 id="motion-presets"><a class="anchor" href="#motion-presets" aria-hidden="true">#</a>Motion presets</h2>
+<p>From 1.5.0, the <code>motion</code> group can name <strong>presets</strong>, built from its own tokens: entrances that
+play once as an element scrolls into view, and interactions for hover, keyboard focus and press.
+Editors pick a name (&quot;Rise&quot;, &quot;Lift on hover&quot;) in a Motion field; the file decides the timing.
+They sit on the group's <code>$extensions.variflow</code>, beside its tokens:</p>
+<pre><code class="language-json">&quot;motion&quot;: {
+  &quot;duration&quot;: { &quot;$type&quot;: &quot;duration&quot;, &quot;quick&quot;: { &quot;$value&quot;: &quot;150ms&quot; }, &quot;gentle&quot;: { &quot;$value&quot;: &quot;400ms&quot; } },
+  &quot;easing&quot;: {
+    &quot;$type&quot;: &quot;cubicBezier&quot;,
+    &quot;standard&quot;: { &quot;$value&quot;: [0.2, 0, 0, 1] },
+    &quot;enter&quot;: { &quot;$value&quot;: [0.2, 0, 0, 1] },
+    &quot;bouncy&quot;: { &quot;$value&quot;: [0.3, 1.4, 0.6, 1], &quot;$extensions&quot;: { &quot;variflow&quot;: { &quot;spring&quot;: { &quot;duration&quot;: &quot;500ms&quot;, &quot;bounce&quot;: 0.3 } } } }
+  },
+  &quot;distance&quot;: { &quot;$type&quot;: &quot;dimension&quot;, &quot;short&quot;: { &quot;$value&quot;: { &quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot; } } },
+  &quot;stagger&quot;: { &quot;$type&quot;: &quot;duration&quot;, &quot;default&quot;: { &quot;$value&quot;: &quot;60ms&quot; } },
+  &quot;$extensions&quot;: { &quot;variflow&quot;: {
+    &quot;entrances&quot;: [
+      { &quot;name&quot;: &quot;fade&quot;, &quot;label&quot;: &quot;Fade&quot;, &quot;fade&quot;: true, &quot;duration&quot;: &quot;{motion.duration.gentle}&quot;, &quot;easing&quot;: &quot;{motion.easing.enter}&quot; },
+      { &quot;name&quot;: &quot;rise&quot;, &quot;label&quot;: &quot;Rise&quot;, &quot;fade&quot;: true, &quot;move&quot;: { &quot;from&quot;: &quot;below&quot;, &quot;distance&quot;: &quot;{motion.distance.short}&quot; }, &quot;duration&quot;: &quot;{motion.duration.gentle}&quot;, &quot;easing&quot;: &quot;{motion.easing.enter}&quot; },
+      { &quot;name&quot;: &quot;pop&quot;, &quot;label&quot;: &quot;Pop&quot;, &quot;fade&quot;: true, &quot;scale&quot;: { &quot;from&quot;: 0.96 }, &quot;duration&quot;: &quot;{motion.duration.quick}&quot;, &quot;easing&quot;: &quot;{motion.easing.bouncy}&quot; }
+    ],
+    &quot;interactions&quot;: [
+      { &quot;name&quot;: &quot;lift&quot;, &quot;label&quot;: &quot;Lift on hover&quot;, &quot;hover&quot;: { &quot;move&quot;: { &quot;y&quot;: &quot;-{motion.distance.short}&quot; }, &quot;shadow&quot;: &quot;{shadow.raised}&quot; }, &quot;duration&quot;: &quot;{motion.duration.quick}&quot;, &quot;easing&quot;: &quot;{motion.easing.standard}&quot; }
+    ],
+    &quot;stagger&quot;: &quot;{motion.stagger.default}&quot;,
+    &quot;reducedMotion&quot;: &quot;soften&quot;
+  } }
+}
+</code></pre>
+<ul>
+<li><strong>Every preset</strong> has a <code>name</code> (lower-case letters, digits and <code>-</code>: it's the attribute value),
+an optional <code>label</code> and <code>description</code>, a <code>duration</code> and an <code>easing</code>. Names are unique across
+entrances and interactions. Timings are always references to the file's tokens, never literals.</li>
+<li><strong>Entrances</strong> combine <code>fade</code> (<code>true</code>: from transparent), <code>move</code> (<code>from</code> <code>below</code>, <code>above</code>,
+<code>start</code> or <code>end</code>, and a <code>distance</code> token) and <code>scale</code> (<code>from</code>: a number, 1 is full size), and
+may have a <code>delay</code> token. They play from that start state to the element's own resting state.</li>
+<li><strong>Interactions</strong> have a <code>hover</code> state (also used for keyboard focus) and a <code>press</code> state. Each
+can <code>move</code> (<code>x</code> and <code>y</code>, dimension tokens; <code>&quot;-{…}&quot;</code> for the other way), <code>scale</code> (a number), or
+change the <code>shadow</code>, <code>background</code> or <code>color</code> to a token.</li>
+<li><strong>A spring easing</strong> runs over its settle time (its <code>-duration</code>), not the preset's <code>duration</code>,
+so the curve isn't squeezed. That includes an easing that refers to a spring.</li>
+<li><strong><code>stagger</code></strong> is the delay between the children of a staggered container (60ms without one).
+Children revealed together play one after another, up to 8; the rest share the 8th's delay, so
+long lists don't crawl.</li>
+<li><strong>No keyframes, no exits.</strong> Presets cover page entrances and hover effects; bespoke animation
+stays in your own CSS, which can still use the motion tokens.</li>
+</ul>
+<p>Put <code>{{ variflowMotionCss() }}</code> in the page's <code>&lt;head&gt;</code> (after the token CSS) and the attributes do the rest:</p>
+<pre><code class="language-html">&lt;section data-vf-enter=&quot;rise&quot;&gt;…&lt;/section&gt;
+&lt;ul data-vf-stagger&gt;
+  &lt;li data-vf-enter=&quot;fade&quot;&gt;…&lt;/li&gt;
+  &lt;li data-vf-enter=&quot;fade&quot;&gt;…&lt;/li&gt;
+&lt;/ul&gt;
+&lt;a class=&quot;card&quot; data-vf-interact=&quot;lift&quot;&gt;…&lt;/a&gt;
+</code></pre>
+<p><strong>Nothing stays hidden without the script.</strong> Entrances on the first screen play as the page
+loads, and the rest as they scroll into view, each once. So that the first screen doesn't flash
+its end state first, the stylesheet holds entrances in their start state until the tag's small
+deferred script runs, in browsers with JavaScript only. Without JavaScript the page shows
+everything at once; if the script fails to load, everything shows after 3 seconds; a script
+that arrives late (after 2.5 seconds) shows what was already seen at once. An entrance jumped
+past (End, an anchor link) shows rather than staying hidden. Print shows everything. Put <code>data-vf-interact</code> on a
+different element from <code>data-vf-enter</code> (an inner card, say): each sets its own transition.</p>
+<h3 id="reduced-motion"><a class="anchor" href="#reduced-motion" aria-hidden="true">#</a>Reduced motion</h3>
+<p><code>reducedMotion</code> says what visitors who ask their system for reduced motion get:</p>
+<ul>
+<li><strong><code>soften</code></strong> (the default): entrances become fades of at most 150ms, with no movement, scale,
+delay or stagger; interactions keep their colour and shadow changes and drop movement and scale.</li>
+<li><strong><code>off</code></strong>: no start states, no transitions and no movement. Everything is instant.</li>
+<li><strong><code>none</code></strong>: no reduced-motion rules. Your own CSS decides.</li>
+</ul>
+<p>A site can override the file's setting in <code>config/variflow.php</code>, for every site or one (under
+<code>sites</code>):</p>
+<pre><code class="language-php">return [
+    'reducedMotion' =&gt; 'off',
+];
+</code></pre>
+<p><strong>Reduced-motion values.</strong> A file can also give motion tokens their own reduced-motion values,
+under <code>reduced</code> beside the presets. A Figma import writes these from a mode named like &quot;Reduced&quot;
+on motion variables (<a href="importing-design-tokens.html#motion">Importing design tokens</a>). The token
+stylesheet then declares them under <code>prefers-reduced-motion: reduce</code>, and with <code>soften</code> they
+replace the computed rules above:</p>
+<pre><code class="language-json">&quot;$extensions&quot;: { &quot;variflow&quot;: {
+  &quot;entrances&quot;: [ … ],
+  &quot;reduced&quot;: { &quot;motion.duration.gentle&quot;: &quot;100ms&quot;, &quot;motion.distance.short&quot;: { &quot;value&quot;: 0, &quot;unit&quot;: &quot;px&quot; } }
+} }
+</code></pre>
+<h3 id="what-the-build-checks"><a class="anchor" href="#what-the-build-checks" aria-hidden="true">#</a>What the build checks</h3>
+<ul>
+<li><strong>Errors:</strong> a preset that isn't an object with a name, a duration and an easing; a name used
+twice; an entrance or interaction that does nothing; a literal where a token belongs; a
+reference that doesn't resolve or names the wrong type (a duration must be a <code>duration</code> token,
+an easing a <code>cubicBezier</code>, a distance a <code>dimension</code>, a shadow a <code>shadow</code>, a colour a <code>color</code>); a
+<code>reducedMotion</code> other than the three above; a reduced-motion value for a token that isn't a
+motion token, or isn't valid; removing a preset content still uses.</li>
+<li><strong>Warnings:</strong> an entrance longer than 1s, a move of more than 64px, and a spring easing that
+takes longer than 1.5s to settle; a setting Variflow doesn't know.</li>
+</ul>
+<p>Without presets nothing changes: the CSS, the manifest and the build's hash are what they were.
+With them a build also writes <code>tokens.&lt;hash&gt;.motion.css</code> and <code>tokens.&lt;hash&gt;.motion.js</code>, and the
+manifest lists the presets under <code>motion</code>.</p>
+<h2 id="deprecating-and-renaming"><a class="anchor" href="#deprecating-and-renaming" aria-hidden="true">#</a>Deprecating and renaming</h2>
+<ul>
+<li>
+<p><strong>Deprecate:</strong> <code>&quot;$deprecated&quot;: &quot;Use color.text.link.&quot;</code> (or <code>true</code>). Editors stop being offered
+the token, and entries that use it keep working.</p>
+</li>
+<li>
+<p><strong>Rename:</strong> use the control panel's <strong>Rename…</strong>, which writes the patch for you. The old name is kept under
+<code>$extensions.variflow.renames</code>, so content that stores it keeps resolving:</p>
+<pre><code class="language-json">&quot;renames&quot;: { &quot;color.action.secondary&quot;: &quot;color.action.accent&quot; }
+</code></pre>
+</li>
+</ul>
+<p>See <a href="changing-tokens.html">Changing tokens</a>.</p>
+<h2 id="a-shared-base-file"><a class="anchor" href="#a-shared-base-file" aria-hidden="true">#</a>A shared base file</h2>
+<p>Several sites can share a base file. Each site's file is merged over it:</p>
+<pre><code class="language-php">return [
+    'baseTokensFile' =&gt; '@config/tokens/base.tokens.json',
+];
+</code></pre>
+<h2 id="multi-site"><a class="anchor" href="#multi-site" aria-hidden="true">#</a>Multi-site</h2>
+<p>Each Craft site has its own token file, builds, usage index and settings. Override any setting per
+site under <code>sites</code>, keyed by the site's handle, with the same keys:</p>
+<pre><code class="language-php">return [
+    'sites' =&gt; [
+        'shop' =&gt; ['tokensFile' =&gt; '@config/tokens/shop.tokens.json', 'prefix' =&gt; 'shop'],
+    ],
+];
+</code></pre>
+<p>A site without an entry under <code>sites</code> uses the top-level values, so sites share a token file
+unless you say otherwise; each still gets its own build, in its own folder named after its handle.
+A field's choices come from the live build of the site being edited.</p>
+<h2 id="grid-and-layout-presets"><a class="anchor" href="#grid-and-layout-presets" aria-hidden="true">#</a>Grid and layout presets</h2>
+<p>A token file can define the site's grid: its columns, gutter, content widths and breakpoints, and
+the <strong>layout presets</strong> pages are built from (&quot;full&quot;, &quot;8 / 4&quot;, &quot;three across&quot;). Editors pick a
+preset, never column spans; how it reflows on smaller screens comes from the file too.</p>
+<pre><code class="language-json">&quot;grid&quot;: {
+  &quot;columns&quot;: { &quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 12 },
+  &quot;minSpan&quot;: { &quot;$type&quot;: &quot;number&quot;, &quot;$value&quot;: 3 },
+  &quot;gutter&quot;: { &quot;$type&quot;: &quot;dimension&quot;, &quot;$value&quot;: &quot;{space.md}&quot; },
+  &quot;container&quot;: {
+    &quot;$type&quot;: &quot;dimension&quot;,
+    &quot;default&quot;: { &quot;$value&quot;: { &quot;value&quot;: 1200, &quot;unit&quot;: &quot;px&quot; } },
+    &quot;wide&quot;: { &quot;$value&quot;: { &quot;value&quot;: 1440, &quot;unit&quot;: &quot;px&quot; } }
+  },
+  &quot;$extensions&quot;: {
+    &quot;variflow&quot;: {
+      &quot;presets&quot;: [
+        { &quot;name&quot;: &quot;full&quot;, &quot;label&quot;: &quot;Full width&quot;, &quot;spans&quot;: [12] },
+        { &quot;name&quot;: &quot;8/4&quot;, &quot;label&quot;: &quot;8 / 4&quot;, &quot;spans&quot;: [8, 4], &quot;stackBelow&quot;: &quot;md&quot; },
+        { &quot;name&quot;: &quot;3-across&quot;, &quot;label&quot;: &quot;3 across&quot;, &quot;spans&quot;: [4, 4, 4], &quot;tablet&quot;: [6, 6, 12] }
+      ]
+    }
+  }
+},
+&quot;breakpoint&quot;: {
+  &quot;$type&quot;: &quot;dimension&quot;,
+  &quot;sm&quot;: { &quot;$value&quot;: { &quot;value&quot;: 640, &quot;unit&quot;: &quot;px&quot; } },
+  &quot;md&quot;: { &quot;$value&quot;: { &quot;value&quot;: 768, &quot;unit&quot;: &quot;px&quot; } },
+  &quot;lg&quot;: { &quot;$value&quot;: { &quot;value&quot;: 1024, &quot;unit&quot;: &quot;px&quot; } }
+}
+</code></pre>
+<ul>
+<li><strong>The tokens</strong> are ordinary number and dimension tokens, found by their names:
+<ul>
+<li><code>grid.columns</code>: the column count (a whole number);</li>
+<li><code>grid.gutter</code>: the space between columns, usually a reference to a <code>space.*</code> token;</li>
+<li><code>grid.container.default</code> and <code>grid.container.wide</code> (optional): content widths;</li>
+<li><code>grid.minSpan</code> (optional, default 1): the narrowest an item may be, in columns;</li>
+<li><code>breakpoint.sm</code>, <code>.md</code> and <code>.lg</code>, in px or rem, each wider than the last. Add more
+(<code>breakpoint.xl</code>) if presets need them.</li>
+</ul>
+</li>
+<li><strong>They compile like any token:</strong> <code>--vf-grid-columns</code>, <code>--vf-grid-gutter</code>,
+<code>--vf-grid-container-default</code>, <code>--vf-breakpoint-md</code>, …</li>
+<li><strong><code>grid.columns</code> turns the grid on.</strong> A file without it builds exactly as before. With it but
+without the gutter and the three breakpoints, the build warns and there's no grid yet.</li>
+<li><strong>Schemes</strong> may change the gutter and the containers (a roomier scheme, say). They can't change
+<code>grid.columns</code>, <code>grid.minSpan</code> or a breakpoint: those are fixed when the site builds, because
+CSS media and container queries can't read custom properties. Trying is a build error.</li>
+</ul>
+<p><strong>Presets</strong> go in <code>$extensions.variflow.presets</code> on the <code>grid</code> group:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Unique; letters, digits, <code>-</code>, <code>_</code> and <code>/</code> (<code>8/4</code>, <code>3-across</code>). Templates use it: <code>data-vf-layout=&quot;8/4&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>What editors see. Defaults to the name.</td>
+</tr>
+<tr>
+<td><code>spans</code></td>
+<td>One per item, in columns. They must add up to <code>grid.columns</code>, and none may be below <code>grid.minSpan</code>.</td>
+</tr>
+<tr>
+<td><code>stackBelow</code></td>
+<td>A breakpoint name (default <code>md</code>). Below it, the items stack, one per row.</td>
+</tr>
+<tr>
+<td><code>tablet</code></td>
+<td>Optional spans used from <code>sm</code> until <code>stackBelow</code>, one per item. They wrap into rows, and each row must add up to <code>grid.columns</code>: <code>[6, 6, 12]</code> is two side by side, then one full width.</td>
+</tr>
+</tbody>
+</table></div>
+<p>So a 3-across with <code>&quot;tablet&quot;: [6, 6, 12]</code> stacks below <code>sm</code>, shows two and one from <code>sm</code>, and three
+across from <code>md</code>.</p>
+<ul>
+<li><strong>No presets?</strong> You get the defaults for your column count: with 12, <code>full</code>, <code>6/6</code>, <code>8/4</code>, <code>4/8</code>,
+<code>3-across</code> and <code>4-across</code> (both wrapping two to a row on tablets), leaving out any with a span
+below <code>grid.minSpan</code>. The build report says when you're on the defaults.</li>
+<li><strong>Fit:</strong> each preset gets a fit width, the narrowest slot (in columns) it fits in when it's
+nested, so that no item is narrower than <code>grid.minSpan</code>. With 12 columns and <code>minSpan</code> 3, an
+8/4 needs 9 columns and a 4-across needs all 12.</li>
+<li><strong>Errors</strong> name the preset and its line: spans that don't add up, a span below <code>minSpan</code>, a
+duplicate name, a <code>stackBelow</code> that isn't a breakpoint, tablet spans that don't fill whole rows.</li>
+</ul>
+<p>To use the presets in templates, see <a href="templates.html#layouts">Layouts</a>.</p>
+<h2 id="what-a-build-checks"><a class="anchor" href="#what-a-build-checks" aria-hidden="true">#</a>What a build checks</h2>
+<ul>
+<li><strong>Errors stop the build:</strong>
+<ul>
+<li>invalid JSON or structure;</li>
+<li>a reference to a token that doesn't exist;</li>
+<li>a reference loop;</li>
+<li>two tokens that compile to the same CSS name;</li>
+<li>removing a token content still uses (unless <code>renames</code> points it somewhere);</li>
+<li>an invalid easing (an x value outside 0–1), spring or transition, or a transition that refers
+to the wrong type;</li>
+<li>an invalid grid token or layout preset, or a scheme that changes the column count or a
+breakpoint;</li>
+<li>an invalid component variant: an override outside its group, of the wrong type or to a token
+that doesn't exist, a missing default, a scheme that overrides what a variant changes, or
+removing a variant content still uses;</li>
+<li>an invalid motion preset, or removing one content still uses
+(<a href="#what-the-build-checks">Motion presets</a>);</li>
+<li>a <code>hidden</code> that isn't <code>true</code> or <code>false</code>;</li>
+<li>an asset with an invalid name or value, a file that isn't there under the web root, or a
+scheme that swaps an asset that isn't declared.</li>
+</ul>
+</li>
+<li><strong>Warnings don't stop it:</strong>
+<ul>
+<li>contrast failures;</li>
+<li>deprecated tokens still in use;</li>
+<li>unsupported types;</li>
+<li>a motion duration over 1s, or a spring that takes over 1.5s to settle;</li>
+<li>an entrance over 1s, a move over 64px, or a preset's spring that takes over 1.5s to settle;</li>
+<li>a labelled asset without <code>alt</code>.</li>
+</ul>
+</li>
+</ul>
+<p><code>php craft variflow/verify</code> runs the same checks without publishing.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="templates.html">Templates</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="getting-started.html"><span>Previous</span>Getting started</a>
+      <a class="next" href="field.html"><span>Next</span>The Variflow Token field</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#where-it-lives">Where it lives</a></li>
+      <li class="l2"><a href="#tokens-and-groups">Tokens and groups</a></li>
+      <li class="l2"><a href="#what-editors-see-labels">What editors see: labels</a></li>
+      <li class="l2"><a href="#hiding-tokens-from-editors">Hiding tokens from editors</a></li>
+      <li class="l2"><a href="#groups-in-pickers">Groups in pickers</a></li>
+      <li class="l2"><a href="#tiers">Tiers</a></li>
+      <li class="l2"><a href="#schemes">Schemes</a></li>
+      <li class="l2"><a href="#assets">Assets</a></li>
+      <li class="l3"><a href="#the-assets-file">The assets file</a></li>
+      <li class="l2"><a href="#derived-colours">Derived colours</a></li>
+      <li class="l2"><a href="#contrast-pairs">Contrast pairs</a></li>
+      <li class="l2"><a href="#component-variants">Component variants</a></li>
+      <li class="l2"><a href="#motion">Motion</a></li>
+      <li class="l3"><a href="#what-a-spring-compiles-to">What a spring compiles to</a></li>
+      <li class="l2"><a href="#motion-presets">Motion presets</a></li>
+      <li class="l3"><a href="#reduced-motion">Reduced motion</a></li>
+      <li class="l3"><a href="#what-the-build-checks">What the build checks</a></li>
+      <li class="l2"><a href="#deprecating-and-renaming">Deprecating and renaming</a></li>
+      <li class="l2"><a href="#a-shared-base-file">A shared base file</a></li>
+      <li class="l2"><a href="#multi-site">Multi-site</a></li>
+      <li class="l2"><a href="#grid-and-layout-presets">Grid and layout presets</a></li>
+      <li class="l2"><a href="#what-a-build-checks">What a build checks</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

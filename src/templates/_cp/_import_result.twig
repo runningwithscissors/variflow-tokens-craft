@@ -1,0 +1,72 @@
+{#
+ # Import › Result (EE's _import_result): the token file (validated, with line numbers), Download
+ # and Copy, the command that writes the same draft, and the config to add when the site has no
+ # token file yet. The CP never writes the file itself.
+ #}
+{% set s = summary %}
+{% macro carry(source, path, css, decisions) %}
+    {{ csrfInput() }}
+    {{ hiddenInput('source', source) }}
+    {{ hiddenInput('path', path) }}
+    <textarea name="css" hidden>{{ css }}</textarea>
+    {% for original, d in decisions %}
+        {% for key, value in d %}
+            {{ hiddenInput('d[' ~ original ~ '][' ~ key ~ ']', value is same as(true) ? 'y' : (value is same as(false) ? 'n' : value)) }}
+        {% endfor %}
+    {% endfor %}
+{% endmacro %}
+{% import _self as me %}
+
+<section class="panel">
+    <div class="panel-heading">
+        <div class="title-bar">
+            <h3 class="title-bar__title">{{ vfText('variflow_cp_import_result_title') }}</h3>
+            <div class="title-bar__extra-tools">
+                <span class="vf-badge vf-badge--ok">✓ {{ vfText('variflow_cp_import_validates') }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="panel-body">
+        <p class="vf-muted" style="margin-bottom: 12px">{{ vfText('variflow_cp_import_result_intro', s.tokens, s.schemes, s.unclassified) }}</p>
+        <div class="vf-import-file">
+            <ol class="vf-import-file__lines">{% for line in review.lines() %}<li>{{ line }}</li>{% endfor %}</ol>
+        </div>
+        <pre id="vf-import-json" hidden>{{ review.json }}</pre>
+    </div>
+    <div class="panel-footer">
+        <div class="vf-import-foot">
+            <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-inline-form">
+                {{ me.carry(source, path, css, decisions) }}
+                <button class="btn" type="submit" name="step" value="review">{{ vfText('variflow_cp_import_back') }}</button>
+            </form>
+            <div class="vf-row">
+                <button type="button" class="btn" data-vf-copy-from="vf-import-json" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_import_copy_json') }}</button>
+                <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-inline-form">
+                    {{ me.carry(source, path, css, decisions) }}
+                    <button class="btn submit" type="submit" name="step" value="download">{{ vfText('variflow_cp_import_download', draftFile|split('/')|last) }}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_import_adopt') }}</h3></div></div>
+    <div class="panel-body vf-stack">
+        <p class="vf-muted">Commit the file to your repo, then point <code>tokensFile</code> in <code>config/variflow.php</code> at it and build. The command below writes the same draft as <code>{{ draftFile }}</code>; it never overwrites your token file.</p>
+        <div class="vf-terminal">
+            <div class="vf-terminal__bar"><span>{{ vfText('variflow_cp_terminal') }}</span><button type="button" class="btn small" data-vf-copy="{{ command }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_copy') }}</button></div>
+<pre><span style="color: #a2a8b3">$</span> {{ command }}</pre>
+        </div>
+        {% if source != 'file' %}<p class="vf-small vf-muted">{{ vfText('variflow_cp_import_cli_paste_note') }}</p>{% endif %}
+        {% if not hasTokensFile %}
+            <p class="vf-muted">{{ vfText('variflow_cp_import_no_tokens_file') }}</p>
+            <div class="vf-terminal">
+                <div class="vf-terminal__bar"><span>{{ vfText('variflow_cp_have_file_bar') }}</span><button type="button" class="btn small" data-vf-copy="{{ configLine }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_copy') }}</button></div>
+<pre>{{ configLine }}</pre>
+            </div>
+        {% else %}
+            <p class="vf-small vf-muted">{{ vfText('variflow_cp_import_replace_note', vfCode(tokensFile)) }}</p>
+        {% endif %}
+    </div>
+</section>

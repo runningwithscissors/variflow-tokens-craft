@@ -1,0 +1,41 @@
+{# Builds' "Queued changes": renames, deprecations and remaps, with Cancel, Retry and Undo. #}
+{% set qtone = {pending: 'vf-badge--hi', queued: 'vf-badge--warn', done: 'vf-badge--ok', failed: 'vf-badge--err', cancelled: ''} %}
+<section class="panel" id="queue">
+    <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_queue') }}</h3></div></div>
+    <div class="vf-scroll">
+        <table class="vf-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ vfText('variflow_cp_col_change') }}</th>
+                    <th scope="col">{{ vfText('variflow_cp_col_status') }}</th>
+                    <th scope="col" class="vf-num">{{ vfText('variflow_cp_col_entries') }}</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in vfQueue %}
+                {% set q = row.item %}
+                <tr>
+                    <td>
+                        <span class="vf-muted vf-small" style="display: block">#{{ q.id }} · {{ vfText('variflow_cp_kind_' ~ q.kind) }}{{ q.rewriteData and q.kind != 'remap' ? ' · ' ~ vfText(q.kind == 'rename' ? 'variflow_cp_kind_rewrite' : 'variflow_cp_kind_swap') }}</span>
+                        <a href="{{ cpUrl('variflow/token', {name: q.toRef is not same as('') and q.status == 'done' ? q.toRef : q.fromRef, site: vfSiteHandle}) }}"><code>{{ q.fromRef }}</code></a>{% if q.toRef is not same as('') %} → <code>{{ q.toRef }}</code>{% endif %}
+                        {% if row.waiting is not null %}<span class="vf-muted vf-small" style="display: block">{{ row.waiting }}</span>{% endif %}
+                        {% if q.note is not null and q.status in ['failed', 'done'] %}<span class="vf-small {{ q.status == 'failed' ? 'vf-err' : 'vf-muted' }}" style="display: block">{{ q.note }}</span>{% endif %}
+                    </td>
+                    <td><span class="vf-badge {{ qtone[q.status] ?? '' }}">{{ vfText('variflow_cp_rw_status_' ~ q.status) }}</span></td>
+                    <td class="vf-num">{{ q.entriesAffected }}</td>
+                    <td style="text-align: right">
+                        {% if canBuild and (q.isOpen() or q.status == 'failed' or row.undoable > 0) %}
+                            <form method="post" accept-charset="UTF-8" style="display: inline">
+                                {{ csrfInput() }}{{ actionInput('variflow/changes/act') }}{{ hiddenInput('id', q.id) }}{{ hiddenInput('site', vfSiteHandle) }}
+                                {{ hiddenInput('do', q.isOpen() ? 'cancel' : (q.status == 'failed' ? 'retry' : 'undo')) }}
+                                <button type="submit" class="btn small">{{ q.isOpen() ? vfText('variflow_cp_cancel') : (q.status == 'failed' ? vfText('variflow_cp_retry') : vfText('variflow_cp_undo')) }}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

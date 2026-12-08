@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console commands · Variflow Tokens for Craft</title>
+<meta name="description" content="Every php craft variflow/… command, its options and exit codes.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html" aria-current="page">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Console commands</h1>
+    <article class="prose">
+<p>Every command runs through Craft's console, from the project root:</p>
+<pre><code class="language-sh">php craft variflow/&lt;command&gt; [options]
+</code></pre>
+<p>On a local stack, run it where the site's PHP runs: <code>ddev craft …</code> (DDEV), <code>lando php craft …</code>
+(Lando), or inside the PHP container. <code>php craft help variflow/&lt;command&gt;</code> lists a command's
+options, and <code>php craft help variflow</code> lists the commands.</p>
+<p>Commands that work on one site take <code>--site=&lt;handle|id&gt;</code> (default: the primary site). <code>build</code>,
+<code>verify</code>, <code>usage-rebuild</code> and <code>rewrite-run</code> also take <code>--site=all</code>. Paths in options are from the
+project root.</p>
+<p>The commands have the same output and exit codes as the ExpressionEngine add-on's: 0 ok, 1 errors
+in the token file (or a refusal), 2 a configuration or file problem.</p>
+<h2 id="variflowinit"><a class="anchor" href="#variflowinit" aria-hidden="true">#</a>variflow/init</h2>
+<p>Writes a starter token file and prints the <code>config/variflow.php</code> lines for it.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--demo</code></td>
+<td>Write the Fernhaven Outfitters demo set (five schemes, derived colours, contrast pairs) instead of the starter</td>
+</tr>
+<tr>
+<td><code>--path=&lt;file&gt;</code></td>
+<td>Where to write it (default: <code>tokensFile</code>, or <code>config/tokens/site.tokens.json</code>)</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>Overwrite an existing file</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exit codes:</strong> 0 written, 1 the file exists or can't be written.</p>
+<h2 id="variflowverify"><a class="anchor" href="#variflowverify" aria-hidden="true">#</a>variflow/verify</h2>
+<p>Checks the token file and compares it with the live build. Writes nothing.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--file=&lt;path&gt;</code></td>
+<td>Check this file instead, for example a draft from <code>variflow/import-tokens</code>, against the site's content. The token file isn't changed</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print the result as JSON</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>List each framework map rule that was skipped</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exit codes:</strong> 0 no errors, 1 errors, 2 a config or file problem.</p>
+<h2 id="variflowbuild"><a class="anchor" href="#variflowbuild" aria-hidden="true">#</a>variflow/build</h2>
+<p>Checks, compiles and publishes. A build with errors publishes nothing and leaves the live build in
+place. Once a build is live, queued renames and deprecations settle in the same command.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--force</code></td>
+<td>Publish even when the output matches the live build</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Check only, as <code>variflow/verify</code>: validate and diff, write nothing</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print the result as JSON</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>List each framework map rule that was skipped</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exit codes:</strong> 0 published or unchanged, 1 errors, 2 a config, file or lock problem.</p>
+<h2 id="variflowrollback"><a class="anchor" href="#variflowrollback" aria-hidden="true">#</a>variflow/rollback</h2>
+<p>Republishes an earlier build's files, without recompiling.</p>
+<pre><code class="language-sh">php craft variflow/rollback previous
+php craft variflow/rollback 41
+php craft variflow/rollback --list
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;build id|previous&gt;</code></td>
+<td>The build to put back; <code>previous</code> is the newest earlier build that still has its files</td>
+</tr>
+<tr>
+<td><code>--to=&lt;build id|previous&gt;</code></td>
+<td>The same, as an option</td>
+</tr>
+<tr>
+<td><code>--list</code></td>
+<td>Show the build history instead (<code>--json</code> for JSON)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exit codes:</strong> 0 rolled back (or listed), 2 refused.</p>
+<h2 id="variflowusage-rebuild"><a class="anchor" href="#variflowusage-rebuild" aria-hidden="true">#</a>variflow/usage-rebuild</h2>
+<p>Rebuilds the usage index from stored field values (entries, Matrix nested entries, and any other
+element with a Variflow Token field), reports the count per field, and lists references the live
+build no longer has.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Count without writing</td>
+</tr>
+<tr>
+<td><code>--queue</code></td>
+<td>Push a queue job per site instead of rebuilding now, for big sites</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exit codes:</strong> 0 done, 2 a problem.</p>
+<h2 id="variflowrewrite-run"><a class="anchor" href="#variflowrewrite-run" aria-hidden="true">#</a>variflow/rewrite-run</h2>
+<p>Settles pending renames and deprecations, and runs every queued rename rewrite the live build
+allows: what a publish does, for deploy scripts and recovery. It lists what's still waiting, and
+why.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Say what would run, without changing anything</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exit codes:</strong> 0 done, 2 a problem.</p>
+<h2 id="variflowimport"><a class="anchor" href="#variflowimport" aria-hidden="true">#</a>variflow/import</h2>
+<p>Writes a draft token file from a stylesheet's custom properties. It never writes your live token
+file.</p>
+<pre><code class="language-sh">php craft variflow/import web/css/main.css
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--out=&lt;path&gt;</code></td>
+<td>Where to write the draft (default: next to the token file, as <code>&lt;name&gt;.import.json</code>)</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>Overwrite an existing draft</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print the draft instead of writing it</td>
+</tr>
+</tbody>
+</table></div>
+<p>With admin changes off (<code>allowAdminChanges</code>), it prints the review and writes nothing; <code>--json</code>
+still prints the draft.</p>
+<p><strong>Exit codes:</strong> 0 written, 1 unreadable or empty CSS, 2 a config problem, a draft that already
+exists, or admin changes off.</p>
+<h2 id="variflowimport-tokens"><a class="anchor" href="#variflowimport-tokens" aria-hidden="true">#</a>variflow/import-tokens</h2>
+<p>Writes a draft token file from a Figma, Tokens Studio or DTCG resolver export. Each mode becomes
+a scheme, holding only what differs from the default mode. It never replaces your live token file.
+See <a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a>.</p>
+<pre><code class="language-sh">php craft variflow/import-tokens figma-export --default=Light
+php craft variflow/import-tokens tokens.json --schemes-from=Mode --default=Light --use=Density:Compact
+php craft variflow/import-tokens Day.tokens.json Night.tokens.json --mode=Day.tokens.json:Light,Night.tokens.json:Dark --default=Light
+</code></pre>
+<p>Give it the exported files, a folder (read recursively), or both.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--default=&lt;mode&gt;</code></td>
+<td>The mode that becomes the base and the default scheme. Needed unless a resolver document names a default</td>
+</tr>
+<tr>
+<td><code>--schemes-from=&lt;group&gt;</code></td>
+<td>The mode group whose modes become schemes: a Tokens Studio theme group, a Figma collection (its folder), a resolver modifier. Needed when there's more than one</td>
+</tr>
+<tr>
+<td><code>--use=&lt;group&gt;:&lt;mode&gt;,…</code></td>
+<td>The mode another group uses (default: its first). Several, separated by commas</td>
+</tr>
+<tr>
+<td><code>--mode=&lt;file&gt;:&lt;mode&gt;,…</code></td>
+<td>A DTCG file's mode, or <code>&lt;file&gt;:&lt;group&gt;/&lt;mode&gt;</code> to put it in a group too. Default: Figma's <code>com.figma.modeName</code>, else the file name. Several, separated by commas</td>
+</tr>
+<tr>
+<td><code>--extras=&lt;file&gt;</code></td>
+<td>A Variflow <a href="importing-design-tokens.html#the-extras-file">extras file</a>: layout presets, component variants, scheme labels and descriptions, group descriptions, flags such as <code>hidden</code>, and contrast pairs, merged in before the review. Its contrast pairs replace inferred ones</td>
+</tr>
+<tr>
+<td><code>--no-labels</code></td>
+<td>Don't write inferred editor labels</td>
+</tr>
+<tr>
+<td><code>--no-tiers</code></td>
+<td>Don't write inferred tiers</td>
+</tr>
+<tr>
+<td><code>--no-pairs</code></td>
+<td>Don't write inferred contrast pairs</td>
+</tr>
+<tr>
+<td><code>--no-derive</code></td>
+<td>Don't turn hover and pressed shades into derive rules</td>
+</tr>
+<tr>
+<td><code>--out=&lt;path&gt;</code></td>
+<td>Where to write the draft (default: next to the token file, as <code>&lt;name&gt;.import.json</code>)</td>
+</tr>
+<tr>
+<td><code>--use-as-token-file</code></td>
+<td>On a site with no token file: once the draft is written, rename it to the token file. On its own (no export named), use the draft already saved (<code>--out</code>, or the default). Refused, with nothing written, when the site has a token file</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>Overwrite an existing draft</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print the review and the draft as JSON instead of writing. The review's <code>inference</code> has every proposal with its reason, and what wasn't inferred</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--use</code> and <code>--mode</code> take several values separated by commas, rather than repeated options,
+because Craft's console keeps only the last of a repeated option.</p>
+<p>Names of groups and modes match without regard to case. The review ends with what was inferred
+(see <a href="importing-design-tokens.html#whats-inferred">What's inferred</a>): counts per kind, the derive
+rules, the pairs that fail, and the edge cases left as they are. With <code>--extras</code>, it then lists what
+the extras file added (<code>+</code>) and what it left out (<code>!</code>, with why), and the extras file's contrast
+pairs with any that fail; <code>--json</code> has them as <code>extras</code>. An extras file that isn't one exits 1, with
+the reason. When it can't decide (several mode groups, or no default), it lists the choices and
+writes nothing. With admin changes off it prints the review only, and <code>--use-as-token-file</code> is
+refused.</p>
+<p><strong>Exit codes:</strong> 0 written, 1 unreadable or empty export, 2 a choice to make, a config problem, a
+draft that already exists, or admin changes off.</p>
+<h2 id="variflowconvert"><a class="anchor" href="#variflowconvert" aria-hidden="true">#</a>variflow/convert</h2>
+<p>Converts a Plain Text, Dropdown, Radio Buttons or Color field, by its handle, to a Variflow Token
+field, mapping each stored value onto a token.</p>
+<pre><code class="language-sh">php craft variflow/convert heroBg --dry-run
+php craft variflow/convert heroBg --accept-medium
+php craft variflow/convert cardSwatch --settings=settings.json --map=map.json
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--settings=&lt;json file&gt;</code></td>
+<td>The field's Variflow settings: <code>{&quot;variflow_mode&quot;: &quot;token&quot;, &quot;variflow_types&quot;: [&quot;color&quot;], &quot;variflow_groups&quot;: [&quot;color.surface&quot;], &quot;variflow_default&quot;: &quot;color.surface.default&quot;}</code>. Default: the same suggestion as the control panel</td>
+</tr>
+<tr>
+<td><code>--map=&lt;json file&gt;</code></td>
+<td>Decide values yourself: <code>{&quot;#FBFAF7&quot;: &quot;color.surface.default&quot;, &quot;#ff0000&quot;: &quot;&quot;, &quot;var(--x)&quot;: &quot;keep&quot;}</code>, giving a token name, <code>&quot;&quot;</code> for the field default, or <code>&quot;keep&quot;</code> (with <code>--keep-raw</code>)</td>
+</tr>
+<tr>
+<td><code>--accept-medium</code></td>
+<td>Map medium-confidence values to their nearest token. Without it, the command stops and lists them</td>
+</tr>
+<tr>
+<td><code>--keep-raw</code></td>
+<td>Outliers keep their raw values instead of becoming the field default</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Show what would change; write nothing</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print the review and result as JSON</td>
+</tr>
+<tr>
+<td><code>--resume=&lt;id&gt;</code></td>
+<td>Finish an interrupted conversion</td>
+</tr>
+<tr>
+<td><code>--list</code></td>
+<td>Past conversions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exact and High matches map on their own. Converting switches the field's type in project config,
+so with admin changes off it's refused (after the review); <code>--dry-run</code> always works.</p>
+<p><strong>Exit codes:</strong> 0 done or dry run; 1 refused (not convertible, unchecked medium values, values
+changed since the review, an unfinished conversion, admin changes off); 2 a config problem or a
+failed run.</p>
+<h2 id="variflowconvert-undo"><a class="anchor" href="#variflowconvert-undo" aria-hidden="true">#</a>variflow/convert-undo</h2>
+<pre><code class="language-sh">php craft variflow/convert-undo &lt;id&gt; [--dry-run]
+</code></pre>
+<p>Puts the field's old type, settings and values back. Values an editor has changed since the
+conversion are left alone, and counted. It's refused if the field's type has changed again since,
+and when admin changes are off.</p>
+<p><strong>Exit codes:</strong> 0 undone or dry run, 1 refused, 2 a problem.</p>
+<h2 id="variflowdoctor"><a class="anchor" href="#variflowdoctor" aria-hidden="true">#</a>variflow/doctor</h2>
+<p>Checks the set-up and says what to fix (the control panel's <strong>Health</strong> page shows the same checks):</p>
+<ul>
+<li>PHP and its extensions;</li>
+<li>Craft's version, the plugin's version and its database tables;</li>
+<li>the token file and <code>config/variflow.php</code>;</li>
+<li>the output folder, and the live CSS over HTTP;</li>
+<li>the live build and its files, and auto-build;</li>
+<li>the assets file (readable, valid JSON) and every asset's file under <code>@webroot</code>;</li>
+<li>the usage index.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--no-http</code></td>
+<td>Don't request the live CSS over HTTP</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print the results as JSON</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exit codes:</strong> 0 everything ok (warnings allowed), 1 a check failed.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="deploying.html"><span>Previous</span>Deploying</a>
+      <a class="next" href="troubleshooting.html"><span>Next</span>Troubleshooting</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#variflowinit">variflow/init</a></li>
+      <li class="l2"><a href="#variflowverify">variflow/verify</a></li>
+      <li class="l2"><a href="#variflowbuild">variflow/build</a></li>
+      <li class="l2"><a href="#variflowrollback">variflow/rollback</a></li>
+      <li class="l2"><a href="#variflowusage-rebuild">variflow/usage-rebuild</a></li>
+      <li class="l2"><a href="#variflowrewrite-run">variflow/rewrite-run</a></li>
+      <li class="l2"><a href="#variflowimport">variflow/import</a></li>
+      <li class="l2"><a href="#variflowimport-tokens">variflow/import-tokens</a></li>
+      <li class="l2"><a href="#variflowconvert">variflow/convert</a></li>
+      <li class="l2"><a href="#variflowconvert-undo">variflow/convert-undo</a></li>
+      <li class="l2"><a href="#variflowdoctor">variflow/doctor</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{# Convert a field: the intro and the step indicator (steps, current, allDone). #}
+<div class="vf-head">
+    <div>
+        <p class="vf-muted">{{ vfText('variflow_cp_convert_intro') }}</p>
+    </div>
+    <ol class="vf-wizard" aria-label="{{ vfText('variflow_cp_import_steps')|striptags }}">
+        {% for key, stepLabel in steps %}
+            {% set i = loop.index0 %}
+            {% set done = i < current or (allDone and i == current) %}
+            {% if not loop.first %}<li class="vf-wizard__sep" aria-hidden="true">—</li>{% endif %}
+            <li class="vf-wizard__step{{ done ? ' is-done' : (i == current ? ' is-current') }}"{{ i == current ? ' aria-current="step"' }}>
+                <span class="vf-wizard__num" aria-hidden="true">{{ done ? '✓' : loop.index }}</span>{{ vfText(stepLabel) }}
+            </li>
+        {% endfor %}
+    </ol>
+</div>

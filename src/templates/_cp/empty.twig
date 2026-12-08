@@ -1,0 +1,43 @@
+{# Empty state: no token file and no build yet (EE's browser-empty). #}
+{% extends 'variflow/_cp/_layout' %}
+{% set command = 'php craft variflow/init' %}
+{% block vfContent %}
+    <p class="vf-muted">{{ vfText('variflow_cp_empty_intro') }}</p>
+    <section class="panel">
+        <div class="vf-empty">
+            <div class="vf-empty__art" aria-hidden="true"><span style="height: 56px"></span><span style="height: 72px"></span><span style="height: 44px"></span><span style="height: 64px"></span></div>
+            <div style="max-width: 560px">
+                <h2>{{ vfText('variflow_cp_empty_title') }}</h2>
+                <p class="vf-muted">{{ vfText('variflow_cp_empty_body') }}</p>
+            </div>
+            <div class="vf-terminal">
+                <div class="vf-terminal__bar"><span>{{ vfText('variflow_cp_terminal') }}</span><button type="button" class="btn small" data-vf-copy="{{ command }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_copy') }}</button></div>
+<pre><span style="color: #a2a8b3">$</span> {{ command }}
+
+<span style="color: #a2a8b3">{{ vfText('variflow_cp_empty_writes', tokensFile) }}</span></pre>
+            </div>
+            <p class="vf-muted vf-small">{{ vfText('variflow_cp_empty_wrapper', vfHtml('<code>ddev exec</code>')) }}</p>
+            <div class="vf-row" style="justify-content: center">
+                <a class="btn submit" href="{{ cpUrl('variflow', {site: vfSiteHandle}) }}">{{ vfText('variflow_cp_check_again') }}</a>
+                {% if canBuild %}<a class="btn" href="{{ cpUrl('variflow/import', {site: vfSiteHandle}) }}">{{ vfText('variflow_cp_import_link') }}</a>{% endif %}
+            </div>
+            <div class="vf-terminal" style="max-width: 640px">
+                <div class="vf-terminal__bar"><span>{{ vfText('variflow_cp_have_file_bar') }}</span></div>
+<pre>// config/variflow.php
+return [
+    'tokensFile' => '@config/tokens/site.tokens.json',
+];</pre>
+            </div>
+        </div>
+    </section>
+    {% include 'variflow/_cp/_health' %}
+    <section class="vf-steps" aria-label="{{ vfText('variflow_cp_next_steps')|striptags }}">
+        {% for n in 1..3 %}
+            <div>
+                <span class="vf-small vf-muted" style="font-weight: 600">{{ vfText('variflow_cp_step' ~ n ~ '_eyebrow') }}</span>
+                <strong>{{ vfText('variflow_cp_step' ~ n ~ '_title') }}</strong>
+                <span class="vf-small vf-muted">{{ vfText('variflow_cp_step' ~ n ~ '_body') }}</span>
+            </div>
+        {% endfor %}
+    </section>
+{% endblock %}

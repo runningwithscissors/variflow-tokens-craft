@@ -1,0 +1,110 @@
+{# Schemes: every card renders the same sample; ?view=compare for the overrides table. #}
+{% extends 'variflow/_cp/_layout' %}
+{% import 'variflow/_cp/_macros' as vf %}
+{% set roles = {surface: '--s-surface', text: '--s-text', muted: '--s-muted', link: '--s-link', action: '--s-action', onAction: '--s-on-action', raised: '--s-raised', border: '--s-border', sunken: '--s-sunken'} %}
+
+{% block actionButton %}
+    {% if compare is null %}
+        <a class="btn" href="{{ cpUrl('variflow/schemes', {view: 'compare', site: vfSiteHandle}) }}">{{ vfText('variflow_cp_compare') }}</a>
+    {% else %}
+        <a class="btn" href="{{ cpUrl('variflow/schemes', {site: vfSiteHandle}) }}">{{ vfText('variflow_cp_show_cards') }}</a>
+    {% endif %}
+{% endblock %}
+
+{% block vfContent %}
+    <p class="vf-muted">{{ vfText('variflow_cp_schemes_intro') }}</p>
+    {{ vf.strip(vfStrip, vfSiteHandle) }}
+
+    {% if compare is not null %}
+        <section class="panel">
+            <div class="vf-scroll">
+                <table class="vf-table vf-compare">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ vfText('variflow_cp_col_token') }}</th>
+                            {% for s in compare.schemes %}<th scope="col">{{ s.label }}</th>{% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for row in compare.rows %}
+                        <tr>
+                            <td><a href="{{ cpUrl('variflow/token', {name: row.token, site: vfSiteHandle}) }}"><code>{{ row.token }}</code></a></td>
+                            {% for s in compare.schemes %}
+                                {% set cell = row.cells[s.name] %}
+                                <td class="{{ cell.overridden ? '' : 'vf-same' }}">
+                                    <span class="vf-cell-sw">
+                                        {% if cell.css is not null %}<span class="vf-pv vf-pv--sm" aria-hidden="true"><span class="vf-sw" style="--vf-c: {{ cell.css }}"></span></span>{% endif %}
+                                        <code>{{ cell.value }}</code>
+                                    </span>
+                                    {% if not cell.overridden %}<span class="vf-sr">{{ vfText('variflow_cp_inherits') }}</span>{% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="panel-body vf-muted vf-small">{{ vfText('variflow_cp_compare_note') }}</div>
+        </section>
+    {% elseif cards is empty %}
+        <div class="vf-banner vf-banner--note"><h2>{{ vfText('variflow_cp_no_schemes_title') }}</h2><p>{{ vfText('variflow_cp_no_schemes_body') }}</p></div>
+    {% else %}
+    <div class="vf-schemes">
+        {% for s in cards %}
+            {% set style = '' %}
+            {% for role, var in roles %}
+                {% if s.colours[role] ?? null %}{% set style = style ~ var ~ ': ' ~ s.colours[role] ~ '; ' %}{% endif %}
+            {% endfor %}
+            <article class="vf-scheme" aria-labelledby="vf-scheme-{{ s.name }}">
+                <div class="vf-scheme__head">
+                    <div>
+                        <div class="vf-row"><h2 id="vf-scheme-{{ s.name }}">{{ s.label }}</h2><code class="vf-muted">{{ s.name }}</code></div>
+                        <span class="vf-muted vf-small">{{ vfText('variflow_cp_applied_to', s.used|number, s.used == 1 ? '' : 's') }}</span>
+                    </div>
+                    <div class="vf-row" style="justify-content: flex-end">
+                        {% if s.isDefault %}<span class="vf-badge vf-badge--hi">{{ vfText('variflow_cp_default') }}</span>{% endif %}
+                        {% if s.issues is empty %}
+                            <span class="vf-badge vf-badge--ok">{{ vfText('variflow_cp_contrast_passes') }}</span>
+                        {% else %}
+                            <span class="vf-badge vf-badge--err" title="{{ s.issues|map(i => i.fg ~ ' on ' ~ i.bg ~ (i.variant is defined ? ' with ' ~ i.variant : '') ~ ' ' ~ (i.ratio ?? '?') ~ ':1')|join(', ') }}">{{ vfText('variflow_cp_contrast_issues', s.issues|length, s.issues|length == 1 ? '' : 's') }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="vf-scheme__stage">
+                    <div class="vf-sample" style="{{ style }}" aria-label="{{ vfText('variflow_cp_sample_label', s.label)|striptags }}" role="img">
+                        <div class="vf-sample__copy">
+                            <span class="vf-sample__eyebrow">{{ vfText('variflow_cp_sample_eyebrow') }}</span>
+                            <span class="vf-sample__title">{{ vfText('variflow_cp_sample_title') }}</span>
+                            <span class="vf-sample__body">{{ vfText('variflow_cp_sample_body') }}</span>
+                            <span class="vf-sample__link">{{ vfText('variflow_cp_sample_link') }}</span>
+                            <span class="vf-sample__buttons"><span class="vf-sample__btn">{{ vfText('variflow_cp_sample_primary') }}</span><span class="vf-sample__btn vf-sample__btn--ghost">{{ vfText('variflow_cp_sample_secondary') }}</span></span>
+                        </div>
+                        <div class="vf-sample__card">
+                            <span class="vf-sample__media"></span>
+                            <span class="vf-sample__card-title">{{ vfText('variflow_cp_sample_card_title') }}</span>
+                            <span class="vf-sample__card-body">{{ vfText('variflow_cp_sample_card_body') }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="vf-scheme__overrides">
+                    <span class="vf-eyebrow">{{ s.isBase ? vfText('variflow_cp_overrides_none') : vfText('variflow_cp_overrides_n', s.overrides|length, s.overrides|length == 1 ? '' : 's') }}</span>
+                    {% if s.isBase %}
+                        <p class="vf-muted vf-small">{{ vfText('variflow_cp_base_scheme') }}</p>
+                    {% else %}
+                        <div class="vf-overrides">
+                            {% for o in s.overrides %}
+                                <a class="vf-override" href="{{ cpUrl('variflow/token', {name: o.token, site: vfSiteHandle}) }}">
+                                    {% if o.css is not null and o.type == 'color' %}<span class="vf-pv vf-pv--sm" aria-hidden="true"><span class="vf-sw" style="--vf-c: {{ o.css }}"></span></span>{% endif %}
+                                    <code>{{ o.token }}</code>
+                                    <span class="vf-muted" style="white-space: nowrap">→ {{ o.ref ?? o.value }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if s.description is not null %}<p class="vf-muted vf-small">{{ s.description }}</p>{% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endblock %}

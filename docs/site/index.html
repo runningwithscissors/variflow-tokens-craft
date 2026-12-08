@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variflow Tokens for Craft documentation</title>
+<meta name="description" content="What Variflow Tokens does in Craft, and what it needs.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="home">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html" aria-current="page">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <section class="hero">
+      <img src="assets/icon.svg" alt="" width="64" height="64">
+      <div>
+        <h1>Variflow Tokens for Craft</h1>
+        <p class="lede">Design tokens for Craft CMS: one token file, checked builds, and a field that gives editors your approved choices only.</p>
+        <p class="cta"><a class="btn primary" href="getting-started.html">Get started</a><a class="btn" href="templates.html">Twig and GraphQL</a></p>
+      </div>
+    </section>
+    <ul class="cards">
+      <li><a href="getting-started.html"><strong>Getting started</strong><span>Install, a token file, a build and your first field, step by step.</span></a></li>
+      <li><a href="token-files.html"><strong>Token files</strong><span>The DTCG format, labels, tiers, schemes, derived colours and contrast.</span></a></li>
+      <li><a href="field.html"><strong>The Variflow Token field</strong><span>Field settings, what editors see, Matrix and the usage index.</span></a></li>
+      <li><a href="templates.html"><strong>Twig and GraphQL</strong><span>The CSS functions, token values, field output and schemes in markup, and the GraphQL type.</span></a></li>
+      <li><a href="control-panel.html"><strong>The control panel</strong><span>Every page, and the permissions for each.</span></a></li>
+      <li><a href="changing-tokens.html"><strong>Changing tokens</strong><span>Rename, deprecate, queued changes and remap.</span></a></li>
+      <li><a href="retrofitting.html"><strong>Retrofitting a site</strong><span>Import from CSS, convert fields, Bootstrap maps.</span></a></li>
+      <li><a href="importing-design-tokens.html"><strong>From Figma, Tokens Studio or Sketch</strong><span>Import a design system; its modes become schemes.</span></a></li>
+      <li><a href="deploying.html"><strong>Deploying</strong><span>Builds in deploy scripts, project config, auto-build, rollback, environments.</span></a></li>
+      <li><a href="cli.html"><strong>Console commands</strong><span>Every php craft variflow/… command, its options and exit codes.</span></a></li>
+      <li><a href="troubleshooting.html"><strong>Troubleshooting</strong><span>Start with variflow/doctor, then symptoms and fixes.</span></a></li>
+      <li><a href="changelog.html"><strong>Changelog</strong><span>What changed in each version.</span></a></li>
+      <li><a href="developers.html"><strong>Developers</strong><span>For plugin and module developers: the publish event, the services and the field value in PHP.</span></a></li>
+    </ul>
+    <article class="prose">
+<p>Variflow Tokens brings your design tokens into Craft CMS 5. Your token file (W3C DTCG format)
+lives in your repo. Variflow checks it, compiles it to one stylesheet, and gives editors a field
+that only offers your tokens: a section's look (&quot;Light&quot;, &quot;Dark&quot;), a single colour or spacing step,
+or a component's variant. Entries store a reference such as <code>scheme:dark</code>, never a hex code.
+Change the token file, build, and every entry follows.</p>
+<h2 id="whats-in-it"><a class="anchor" href="#whats-in-it" aria-hidden="true">#</a>What's in it</h2>
+<ul>
+<li><strong>Builds:</strong>
+<ul>
+<li>checks the token file (missing references, loops, unknown types, contrast) and compiles it
+to a hashed stylesheet;</li>
+<li>publishes only when there are no errors, so a bad file never replaces the live CSS;</li>
+<li>lets you roll back to an earlier build.</li>
+</ul>
+</li>
+<li><strong>The Variflow Token field:</strong>
+<ul>
+<li>scheme cards, colour swatches, spacing steps or a dropdown;</li>
+<li>works in entry types and in Matrix fields' entry types;</li>
+<li>outputs CSS variables (<code>var(--vf-…)</code>) or a scheme attribute (<code>data-vf-scheme=&quot;dark&quot;</code>), in
+Twig and in GraphQL.</li>
+</ul>
+</li>
+<li><strong>Usage tracking:</strong> every stored reference is indexed. A build that would remove a token
+content still uses stops and says where it's used.</li>
+<li><strong>Changing tokens safely:</strong> rename and deprecate with a patch to commit, an optional rewrite
+of stored values (with a revision per entry), and remapping of removed tokens.</li>
+<li><strong>Retrofitting:</strong>
+<ul>
+<li>turn an existing stylesheet's custom properties, or a Figma or Tokens Studio export, into a
+draft token file;</li>
+<li>convert Plain Text, Dropdown, Radio Buttons and Color fields to Variflow Token fields, with
+a review of every value and Undo.</li>
+</ul>
+</li>
+<li><strong>Framework maps:</strong> a Bootstrap 5.3 preset sets Bootstrap's own variables from your tokens.</li>
+<li><strong>Grid and layout presets:</strong> define the grid (columns, gutter, containers, breakpoints) and
+layout presets in the token file; an opt-in layout stylesheet renders them, with their reflow,
+from a <code>data-vf-layout</code> attribute. <a href="token-files.html#grid-and-layout-presets">Grid and layout presets</a></li>
+<li><strong>Component variants:</strong> named looks for a component (a button's Primary, Outline and Ghost)
+that editors pick by name. Each is right under every scheme, and contrast is checked per
+variant. <a href="token-files.html#component-variants">Component variants</a></li>
+<li><strong>Assets:</strong> logos, marks and other files, named in the token file or added from Craft's Assets
+on Tokens › Assets, swapped per scheme, and output with <code>variflowAsset()</code> as a URL, an <code>&lt;img&gt;</code>
+or inline SVG. <a href="token-files.html#assets">Assets</a></li>
+<li><strong>An Integration API</strong> for other plugins, the same as the ExpressionEngine add-on's (version
+5). <a href="developers.html#the-integration-api">Developers</a></li>
+<li><strong>Console commands:</strong> build, verify, roll back, import, convert and more, for deploy scripts.
+<code>php craft variflow/doctor</code> checks your set-up.</li>
+</ul>
+<p>The plugin shares its build, checks and pickers with Variflow Tokens for ExpressionEngine, so a
+token file builds to the same CSS, byte for byte, in either CMS.</p>
+<h2 id="requirements"><a class="anchor" href="#requirements" aria-hidden="true">#</a>Requirements</h2>
+<ul>
+<li>Craft CMS 5.0 or later.</li>
+<li>PHP 8.2 or later, with the json, mbstring and ctype extensions (standard on most hosts).</li>
+<li>The database Craft itself uses. Variflow adds seven tables, and removes them when you
+uninstall it.</li>
+<li>Shell access to run <code>php craft</code> is recommended for deploys, but not required: the control
+panel can build too.</li>
+</ul>
+<h2 id="the-guide"><a class="anchor" href="#the-guide" aria-hidden="true">#</a>The guide</h2>
+<ol>
+<li><a href="getting-started.html">Getting started</a>: install, a token file, a build, your first field.</li>
+<li><a href="token-files.html">Token files</a>: the format, Variflow's extensions, schemes, base files and
+multi-site.</li>
+<li><a href="field.html">The Variflow Token field</a>: settings, what editors see, Matrix.</li>
+<li><a href="templates.html">Twig and GraphQL</a>: the CSS functions, values, field output, schemes in markup,
+and the GraphQL type.</li>
+<li><a href="control-panel.html">The control panel</a>: each page, and its permissions.</li>
+<li><a href="changing-tokens.html">Changing tokens</a>: rename, deprecate, queued changes and remap.</li>
+<li><a href="retrofitting.html">Retrofitting a site</a>: import from CSS, field conversion, framework maps.</li>
+<li><a href="deploying.html">Deploying</a>: builds in deploy scripts, project config, auto-build, rollback.</li>
+<li><a href="cli.html">Console commands</a>: every command, its options and exit codes.</li>
+<li><a href="troubleshooting.html">Troubleshooting</a>: start with <code>variflow/doctor</code>.</li>
+</ol>
+<p>For plugin and module developers: <a href="developers.html">Developers</a> (the publish event, the services,
+and the field's value in PHP).</p>
+<p>The same guide is in the control panel under <strong>Variflow Tokens › Docs</strong>.</p>
+<h2 id="licensing"><a class="anchor" href="#licensing" aria-hidden="true">#</a>Licensing</h2>
+<p>Variflow Tokens is a commercial plugin, licensed through the Craft Plugin Store. Buy it there, and
+Craft handles the licence like any other plugin's. Nothing in Variflow checks a licence or
+counts down a trial: every page, command and template function works the same on every site.</p>
+<h2 id="support"><a class="anchor" href="#support" aria-hidden="true">#</a>Support</h2>
+<ul>
+<li>This guide online: <a href="https://gobison.digital/docs/variflow-tokens-craft">gobison.digital/docs/variflow-tokens-craft</a>.</li>
+<li>Help and questions: <a href="https://gobison.digital/support">gobison.digital/support</a> or
+<a href="mailto:jon@gobison.digital">jon@gobison.digital</a>.</li>
+<li>Version history: <a href="changelog.html">CHANGELOG.md</a>.</li>
+<li>Before you ask for help, run <code>php craft variflow/doctor</code> and include its output.</li>
+</ul>
+<p>Variflow Tokens is made by Bison Digital.</p>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="next" href="getting-started.html"><span>Next</span>Getting started</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#whats-in-it">What's in it</a></li>
+      <li class="l2"><a href="#requirements">Requirements</a></li>
+      <li class="l2"><a href="#the-guide">The guide</a></li>
+      <li class="l2"><a href="#licensing">Licensing</a></li>
+      <li class="l2"><a href="#support">Support</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

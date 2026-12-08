@@ -1,0 +1,83 @@
+{#
+ # Import (EE's import view): two tabs. CSS custom properties: Source → Review → Result, in the
+ # field conversion artboard's layout. Design tokens: _import_tokens. Every step posts back to this
+ # page with a "step" field; nothing about an import is stored.
+ #}
+{% extends 'variflow/_cp/_layout' %}
+{% import 'variflow/_cp/_macros' as vf %}
+
+{% block vfContent %}
+    <div class="vf-tabs vf-import-tabs">
+        <nav class="vf-tabs__list" aria-label="{{ vfText('variflow_cp_import_tabs')|striptags }}">
+            <a class="vf-tab" href="{{ cpUrl('variflow/import', {site: vfSiteHandle}) }}"{{ tab == 'css' ? ' aria-current="page"' }}>{{ vfText('variflow_cp_import_tab_css') }}</a>
+            <a class="vf-tab" href="{{ cpUrl('variflow/import', {tab: 'tokens', site: vfSiteHandle}) }}"{{ tab == 'tokens' ? ' aria-current="page"' }}>{{ vfText('variflow_cp_import_tab_tokens') }}</a>
+        </nav>
+    </div>
+
+    {% if tab == 'tokens' %}
+        {% include 'variflow/_cp/_import_tokens' %}
+    {% else %}
+        {% set steps = {source: 'variflow_cp_import_step_source', review: 'variflow_cp_import_step_review', result: 'variflow_cp_import_step_result'} %}
+        {% set current = {source: 0, review: 1, result: 2}[step] ?? 0 %}
+        <div class="vf-head">
+            <div>
+                <p class="vf-muted">{{ vfText('variflow_cp_import_intro') }}</p>
+            </div>
+            <ol class="vf-wizard" aria-label="{{ vfText('variflow_cp_import_steps')|striptags }}">
+                {% for key, stepLabel in steps %}
+                    {% set i = loop.index0 %}
+                    {% if not loop.first %}<li class="vf-wizard__sep" aria-hidden="true">—</li>{% endif %}
+                    <li class="vf-wizard__step{{ i < current ? ' is-done' : (i == current ? ' is-current') }}"{{ i == current ? ' aria-current="step"' }}>
+                        <span class="vf-wizard__num" aria-hidden="true">{{ i < current ? '✓' : loop.index }}</span>{{ vfText(stepLabel) }}
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        {% if step == 'source' %}
+            <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-import-source">
+                {{ csrfInput() }}
+                {{ hiddenInput('step', 'review') }}
+                <section class="panel">
+                    <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_import_where') }}</h3></div></div>
+                    <div class="panel-body">
+                        {% if error is not null %}
+                            <div class="vf-banner" role="alert"><p>{{ error }}</p></div>
+                        {% endif %}
+                        <fieldset class="vf-import-choice">
+                            <legend class="vf-sr">{{ vfText('variflow_cp_import_where') }}</legend>
+                            <label class="vf-mode{{ source == 'paste' ? ' is-on' }}">
+                                <input type="radio" name="source" value="paste" data-vf-source{{ source == 'paste' ? ' checked' }}>
+                                <span class="vf-mode__body"><span class="vf-mode__title">{{ vfText('variflow_cp_import_paste') }}</span><span class="vf-small vf-muted">{{ vfText('variflow_cp_import_paste_desc') }}</span></span>
+                            </label>
+                            <label class="vf-mode{{ source == 'file' ? ' is-on' }}">
+                                <input type="radio" name="source" value="file" data-vf-source{{ source == 'file' ? ' checked' }}>
+                                <span class="vf-mode__body"><span class="vf-mode__title">{{ vfText('variflow_cp_import_file') }}</span><span class="vf-small vf-muted">A path inside the project folder, <code>{{ root }}</code>. Files elsewhere can be imported with <code>php craft variflow/import</code>.</span></span>
+                            </label>
+                        </fieldset>
+                        <div class="vf-import-field" data-vf-source-pane="paste"{{ source == 'paste' ? '' : ' hidden' }}>
+                            <label for="vf-import-css">{{ vfText('variflow_cp_import_css_label') }}</label>
+                            <textarea id="vf-import-css" name="css" rows="14" class="text fullwidth vf-mono" spellcheck="false" placeholder=":root { --brand: #2f5d50; … }">{{ css }}</textarea>
+                            <em class="vf-small vf-muted">{{ vfText('variflow_cp_import_limit') }}</em>
+                        </div>
+                        <div class="vf-import-field" data-vf-source-pane="file"{{ source == 'file' ? '' : ' hidden' }}>
+                            <label for="vf-import-path">{{ vfText('variflow_cp_import_path_label') }}</label>
+                            <input id="vf-import-path" type="text" name="path" class="text fullwidth vf-mono" value="{{ path }}" placeholder="web/css/main.css">
+                            <em class="vf-small vf-muted">{{ vfText('variflow_cp_import_limit') }}</em>
+                        </div>
+                    </div>
+                    <div class="panel-footer">
+                        <div class="vf-import-foot">
+                            <span class="vf-small vf-muted">{{ vfText('variflow_cp_import_nothing_written') }}</span>
+                            <button class="btn submit" type="submit">{{ vfText('variflow_cp_import_read') }}</button>
+                        </div>
+                    </div>
+                </section>
+            </form>
+        {% elseif step == 'review' %}
+            {% include 'variflow/_cp/_import_review' %}
+        {% else %}
+            {% include 'variflow/_cp/_import_result' %}
+        {% endif %}
+    {% endif %}
+{% endblock %}

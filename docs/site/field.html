@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Variflow Token field · Variflow Tokens for Craft</title>
+<meta name="description" content="Field settings, what editors see, Matrix and the usage index.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html" aria-current="page">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>The Variflow Token field</h1>
+    <article class="prose">
+<p>A Variflow Token field lets an editor pick a <strong>scheme</strong> (a whole section's look), a single
+<strong>token</strong> (a background colour, a spacing step, …) or a component's <strong>variant</strong> (a button's
+Outline look). The entry stores only a reference, such as <code>scheme:dark</code>, <code>color.surface.inverse</code>
+or <code>button:outline</code>, never a value. Templates output CSS that points at the live build, so the
+next build restyles every entry without anyone re-saving it.</p>
+<h2 id="setting-up-a-field"><a class="anchor" href="#setting-up-a-field" aria-hidden="true">#</a>Setting up a field</h2>
+<p>Create a field of type <strong>Variflow Token</strong> in <strong>Settings › Fields</strong>, and add it to an entry type's
+field layout: a section's entry type, or the entry type of a Matrix field.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Editors pick</td>
+<td><strong>A scheme</strong> (recommended): Light, Dark, …, and every colour in the section follows. <strong>A token</strong>: one token. <strong>A component variant</strong>: one of a component's variants, such as Primary, Outline or Ghost (<a href="#variant-mode">below</a>). <strong>Motion</strong> (1.5.0): an entrance or an interaction from the token file's motion presets (<a href="#motion-mode">below</a>).</td>
+</tr>
+<tr>
+<td>Schemes</td>
+<td>Scheme mode: which schemes editors may pick. None (or all) ticked means &quot;all&quot;, including schemes added to the token file later.</td>
+</tr>
+<tr>
+<td>Tiers, Types, Groups</td>
+<td>Token mode: combined, a token must match all three. Groups are name prefixes, one per line: <code>color.surface</code>, <code>space</code>, <code>radius</code>. Leave one empty for &quot;any&quot;.</td>
+</tr>
+<tr>
+<td>Exactly these tokens</td>
+<td>Token mode: one token per line. When set, it overrides tiers, types and groups.</td>
+</tr>
+<tr>
+<td>Component</td>
+<td>Variant mode: the component group whose variants editors choose between (<code>component.button</code>).</td>
+</tr>
+<tr>
+<td>Presets</td>
+<td>Motion mode: entrances, interactions, or both.</td>
+</tr>
+<tr>
+<td>Choices</td>
+<td>A preview of exactly what editors will be offered, updated as you change the settings above.</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>Output when nothing is chosen, and when a saved value is no longer in the live build. The list offers the current choices.</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>Cards, swatches or a dropdown. Inside Matrix the picker is compact.</td>
+</tr>
+<tr>
+<td>Hide deprecated choices</td>
+<td>On (recommended): deprecated tokens aren't offered for new choices. Entries that already use one keep rendering it, and editors are nudged to the replacement.</td>
+</tr>
+<tr>
+<td>Template output</td>
+<td>A reminder of the Twig this field outputs.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The choices come from the <strong>live build</strong>. Until there's one, the field shows a notice and keeps any
+value it already has.</p>
+<p><strong>Field settings are project config.</strong> Like every Craft field setting, they're saved to project
+config and travel with it, so set fields up in development and deploy the project config. A rename
+or remap never rewrites them: see
+<a href="changing-tokens.html#field-settings-that-name-a-token">Field settings that name a token</a>.</p>
+<p><strong>Good starting points:</strong></p>
+<ul>
+<li><strong>A section's look:</strong> scheme mode, all schemes, default Light.</li>
+<li><strong>A section background:</strong> token mode, type color, groups <code>color.surface</code>, tier Semantic.</li>
+<li><strong>Spacing:</strong> token mode, groups <code>space</code>, display Swatches.</li>
+<li><strong>A button's style:</strong> variant mode, component <code>component.button</code>, default Primary.</li>
+</ul>
+<h2 id="variant-mode"><a class="anchor" href="#variant-mode" aria-hidden="true">#</a>Variant mode</h2>
+<p>When the token file gives a component <a href="token-files.html#component-variants">variants</a>, a variant
+field lets editors choose the component's look by name: Primary, Outline or Ghost for a button,
+Raised or Flat for a card. Pick the <strong>Component</strong> in the field's settings, and a <strong>Default</strong>
+(usually the group's default variant).</p>
+<ul>
+<li><strong>Editors see</strong> a card per variant: the component drawn in that variant's colours on the page
+surface, with its label and description. Matrix uses the compact row; the dropdown display
+works too. Swatches don't apply.</li>
+<li><strong>It stores</strong> the variant's reference, <code>button:outline</code>, and the field outputs that value for
+the <code>data-vf-variant</code> attribute (<a href="templates.html#component-variants">Component variants</a>).
+<code>.label</code> outputs the label, <code>.handle</code> the name.</li>
+<li><strong>Validation:</strong> a new value must be a variant of the field's component in the live build.</li>
+<li><strong>The build guard</strong> covers variants as it does tokens: a token file that removes a variant
+entries still use is refused, and the failed build's <strong>Remap</strong> offers the component's other
+variants. Renaming a variant is the same as removing it: remap, or keep the old name until
+entries move.</li>
+</ul>
+<h2 id="motion-mode"><a class="anchor" href="#motion-mode" aria-hidden="true">#</a>Motion mode</h2>
+<p>When the token file has <a href="token-files.html#motion-presets">motion presets</a> (1.5.0), a Motion field
+lets editors choose how a section arrives, or how a card answers the pointer, by name: Fade, Rise
+or Pop; Lift on hover. Pick which <strong>Presets</strong> it offers (entrances, interactions, or both) and a
+<strong>Default</strong> if you want one.</p>
+<ul>
+<li><strong>Editors see</strong> a card per preset with a small sample card on it. The sample rests in its end
+state; hover or focus the card and it plays the preset (an entrance from its start, an
+interaction to its hover state). With reduced motion on the editor's system, the cards don't
+animate. Matrix uses the compact row; the dropdown display works too. Swatches don't apply.</li>
+<li><strong>It stores</strong> the preset's reference, <code>motion:rise</code>, and the field outputs <code>rise</code> for the
+<code>data-vf-enter</code> or <code>data-vf-interact</code> attribute (<a href="templates.html#motion">Motion</a>). <code>.attribute</code> outputs
+the whole attribute, <code>.kind</code> says which kind it is.</li>
+<li><strong>Validation:</strong> a new value must be one of the field's presets in the live build.</li>
+<li><strong>The build guard</strong> covers presets as it does variants: a token file that removes a preset
+entries still use is refused, and the failed build's <strong>Remap</strong> offers the other presets of the
+same kind.</li>
+<li>The page needs <code>{{ variflowMotionCss() }}</code> for the attributes to do anything.</li>
+</ul>
+<h2 id="what-editors-see"><a class="anchor" href="#what-editors-see" aria-hidden="true">#</a>What editors see</h2>
+<p>Editors pick from previews of the live values, never token names:</p>
+<ul>
+<li><strong>Schemes:</strong> cards drawn in each scheme's own colours.</li>
+<li><strong>Variants:</strong> cards with the component drawn in each variant's colours.</li>
+<li><strong>Colours:</strong> swatches; translucent ones sit on a checkerboard.</li>
+<li><strong>Long colour lists</strong> (13 or more): the swatches are grouped the way the token file is.
+With choices from <code>color</code>, editors see <strong>Action</strong>, <strong>Surface</strong>, <strong>Text</strong>, … (the group's
+<code>label</code> when the file gives one), each a heading that opens and closes. Colour ramps
+(<code>color.bark.50</code> … <code>color.bark.950</code>) gather in a <strong>Palette</strong> group, one compact strip per hue in
+step order; Palette starts closed, unless the value is in it. The current value and the default
+are pinned on top (&quot;Current: Primary&quot;), so a choice in a closed group is never out of sight.
+From 25 choices there's a <strong>Filter</strong> box: it matches labels and token names, and opens the
+groups that match. The swatches are still one radio group: arrow keys move across every swatch
+that's showing, whatever its group.</li>
+<li><strong>Sizes:</strong> spacing steps drawn at their size, and radii as corners.</li>
+<li><strong>Typography:</strong> &quot;Aa&quot; in the token's font.</li>
+</ul>
+<p>Inside Matrix, and in Craft's inline editing, the picker is a compact row of small swatches, or a
+segmented row for sizes.</p>
+<p>Tokens the file marks <a href="token-files.html#hiding-tokens-from-editors">hidden</a> are never offered. An
+entry that already uses one keeps it: the picker shows it as the current value, and it saves
+unchanged.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Shown as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default (nothing chosen)</td>
+<td>A dashed ring on the default, and &quot;Using the default: Light.&quot;</td>
+</tr>
+<tr>
+<td>Selected</td>
+<td>A solid ring, a check on scheme cards, and a bold label</td>
+</tr>
+<tr>
+<td>A retiring choice in use</td>
+<td>A dashed amber ring and &quot;!&quot;, &quot;'Forest' is being retired…&quot;, and <strong>Switch to …</strong> when the replacement is available</td>
+</tr>
+<tr>
+<td>The saved choice was removed</td>
+<td>The default with a dashed red ring and &quot;?&quot;, &quot;The saved look was removed. Showing Light until you pick one.&quot;, and <strong>Choose a look</strong></td>
+</tr>
+<tr>
+<td>Read-only</td>
+<td>Dimmed and locked: &quot;Locked. Ask your site admin to change this.&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Use the default (…)</strong> goes back to the default (or <strong>Clear</strong>, when there's none). The pickers
+work from the keyboard: arrow keys move, and Space or Enter picks. Without JavaScript they fall
+back to plain radio buttons or a dropdown.</p>
+<h2 id="saving"><a class="anchor" href="#saving" aria-hidden="true">#</a>Saving</h2>
+<ul>
+<li>A new value must be one of the field's current choices (so never a hidden token). Otherwise
+the entry doesn't save, with &quot;That choice isn't available for this field.&quot;</li>
+<li>A value that hasn't changed always saves, even if its token has since been deprecated or removed,
+so editors can always save the rest of the entry.</li>
+<li><strong>Drafts:</strong> Craft saves drafts without validating fields, so the check runs when a draft is
+applied: a draft that holds a value that isn't a current choice can't be applied until an
+editor picks again.</li>
+</ul>
+<h2 id="matrix"><a class="anchor" href="#matrix" aria-hidden="true">#</a>Matrix</h2>
+<p>Variflow Token fields work in a Matrix field's entry types, at any depth. Each nested entry is
+tracked in the usage index as its own entry, with the top-level entry that holds it, so renames,
+conversions and the Usage list on a token's page all see them. The token's page shows a Matrix
+entry under the entry that holds it (&quot;Home › Hero block › Surface&quot;) and links to that entry.</p>
+<h2 id="multi-site"><a class="anchor" href="#multi-site" aria-hidden="true">#</a>Multi-site</h2>
+<p>The field's choices come from the live build of the site being edited, and each site's value is
+indexed against that site. Translate the field (its <strong>Translation method</strong>) when sites need
+different values.</p>
+<h2 id="the-usage-index"><a class="anchor" href="#the-usage-index" aria-hidden="true">#</a>The usage index</h2>
+<p>Every saved reference is recorded, per element, site and field. That's how:</p>
+<ul>
+<li>a build knows not to remove a token content still uses;</li>
+<li>the Tokens page counts uses;</li>
+<li>a token's page lists exactly where it's used.</li>
+</ul>
+<p>The index follows Craft's element events: saving, deleting and restoring an entry, on each site.
+Only canonical content counts. Drafts and revisions add nothing to the index; applying a draft
+saves the canonical entry, which updates it. To rebuild the index from the stored data, for
+example after a database restore, or a bulk import that ran with element events off:</p>
+<pre><code class="language-sh">php craft variflow/usage-rebuild [--site=all] [--dry-run] [--queue]
+</code></pre>
+<p><code>--queue</code> runs it as a queue job, for big sites.</p>
+<h2 id="empty-values"><a class="anchor" href="#empty-values" aria-hidden="true">#</a>Empty values</h2>
+<p>An empty field stores nothing, which means &quot;use the field's default&quot;. <code>{% if entry.sectionLook is empty %}</code> is true when nothing is chosen, even though <code>{{ entry.sectionLook }}</code> still outputs the
+default. To test what's output, compare the handle:</p>
+<pre><code class="language-twig">{% if entry.sectionLook.handle == 'dark' %} … {% endif %}
+</code></pre>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="templates.html">Twig and GraphQL</a>: every property and option.</li>
+<li><a href="retrofitting.html">Retrofitting a site</a>: converting an existing field to a Variflow Token field.</li>
+<li><a href="changing-tokens.html">Changing tokens</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="token-files.html"><span>Previous</span>Token files</a>
+      <a class="next" href="templates.html"><span>Next</span>Twig and GraphQL</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#setting-up-a-field">Setting up a field</a></li>
+      <li class="l2"><a href="#variant-mode">Variant mode</a></li>
+      <li class="l2"><a href="#motion-mode">Motion mode</a></li>
+      <li class="l2"><a href="#what-editors-see">What editors see</a></li>
+      <li class="l2"><a href="#saving">Saving</a></li>
+      <li class="l2"><a href="#matrix">Matrix</a></li>
+      <li class="l2"><a href="#multi-site">Multi-site</a></li>
+      <li class="l2"><a href="#the-usage-index">The usage index</a></li>
+      <li class="l2"><a href="#empty-values">Empty values</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

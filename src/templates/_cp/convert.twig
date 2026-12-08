@@ -1,0 +1,24 @@
+{#
+ # Convert a field (EE's convert view): Pick field → Review mappings → Convert, with the same step
+ # indicator as Import. Every step posts back to this page with a "step" field. The result is
+ # conversion.twig (convert/<id>).
+ #}
+{% extends 'variflow/_cp/_layout' %}
+
+{% block vfContent %}
+    {% set steps = {pick: 'variflow_cp_convert_step_pick', review: 'variflow_cp_convert_step_review', result: 'variflow_cp_convert_step_result'} %}
+    {% include 'variflow/_cp/_convert_head' with {steps: steps, current: {pick: 0, review: 1, result: 2}[step] ?? 0, allDone: false} %}
+
+    {% if not allowed %}
+        <div class="vf-banner vf-banner--note">
+            <h2>Review only</h2>
+            <p>{{ refusedMessage }} You can pick a field, review the mappings and run a dry run here.</p>
+        </div>
+    {% endif %}
+
+    {% if step == 'review' %}
+        {% include 'variflow/_cp/_convert_review' %}
+    {% else %}
+        {% include 'variflow/_cp/_convert_pick' %}
+    {% endif %}
+{% endblock %}

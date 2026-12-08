@@ -1,0 +1,136 @@
+{#
+ # Import › Design tokens: what inference proposes (EE's _import_infer). Lives inside the review's
+ # form, so the switches and ticks go with Update preview, Save draft and Download.
+ #
+ # Each kind: a switch (infer[<kind>] = y|n: a hidden "n" before the checkbox's "y"), its counts, an
+ # expandable list with a checkbox per proposal (decide[<key>], the same way), and what wasn't
+ # inferred. kinds: ImportController::inferView(); inference: the InferenceResult.
+ #}
+{% macro ratio(v) %}{{ v is not null ? v|number_format(2, '.', '')|trim('0', 'right')|trim('.', 'right') : '?' }}{% endmacro %}
+{% import _self as me %}
+{% set ns = 'BisonDigital\\Variflow\\Core\\Import\\Modes\\Inference\\' %}
+{% set titles = {
+    label: [vfText('variflow_cp_infer_label'), vfText('variflow_cp_infer_label_desc')],
+    tier: [vfText('variflow_cp_infer_tier'), vfText('variflow_cp_infer_tier_desc')],
+    pair: [vfText('variflow_cp_infer_pair'), vfText('variflow_cp_infer_pair_desc', constant(ns ~ 'PairInference::CAP'))],
+    derive: [vfText('variflow_cp_infer_derive'), vfText('variflow_cp_infer_derive_desc', constant(ns ~ 'DeriveFit::THRESHOLD')|number_format(1))],
+} %}
+
+<section class="panel vf-infer" aria-labelledby="vf-infer-title">
+    <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title" id="vf-infer-title">{{ vfText('variflow_cp_infer_title') }}</h3></div></div>
+    <div class="panel-body">
+        <p class="vf-muted vf-infer__intro">{{ vfText('variflow_cp_infer_intro') }}</p>
+        {% for k in kinds %}
+            {% set kind = k.kind %}
+            {% set title = titles[kind][0] %}
+            {% set desc = titles[kind][1] %}
+            {% if k.supplied is not null %}
+                <div class="vf-infer-kind is-supplied" data-vf-infer-kind="{{ kind }}">
+                    <div class="vf-infer-kind__head">
+                        <h4>{{ title }}</h4>
+                        <span class="vf-badge vf-badge--outline">{{ vfText('variflow_cp_infer_supplied_badge') }}</span>
+                    </div>
+                    <p class="vf-small vf-muted">{{ vfText('variflow_cp_infer_supplied', vfCode(k.supplied)) }}</p>
+                </div>
+            {% else %}
+                <div class="vf-infer-kind{{ k.on ? '' : ' is-off' }}" data-vf-infer-kind="{{ kind }}">
+                    <div class="vf-infer-kind__head">
+                        <input type="hidden" name="infer[{{ kind }}]" value="n">
+                        <input type="checkbox" id="vf-infer-{{ kind }}" name="infer[{{ kind }}]" value="y"{{ k.on ? ' checked' }} aria-label="{{ vfText('variflow_cp_infer_on', title|striptags)|striptags }}">
+                        <h4><label for="vf-infer-{{ kind }}">{{ title }}</label></h4>
+                        <span class="vf-small vf-muted">{{ vfText('variflow_cp_infer_counts', k.proposals|length, k.on ? k.ticked : 0) }}</span>
+                        {% if kind == 'pair' and k.on and k.fails > 0 %}
+                            <span class="vf-badge vf-badge--warn">{{ vfText('variflow_cp_infer_fails_n', k.fails) }}</span>
+                        {% endif %}
+                        {% if kind == 'tier' and k.on %}
+                            {% for tier, n in k.tiers %}<span class="vf-badge vf-badge--outline">{{ vfText('variflow_cp_infer_tiers_n', n, tier) }}</span>{% endfor %}
+                        {% endif %}
+                    </div>
+                    <p class="vf-small vf-muted">{{ desc }}{% if not k.on %} <strong>{{ vfText('variflow_cp_infer_off_note') }}</strong>{% endif %}</p>
+                    {% if kind == 'tier' and k.on and k.reasons is not empty %}
+                        <p class="vf-small vf-infer__reasons">
+                            {% for r in k.reasons %}<span class="vf-badge">{{ r.n }} · {{ r.label }}</span> {% endfor %}
+                        </p>
+                    {% endif %}
+                    {% if kind == 'derive' and k.mixTarget is not null %}
+                        <p class="vf-small">{{ vfText(k.mixTargetCreated ? 'variflow_cp_infer_mix_added' : 'variflow_cp_infer_mix_reused', vfCode(k.mixTarget)) }}</p>
+                    {% endif %}
+
+                    {% if k.proposals is empty %}
+                        <p class="vf-small vf-muted">{{ vfText('variflow_cp_infer_none') }}</p>
+                    {% else %}
+                        <details class="vf-infer-list"{{ k.proposals|length <= 12 and kind != 'label' ? ' open' }}>
+                            <summary>{{ vfText('variflow_cp_infer_review', k.proposals|length) }}</summary>
+                            <div class="vf-infer-scroll">
+                                <table class="vf-table vf-infer-table">
+                                    <thead><tr>
+                                        <th scope="col" class="vf-infer-table__tick"><span class="visually-hidden">{{ vfText('variflow_cp_infer_col_write') }}</span></th>
+                                        {% if kind == 'label' %}
+                                            <th scope="col">{{ vfText('variflow_cp_infer_col_token') }}</th><th scope="col">{{ vfText('variflow_cp_infer_col_label') }}</th>
+                                        {% elseif kind == 'tier' %}
+                                            <th scope="col">{{ vfText('variflow_cp_infer_col_group') }}</th><th scope="col">{{ vfText('variflow_cp_infer_col_tier') }}</th>
+                                        {% elseif kind == 'pair' %}
+                                            <th scope="col">{{ vfText('variflow_cp_infer_col_pair') }}</th><th scope="col">{{ vfText('variflow_cp_infer_col_worst') }}</th>
+                                        {% else %}
+                                            <th scope="col">{{ vfText('variflow_cp_infer_col_token') }}</th><th scope="col">{{ vfText('variflow_cp_infer_col_rule') }}</th>
+                                        {% endif %}
+                                        <th scope="col">{{ vfText('variflow_cp_infer_col_reason') }}</th>
+                                    </tr></thead>
+                                    <tbody>
+                                    {% for item in k.proposals %}
+                                        {% set p = item.p %}
+                                        <tr{{ p.accepted ? '' : ' class="is-unticked"' }}>
+                                            <td class="vf-infer-table__tick">
+                                                <input type="hidden" name="decide[{{ item.key }}]" value="n">
+                                                <input type="checkbox" name="decide[{{ item.key }}]" value="y"{{ p.accepted ? ' checked' }} aria-label="{{ vfText('variflow_cp_infer_tick', p.target)|striptags }}">
+                                            </td>
+                                            {% if kind == 'label' %}
+                                                <td><code>{{ p.target }}</code></td>
+                                                <td>{{ p.value }}</td>
+                                            {% elseif kind == 'tier' %}
+                                                <td><code>{{ p.target }}</code>{% if (p.detail.scope ?? '') == 'group' %} <span class="vf-small vf-muted">{{ vfText('variflow_cp_infer_group_n', p.detail.tokens ?? 0) }}</span>{% endif %}</td>
+                                                <td><span class="vf-badge vf-badge--hi">{{ p.value }}</span></td>
+                                            {% elseif kind == 'pair' %}
+                                                <td><code>{{ p.value.fg }}</code> <span class="vf-muted">{{ vfText('variflow_cp_infer_on_word') }}</span> <code>{{ p.value.bg }}</code> <span class="vf-badge vf-badge--outline">{{ p.value.rule }}</span></td>
+                                                <td class="vf-infer-ratio">
+                                                    {% if (p.detail.ratio ?? null) is not null %}
+                                                        <span class="vf-badge {{ p.detail.pass ? 'vf-badge--ok' : 'vf-badge--err' }}">{{ vfText(p.detail.pass ? 'variflow_cp_infer_pass' : 'variflow_cp_infer_fail') }}</span>
+                                                        <span class="vf-small">{{ vfText('variflow_cp_infer_ratio', me.ratio(p.detail.ratio), p.detail.scheme ?? '') }}</span>
+                                                        <span class="vf-small vf-muted">{{ vfText('variflow_cp_infer_needs', me.ratio(p.detail.required ?? null)) }}</span>
+                                                    {% else %}
+                                                        <span class="vf-badge vf-badge--warn">?</span>
+                                                    {% endif %}
+                                                </td>
+                                            {% else %}
+                                                <td><code>{{ p.target }}</code></td>
+                                                <td><code class="vf-mono vf-small">{{ p.detail.formula ?? '' }}</code> <span class="vf-small vf-muted">ΔE {{ (p.detail.deltaE ?? 0)|number_format(2) }}</span></td>
+                                            {% endif %}
+                                            <td class="vf-small vf-muted">{{ p.reason }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+                    {% endif %}
+
+                    {% if k.not is not empty %}
+                        <details class="vf-infer-not"{{ k.not|length <= 5 ? ' open' }}>
+                            <summary>{{ vfText('variflow_cp_infer_not', k.not|length) }}</summary>
+                            <p class="vf-small vf-muted">{{ vfText('variflow_cp_infer_not_help') }}</p>
+                            <ul>
+                                {% for n in k.not %}<li>{% if n.target != '' %}<code>{{ n.target }}</code>: {% endif %}{{ n.reason }}</li>{% endfor %}
+                            </ul>
+                        </details>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <div class="panel-footer">
+        <div class="vf-import-foot">
+            <span class="vf-small vf-muted">{{ vfText('variflow_cp_tokens_choices_help') }}</span>
+            <button class="btn" type="submit" name="step" value="review">{{ vfText('variflow_cp_infer_update') }}</button>
+        </div>
+    </div>
+</section>

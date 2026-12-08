@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog · Variflow Tokens for Craft</title>
+<meta name="description" content="What changed in each version.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html" aria-current="page">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Changelog</h1>
+    <article class="prose">
+<h2 id="100---unreleased"><a class="anchor" href="#100---unreleased" aria-hidden="true">#</a>1.0.0 - Unreleased</h2>
+<p>The first release of Variflow Tokens for Craft CMS 5. It does everything Variflow Tokens 1.5.1
+for ExpressionEngine does, with Craft's commands, Twig functions, field and control panel.</p>
+<h3 id="builds"><a class="anchor" href="#builds" aria-hidden="true">#</a>Builds</h3>
+<ul>
+<li>Keep your design tokens in one W3C (DTCG) token file. <code>php craft variflow/build</code> validates it,
+compiles hashed CSS custom properties and publishes them only when nothing fails; a failed
+build leaves the previous CSS live.</li>
+<li><code>variflow/init</code> (with <code>--demo</code>), <code>variflow/verify</code>, <code>variflow/rollback</code> and <code>variflow/doctor</code>.</li>
+<li>Automatic builds on control panel requests, on by default in dev mode.</li>
+<li><code>config/variflow.php</code>, with per-site settings by site handle.</li>
+<li>Colour schemes, component variants, a layout grid, assets and motion presets, all from the
+token file. Contrast pairs are checked on every build.</li>
+</ul>
+<h3 id="templates"><a class="anchor" href="#templates" aria-hidden="true">#</a>Templates</h3>
+<ul>
+<li><code>{{ variflowCss() }}</code>, <code>{{ variflowLayoutCss() }}</code>, <code>{{ variflowValue('…') }}</code>,
+<code>{{ variflowAsset('…') }}</code> and <code>{{ variflowMotionCss() }}</code>, also on <code>craft.variflow</code>.</li>
+<li>Motion presets: entrances, interactions and stagger through <code>data-vf-enter</code>,
+<code>data-vf-stagger</code> and <code>data-vf-interact</code>, with reduced motion softened by default. Nothing stays
+hidden without the script.</li>
+<li>Assets: an asset's URL, an <code>&lt;img&gt;</code> with its alt text, or inline SVG, refusing SVG that could run
+script.</li>
+</ul>
+<h3 id="the-variflow-token-field"><a class="anchor" href="#the-variflow-token-field" aria-hidden="true">#</a>The Variflow Token field</h3>
+<ul>
+<li>Editors pick colours, spacing, type, schemes, variants and motion from a visual picker of the
+live build's tokens, in entries and Matrix fields. The field can be limited to token types,
+groups or schemes.</li>
+<li>GraphQL: a Variflow Token field resolves to a <code>VariflowToken</code> object.</li>
+<li>Usage tracking: every stored token is indexed, so the build guard refuses a build that removes
+a token content still uses, and each token's page lists where it's used.</li>
+</ul>
+<h3 id="the-control-panel"><a class="anchor" href="#the-control-panel" aria-hidden="true">#</a>The control panel</h3>
+<ul>
+<li>Tokens, a token's page with where it's used (with CSV export), Schemes, Assets, Builds
+(rebuild, roll back), Settings, Health and the user guide, per site, with three permissions.</li>
+<li>Health shows <code>variflow/doctor</code>'s checks, each with what to fix, and which user they ran as. The
+CSS URL is checked after the page loads; a host that blocks requests to itself shows &quot;couldn't
+check from here&quot;, not a failure. The empty Tokens page shows the same check.</li>
+<li>Rename and deprecate tokens with a patch to commit; content is rewritten once the build is
+live. Remap removed tokens from a failed build.</li>
+<li>Import CSS, Figma variables and Tokens Studio files into a token file, and convert Plain Text,
+Dropdown, Radio Buttons and Color fields to Variflow Token fields, with undo.</li>
+</ul>
+<h3 id="for-developers"><a class="anchor" href="#for-developers" aria-hidden="true">#</a>For developers</h3>
+<ul>
+<li>The Integration API (version 7): read tokens, schemes, variants, assets, the grid and motion
+presets, and reuse the picker in your own plugin's fields. See
+<a href="developers.html#the-integration-api">Developers</a>.</li>
+<li>Content sources: a plugin that stores tokens in its own storage registers a source
+(<code>Usage::EVENT_REGISTER_CONTENT_SOURCES</code>), and usage, the build guard and renames cover it;
+<code>recordUsage()</code> and <code>forget()</code> keep its rows current. See
+<a href="developers.html#writing-a-content-source">Writing a content source</a>.</li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="troubleshooting.html"><span>Previous</span>Troubleshooting</a>
+      <a class="next" href="developers.html"><span>Next</span>Developers</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#100---unreleased">1.0.0 - Unreleased</a></li>
+      <li class="l3"><a href="#builds">Builds</a></li>
+      <li class="l3"><a href="#templates">Templates</a></li>
+      <li class="l3"><a href="#the-variflow-token-field">The Variflow Token field</a></li>
+      <li class="l3"><a href="#the-control-panel">The control panel</a></li>
+      <li class="l3"><a href="#for-developers">For developers</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

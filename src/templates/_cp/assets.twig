@@ -1,0 +1,15 @@
+{# Tokens › Assets (C6): every logo, mark and image the site names, with where it comes from and how to use it. #}
+{% extends 'variflow/_cp/_layout' %}
+{% import 'variflow/_cp/_macros' as vf %}
+
+{% block actionButton %}
+    {% if canChange and problem is null %}
+        <a class="btn submit add icon" href="{{ cpUrl('variflow/assets', {new: 1, site: vfSiteHandle}) }}">{{ vfText('variflow_cp_asset_add') }}</a>
+    {% endif %}
+{% endblock %}
+
+{% block vfContent %}
+    <p class="vf-muted">{{ vfText('variflow_cp_assets_intro') }} <a class="vf-guide-link" href="{{ cpUrl('variflow/docs/control-panel', {site: vfSiteHandle}) }}#assets">{{ vfText('variflow_cp_docs_link') }}</a></p>
+    {{ vf.strip(vfStrip, vfSiteHandle) }}
+    {% include 'variflow/_cp/_assets_list' %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{#
+ # Import › Design tokens: what the extras file added to the draft, line by line (EE's
+ # _import_extras). An entry that names a scheme, group or token the import doesn't have is left out
+ # and shows a warning on its line. The extras file's contrast pairs replace inferred ones; each is
+ # checked in every scheme. x: ImportController::extrasView().
+ #}
+{% macro ratio(v) %}{{ v is not null ? v|number_format(2, '.', '')|trim('0', 'right')|trim('.', 'right') : '?' }}{% endmacro %}
+{% import _self as me %}
+{% set kinds = {file: 'variflow_cp_extras_kind_file', scheme: 'variflow_cp_extras_kind_scheme', group: 'variflow_cp_extras_kind_group', token: 'variflow_cp_extras_kind_token'} %}
+
+<section class="panel vf-extras" aria-labelledby="vf-extras-title">
+    <div class="panel-heading"><div class="title-bar">
+        <h3 class="title-bar__title" id="vf-extras-title">{{ vfText('variflow_cp_extras_title', vfCode(x.file)) }}</h3>
+        {% if x.conflicts > 0 %}<span class="vf-badge vf-badge--warn">{{ vfText('variflow_cp_extras_conflicts_n', x.conflicts) }}</span>{% endif %}
+    </div></div>
+    <div class="panel-body">
+        <p class="vf-muted vf-small">{{ vfText('variflow_cp_extras_intro') }}</p>
+        {% if x.lines is not empty %}
+            <table class="vf-table vf-extras-table">
+                <thead><tr><th scope="col">{{ vfText('variflow_cp_extras_col_what') }}</th><th scope="col">{{ vfText('variflow_cp_extras_col_added') }}</th></tr></thead>
+                <tbody>
+                {% for l in x.lines %}
+                    <tr{{ l.status == 'added' ? '' : ' class="is-conflict"' }}>
+                        <td><span class="vf-small vf-muted">{{ kinds[l.kind] is defined ? vfText(kinds[l.kind]) : l.kind }}</span> {% if l.target != '' %}<code>{{ l.target }}</code>{% endif %}</td>
+                        <td>
+                            {% if l.status != 'added' %}<span class="vf-badge vf-badge--warn">{{ vfText('variflow_cp_extras_left_out') }}</span>{% endif %}
+                            {% if l.kind == 'scheme' and l.detail is defined and l.detail is not null %}<strong>{{ l.detail }}</strong> · {% endif %}
+                            {{ l.added|join(', ') }}
+                            {% if l.status != 'added' %}<br><span class="vf-small" role="note">{{ l.message ?? '' }}</span>{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+
+        {% if x.pairs is not empty %}
+            <div class="vf-infer-kind__head vf-extras-pairs">
+                <h4>{{ vfText('variflow_cp_infer_pair') }}</h4>
+                <span class="vf-small vf-muted">{{ vfText('variflow_cp_extras_pairs_n', x.written) }}</span>
+                {% if x.fails > 0 %}<span class="vf-badge vf-badge--warn">{{ vfText('variflow_cp_infer_fails_n', x.fails) }}</span>{% else %}<span class="vf-badge vf-badge--ok">{{ vfText('variflow_cp_extras_pairs_pass') }}</span>{% endif %}
+            </div>
+            <details class="vf-infer-list"{{ x.fails > 0 or x.pairs|length - x.written > 0 ? ' open' }}>
+                <summary>{{ vfText('variflow_cp_extras_pairs_review', x.pairs|length) }}</summary>
+                <div class="vf-infer-scroll">
+                    <table class="vf-table vf-infer-table">
+                        <thead><tr><th scope="col">{{ vfText('variflow_cp_infer_col_pair') }}</th><th scope="col">{{ vfText('variflow_cp_infer_col_worst') }}</th></tr></thead>
+                        <tbody>
+                        {% for p in x.pairs %}
+                            <tr{{ p.status == 'added' ? '' : ' class="is-conflict"' }}>
+                                <td><code>{{ p.fg }}</code> <span class="vf-muted">{{ vfText('variflow_cp_infer_on_word') }}</span> <code>{{ p.bg }}</code> <span class="vf-badge vf-badge--outline">{{ p.rule }}</span></td>
+                                <td class="vf-infer-ratio">
+                                    {% if p.status != 'added' %}
+                                        <span class="vf-badge vf-badge--warn">{{ vfText('variflow_cp_extras_left_out') }}</span> <span class="vf-small" role="note">{{ p.message ?? '' }}</span>
+                                    {% elseif (p.ratio ?? null) is not null %}
+                                        <span class="vf-badge {{ p.pass ? 'vf-badge--ok' : 'vf-badge--err' }}">{{ vfText(p.pass ? 'variflow_cp_infer_pass' : 'variflow_cp_infer_fail') }}</span>
+                                        <span class="vf-small">{{ vfText('variflow_cp_infer_ratio', me.ratio(p.ratio), p.scheme ?? '') }}</span>
+                                        <span class="vf-small vf-muted">{{ vfText('variflow_cp_infer_needs', me.ratio(p.required ?? null)) }}</span>
+                                    {% else %}
+                                        <span class="vf-badge vf-badge--warn">?</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        {% endif %}
+    </div>
+</section>

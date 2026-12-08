@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Variflow Tokens for Craft</title>
+<meta name="description" content="Install, a token file, a build and your first field, step by step.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html" aria-current="page">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Getting started</h1>
+    <article class="prose">
+<p>From a fresh install to a section whose colours come from your tokens, in about twenty minutes.
+Nothing on your live pages changes until you add the CSS function in step 5.</p>
+<p>The commands below run Craft's console from your project's root folder:</p>
+<pre><code class="language-sh">php craft &lt;command&gt;
+</code></pre>
+<p>On a local stack, run it where the site's PHP runs: <code>ddev craft …</code> (or <code>ddev exec php craft …</code>)
+on DDEV, <code>lando php craft …</code> on Lando, or inside your PHP container on Docker Compose. Everything
+here can also be done in the control panel, except writing a starter file (step 2), which you can
+do by hand.</p>
+<h2 id="requirements"><a class="anchor" href="#requirements" aria-hidden="true">#</a>Requirements</h2>
+<ul>
+<li>Craft CMS 5, PHP 8.2 or later.</li>
+<li>Write access to <code>config/</code> (for the token file) and your web root (for the built CSS, in
+<code>web/variflow-tokens/</code> by default).</li>
+</ul>
+<h2 id="1-install"><a class="anchor" href="#1-install" aria-hidden="true">#</a>1. Install</h2>
+<ol>
+<li>
+<p>Install the plugin from the Plugin Store (<strong>Settings › Plugins</strong>, or the <strong>Plugin Store</strong> in
+the control panel), or with Composer:</p>
+<pre><code class="language-sh">composer require bison-digital/craft-variflow
+php craft plugin/install variflow
+</code></pre>
+</li>
+<li>
+<p>Check the set-up:</p>
+<pre><code class="language-sh">php craft variflow/doctor
+</code></pre>
+<p>At this point it warns that there's no token file and no live build. Everything else should
+say <code>ok</code>. The same check is on <strong>Variflow Tokens › Health</strong>, and on the Tokens page until
+there's a token file.</p>
+</li>
+</ol>
+<p><strong>Variflow Tokens</strong> is now in the control panel's nav. People who aren't admins need the
+plugin's permissions first: see <a href="control-panel.html#who-can-do-what">Who can do what</a>.</p>
+<h2 id="2-a-token-file"><a class="anchor" href="#2-a-token-file" aria-hidden="true">#</a>2. A token file</h2>
+<p>Pick one:</p>
+<ul>
+<li>
+<p><strong>See everything working first:</strong> the demo set is Fernhaven Outfitters, an outdoor shop: seven
+colour ramps, five schemes (Light, Dark, Brand, Muted, Seasonal), hover and pressed shades
+derived per scheme, translucent tokens for shadows and scrims, and 25 contrast pairs checked in
+every scheme.</p>
+<pre><code class="language-sh">php craft variflow/init --demo
+</code></pre>
+</li>
+<li>
+<p><strong>Start small:</strong> a starter file with a few colours, spacing steps and two schemes.</p>
+<pre><code class="language-sh">php craft variflow/init
+</code></pre>
+</li>
+<li>
+<p><strong>You already use CSS custom properties:</strong> turn them into a draft token file with
+<strong>Variflow Tokens › Tokens › Import</strong>. See <a href="retrofitting.html">Retrofitting a site</a>.</p>
+</li>
+<li>
+<p><strong>You have a file from a design tool:</strong> any W3C DTCG token file works, and so does a Tokens
+Studio export. See <a href="token-files.html">Token files</a>.</p>
+</li>
+</ul>
+<p><code>variflow/init</code> writes <code>config/tokens/site.tokens.json</code> and prints the <code>config/variflow.php</code>
+lines for it. With the default location you don't need them, but adding them makes the setup
+visible to the next developer:</p>
+<pre><code class="language-php">&lt;?php
+
+return [
+    'tokensFile' =&gt; '@config/tokens/site.tokens.json',
+    'prefix' =&gt; 'vf',
+    'outputDir' =&gt; '@webroot/variflow-tokens',
+    'contrastStrict' =&gt; false,
+];
+</code></pre>
+<p>Commit the token file to your repository: it's the source of truth from now on.</p>
+<h2 id="3-build"><a class="anchor" href="#3-build" aria-hidden="true">#</a>3. Build</h2>
+<pre><code class="language-sh">php craft variflow/build
+</code></pre>
+<pre><code>[default] Published build #1 (3ec6222).
+  CSS: https://example.test/variflow-tokens/default/tokens.3ec6222.css
+</code></pre>
+<p>A build checks the file, compiles it and publishes it only if there are no errors. Warnings
+(a contrast pair under 4.5:1, say) are listed but don't stop it. <strong>Variflow Tokens</strong> in the
+control panel now lists every token, and <strong>Schemes</strong> shows each scheme on a sample section.</p>
+<p>You can also click <strong>Rebuild from file</strong> on the Builds page. With <code>devMode</code> on, Variflow also
+rebuilds by itself on the first control panel request after the file changes.</p>
+<h2 id="4-a-variflow-token-field"><a class="anchor" href="#4-a-variflow-token-field" aria-hidden="true">#</a>4. A Variflow Token field</h2>
+<ol>
+<li><strong>Settings › Fields › New field</strong>, type <strong>Variflow Token</strong>. Name it, for example <em>Section look</em>
+(handle <code>sectionLook</code>).</li>
+<li><strong>Editors pick: a scheme.</strong> Editors choose a whole look for a section: every colour in it
+follows. Leave every scheme unticked (that means all of them), and set the <strong>Default</strong> to
+Light.</li>
+<li>Save, and add the field to an entry type's field layout: <strong>Settings › Entry Types</strong>, or on a
+fresh site create a section (<strong>Settings › Sections › New section</strong>, for example <em>Pages</em>) and
+add the field to its entry type.</li>
+</ol>
+<p>Add a second field for a single token if you like: <strong>Editors pick: a token</strong>, Types <strong>color</strong>,
+Groups <code>color.surface</code>. Name it <em>Section background</em> (<code>sectionBackground</code>). The <strong>Choices</strong>
+preview under the filters shows exactly what editors will be offered.</p>
+<p>Open an entry in that section. The field shows a card for each scheme, drawn in its own colours.
+Pick <strong>Dark</strong> and save. The entry stores <code>scheme:dark</code>, a reference to the scheme rather than its
+colours.</p>
+<h2 id="5-use-it-in-a-template"><a class="anchor" href="#5-use-it-in-a-template" aria-hidden="true">#</a>5. Use it in a template</h2>
+<p>Add the stylesheet to your layout's <code>&lt;head&gt;</code>:</p>
+<pre><code class="language-twig">{{ variflowCss() }}
+</code></pre>
+<p>Then output the field where the section starts:</p>
+<pre><code class="language-twig">&lt;section {{ entry.sectionLook }}&gt;
+    &lt;h2&gt;{{ entry.title }}&lt;/h2&gt;
+    {# the entry's other fields #}
+&lt;/section&gt;
+</code></pre>
+<p><code>{{ entry.sectionLook }}</code> outputs <code>data-vf-scheme=&quot;dark&quot;</code>. Inside that element every token
+resolves to its Dark value, so your CSS uses tokens the usual way:</p>
+<pre><code class="language-css">section {
+    background: var(--vf-color-surface-default);
+    color: var(--vf-color-text-default);
+}
+</code></pre>
+<p>A token field outputs the token's variable, ready for a style attribute or your CSS:</p>
+<pre><code class="language-twig">&lt;section style=&quot;background: {{ entry.sectionBackground }}&quot;&gt;
+</code></pre>
+<h2 id="6-check-it-in-the-browser"><a class="anchor" href="#6-check-it-in-the-browser" aria-hidden="true">#</a>6. Check it in the browser</h2>
+<p>Load the page. The section should take the Dark scheme's colours. If it doesn't:</p>
+<ul>
+<li><strong>Is the stylesheet loading?</strong> View the page source: there should be a
+<code>&lt;link rel=&quot;stylesheet&quot; href=&quot;…/tokens.&lt;hash&gt;.css&quot;&gt;</code> that opens in the browser.</li>
+<li><strong>Is the attribute there?</strong> The <code>&lt;section&gt;</code> should have <code>data-vf-scheme=&quot;dark&quot;</code>.</li>
+<li><strong>Then check the set-up:</strong> run <code>php craft variflow/doctor</code>. It checks the output folder, the
+CSS URL and the live build.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<ul>
+<li>Change a colour in the token file, build again, and reload: every entry follows. The Builds page
+shows what changed.</li>
+<li><a href="token-files.html">Token files</a>: labels editors see, tiers, schemes, derived colours, contrast pairs.</li>
+<li><a href="deploying.html">Deploying</a>: build in your deploy script and keep the live CSS safe.</li>
+<li><a href="changing-tokens.html">Changing tokens</a>: renaming a token that content already uses.</li>
+</ul>
+<h2 id="upgrading"><a class="anchor" href="#upgrading" aria-hidden="true">#</a>Upgrading</h2>
+<p>Update the plugin as you update any other: <strong>Utilities › Updates</strong> in the control panel, or</p>
+<pre><code class="language-sh">composer update bison-digital/craft-variflow
+php craft up
+</code></pre>
+<p><code>php craft up</code> runs Variflow's migrations with Craft's own. Until they run, Doctor reports the
+plugin's files and database as different versions.</p>
+<p>Your token file, built CSS (in <code>web/variflow-tokens</code>) and stored values aren't touched by an
+upgrade. The <a href="changelog.html">changelog</a> lists what's new.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="field.html">The Variflow Token field</a></li>
+<li><a href="templates.html">Twig and GraphQL</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="index.html"><span>Previous</span>Introduction</a>
+      <a class="next" href="token-files.html"><span>Next</span>Token files</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#requirements">Requirements</a></li>
+      <li class="l2"><a href="#1-install">1. Install</a></li>
+      <li class="l2"><a href="#2-a-token-file">2. A token file</a></li>
+      <li class="l2"><a href="#3-build">3. Build</a></li>
+      <li class="l2"><a href="#4-a-variflow-token-field">4. A Variflow Token field</a></li>
+      <li class="l2"><a href="#5-use-it-in-a-template">5. Use it in a template</a></li>
+      <li class="l2"><a href="#6-check-it-in-the-browser">6. Check it in the browser</a></li>
+      <li class="l2"><a href="#next">Next</a></li>
+      <li class="l2"><a href="#upgrading">Upgrading</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

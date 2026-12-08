@@ -1,0 +1,139 @@
+{#
+ # Convert a field › Pick field (EE's _convert_pick): the convertible fields, then the chosen one's
+ # Variflow Token settings (the field's own settings form, pre-filled). Past conversions below.
+ #}
+{% set statusBadge = {running: 'vf-badge--hi', done: 'vf-badge--ok', failed: 'vf-badge--err', undoing: 'vf-badge--warn', undone: 'vf-badge--outline'} %}
+
+{% if target is null %}
+    {% if error is not null %}
+        <div class="vf-banner" role="alert"><p>{{ error }}</p></div>
+    {% endif %}
+
+    <section class="panel">
+        <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_convert_which') }}</h3></div></div>
+        {% if targets is empty %}
+            <div class="panel-body"><p class="vf-muted">No field can be converted. Plain Text, Dropdown, Radio Buttons and Color fields can.</p></div>
+        {% else %}
+            <div class="vf-scroll">
+                <table class="vf-table vf-convert-fields">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ vfText('variflow_cp_convert_col_field') }}</th>
+                            <th scope="col">{{ vfText('variflow_cp_convert_col_type') }}</th>
+                            <th scope="col" class="vf-num">{{ vfText('variflow_cp_convert_col_entries') }}</th>
+                            <th scope="col"><span class="vf-sr">{{ vfText('variflow_cp_convert_col_choose') }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in targets %}
+                            {% set t = row.target %}
+                            <tr>
+                                <td>
+                                    <span class="vf-table__name">
+                                        <strong>{{ t.label() }}</strong>
+                                        <span class="vf-table__sub"><code>{{ t.key() }}</code></span>
+                                    </span>
+                                </td>
+                                <td>{{ t.typeLabel() }}</td>
+                                <td class="vf-num">{{ row.entries }}</td>
+                                <td>
+                                    <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-inline-form">
+                                        {{ csrfInput() }}
+                                        {{ hiddenInput('step', 'settings') }}
+                                        {{ hiddenInput('target', t.key()) }}
+                                        <button class="btn small" type="submit" aria-label="{{ vfText('variflow_cp_convert_choose_x', t.label())|striptags }}">{{ vfText('variflow_cp_convert_choose') }}</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        <div class="panel-footer"><p class="vf-small vf-muted">Plain Text, Dropdown, Radio Buttons and Color fields can be converted, wherever their field layouts place them.</p></div>
+    </section>
+
+    {% if history is not empty %}
+        <section class="panel">
+            <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_convert_history') }}</h3></div></div>
+            <div class="vf-scroll">
+                <table class="vf-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ vfText('variflow_cp_convert_col_field') }}</th>
+                            <th scope="col">{{ vfText('variflow_cp_convert_col_when') }}</th>
+                            <th scope="col" class="vf-num">{{ vfText('variflow_cp_convert_col_cells') }}</th>
+                            <th scope="col" class="vf-num">{{ vfText('variflow_cp_convert_col_entries') }}</th>
+                            <th scope="col">{{ vfText('variflow_cp_convert_col_status') }}</th>
+                            <th scope="col"><span class="vf-sr">{{ vfText('variflow_cp_convert_col_actions') }}</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in history %}
+                            {% set url = cpUrl('variflow/convert/' ~ c.id, {site: vfSiteHandle}) %}
+                            <tr>
+                                <td><a href="{{ url }}">{{ c.targetLabel }}</a> <span class="vf-table__sub"><code>{{ c.target }}</code></span></td>
+                                <td class="vf-small">{{ c.createdAt|datetime('short') }}</td>
+                                <td class="vf-num">{{ c.count('written') ?: c.count('planned') }}</td>
+                                <td class="vf-num">{{ c.count('entries') ?: '—' }}</td>
+                                <td><span class="vf-badge {{ statusBadge[c.status] ?? '' }}">{{ vfText('variflow_cp_convert_status_' ~ c.status) }}</span></td>
+                                <td>
+                                    {% if c.canResume() and (stalled[c.id] ?? false) %}
+                                        <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-inline-form">
+                                            {{ csrfInput() }}
+                                            {{ hiddenInput('do', 'resume') }}
+                                            {{ hiddenInput('id', c.id) }}
+                                            <button class="btn small" type="submit"{% if not allowed %} disabled title="{{ refusedMessage }}"{% endif %}>{{ vfText('variflow_cp_convert_finish') }}</button>
+                                        </form>
+                                    {% elseif c.canUndo() %}
+                                        <a class="btn small" href="{{ url }}#undo">{{ vfText('variflow_cp_convert_undo') }}</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+
+{% else %}
+    <section class="panel vf-import-from">
+        <div class="vf-import-from__cell">
+            <span class="vf-eyebrow">{{ vfText('variflow_cp_import_from') }}</span>
+            <strong>{{ target.label() }} <span class="vf-muted" style="font-weight: 400">· {{ target.typeLabel() }}</span></strong>
+            <span class="vf-small vf-muted"><code>{{ target.key() }}</code> · <a href="{{ action }}">{{ vfText('variflow_cp_convert_change_field') }}</a></span>
+        </div>
+        <div class="vf-import-from__cell">
+            <span class="vf-eyebrow">{{ vfText('variflow_cp_import_to') }}</span>
+            <strong>Variflow Token</strong>
+            <span class="vf-small vf-muted">Same handle, so {{ vfCode(target.tag()) }} keeps working in templates</span>
+        </div>
+    </section>
+
+    <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-convert-settings">
+        {{ csrfInput() }}
+        {{ hiddenInput('step', 'review') }}
+        {{ hiddenInput('target', target.key()) }}
+        <section class="panel">
+            <div class="panel-heading">
+                <div class="title-bar"><h3 class="title-bar__title">Variflow Token settings</h3></div>
+            </div>
+            <div class="panel-body">
+                {% if problems is not empty %}
+                    <div class="vf-banner" role="alert"><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+                {% endif %}
+                <p class="vf-muted" style="margin-bottom: 16px">The field's settings once it's converted, the same as editing a Variflow Token field. They're pre-filled from the values it holds: change anything before you review.</p>
+                <div class="vf-convert-form">
+                    {% include 'variflow/_field/settings' %}
+                </div>
+            </div>
+            <div class="panel-footer">
+                <div class="vf-import-foot">
+                    <span class="vf-small vf-muted">{{ vfText('variflow_cp_convert_nothing_yet') }}</span>
+                    <button class="btn submit" type="submit">{{ vfText('variflow_cp_convert_review_button') }}</button>
+                </div>
+            </div>
+        </section>
+    </form>
+{% endif %}

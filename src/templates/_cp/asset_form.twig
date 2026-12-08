@@ -1,0 +1,167 @@
+{#
+ # Add, edit or replace an asset (EE's views/assets_form.php). The file comes from Craft's own
+ # Assets: the element select modal, which also uploads to a volume. A path or https:// address
+ # can be typed instead.
+ #}
+{% extends 'variflow/_cp/_layout' %}
+{% import '_includes/forms' as forms %}
+{% set source = form.source %}
+{% set assetType = 'craft\\elements\\Asset' %}
+
+{% block vfContent %}
+    <p class="vf-muted">
+        {% if adding %}
+            {{ vfText('variflow_cp_asset_add_intro') }}
+        {% elseif source == 'page' %}
+            {{ vfText('variflow_cp_asset_edit_intro') }}
+        {% else %}
+            {{ vfText('variflow_cp_asset_replace_intro', vfCode(tokensFileName)) }}
+        {% endif %}
+    </p>
+
+    {% if errors.form is defined %}
+        <div class="vf-banner" role="alert" data-vf-asset-error><p>{{ errors.form }}</p></div>
+    {% elseif errors is not empty %}
+        <div class="vf-banner" role="alert"><p>{{ vfText('variflow_cp_asset_fix_below') }}</p></div>
+    {% endif %}
+
+    <form method="post" accept-charset="UTF-8" class="vf-asset-form" data-vf-asset-form>
+        {{ csrfInput() }}
+        {{ actionInput('variflow/assets/save') }}
+        {{ hiddenInput('site', vfSiteHandle) }}
+        {{ hiddenInput('was', form.was ?? '') }}
+
+        <section class="panel">
+            <div class="panel-body">
+                {% if currentUrl is not null %}
+                    <div class="vf-asset-current">
+                        {% if currentIsImage %}<img src="{{ currentUrl }}" alt="">{% endif %}
+                        <div><span class="vf-muted vf-small">{{ vfText('variflow_cp_asset_current') }}</span><br><code>{{ form.path }}</code></div>
+                    </div>
+                {% endif %}
+
+                {% if sources is empty %}
+                    {{ forms.field({
+                        label: vfText('variflow_cp_asset_file')|striptags,
+                        id: 'vf-asset-file',
+                        errors: errors.file is defined ? [errors.file] : [],
+                    }, '<p class="vf-muted" data-vf-no-volumes>' ~ vfText('variflow_cp_asset_no_volumes')|e ~ '</p>') }}
+                {% else %}
+                    {{ forms.elementSelectField({
+                        label: vfText('variflow_cp_asset_file')|striptags,
+                        instructions: vfText(adding ? 'variflow_cp_asset_file_desc' : 'variflow_cp_asset_file_replace_desc')|striptags,
+                        id: 'vf-asset-file',
+                        name: 'assetId',
+                        elementType: assetType,
+                        sources: sources,
+                        limit: 1,
+                        viewMode: 'large',
+                        selectionLabel: vfText('variflow_cp_asset_pick')|striptags,
+                        elements: [],
+                        required: adding,
+                        errors: errors.file is defined ? [errors.file] : [],
+                    }) }}
+                {% endif %}
+
+                <details class="vf-asset-path"{{ ((form.path != '' and adding) or sources is empty) ? ' open' }}>
+                    <summary>{{ vfText('variflow_cp_asset_path_toggle') }}</summary>
+                    <label class="vf-small" for="vf-asset-path">{{ vfText('variflow_cp_asset_path_label') }}</label>
+                    {{ forms.text({id: 'vf-asset-path', name: 'path', value: form.path, placeholder: '/images/logo.svg', class: 'code'}) }}
+                </details>
+
+                {{ forms.textField({
+                    label: vfText('variflow_cp_asset_name')|striptags,
+                    instructions: vfText(nameLocked ? 'variflow_cp_asset_name_locked' : 'variflow_cp_asset_name_desc')|striptags,
+                    id: 'vf-asset-name',
+                    name: 'name',
+                    value: form.name,
+                    placeholder: vfText('variflow_cp_asset_name_placeholder')|striptags,
+                    class: 'code',
+                    readonly: nameLocked,
+                    autocomplete: false,
+                    inputAttributes: {'data-vf-asset-name': true, spellcheck: 'false'},
+                    errors: errors.name is defined ? [errors.name] : [],
+                }) }}
+
+                {% embed '_includes/forms/field' with {
+                    label: vfText('variflow_cp_asset_alt')|striptags,
+                    instructions: vfText('variflow_cp_asset_alt_desc')|striptags,
+                    id: 'vf-asset-alt',
+                    errors: null,
+                } %}
+                    {% block input %}
+                        {% import '_includes/forms' as forms %}
+                        {{ forms.text({id: 'vf-asset-alt', name: 'alt', value: form.alt, disabled: form.decorative, inputAttributes: {'data-vf-asset-alt': true}}) }}
+                        <div style="margin-top: 8px">
+                            {{ forms.checkbox({label: vfText('variflow_cp_asset_decorative_label')|striptags, name: 'decorative', value: 'y', checked: form.decorative, inputAttributes: {'data-vf-asset-decorative': true}}) }}
+                        </div>
+                    {% endblock %}
+                {% endembed %}
+
+                {{ forms.textField({
+                    label: vfText('variflow_cp_asset_label')|striptags,
+                    instructions: vfText('variflow_cp_asset_label_desc')|striptags,
+                    id: 'vf-asset-label',
+                    name: 'label',
+                    value: form.label,
+                }) }}
+
+                {{ forms.textareaField({
+                    label: vfText('variflow_cp_asset_description')|striptags,
+                    instructions: vfText('variflow_cp_asset_description_desc')|striptags,
+                    id: 'vf-asset-desc',
+                    name: 'description',
+                    value: form.description,
+                    rows: 2,
+                }) }}
+
+                {% if schemes is not empty %}
+                    <details class="vf-asset-schemes"{{ schemes|filter(s => s.value != '')|length ? ' open' }}>
+                        <summary>{{ vfText('variflow_cp_asset_schemes_toggle') }}</summary>
+                        <p class="vf-muted vf-small">{{ vfText('variflow_cp_asset_schemes_intro') }}</p>
+                        {% for s in schemes %}
+                            {% embed '_includes/forms/field' with {
+                                label: s.label ~ ' (' ~ s.name ~ ')',
+                                instructions: (s.value == '' ? vfText('variflow_cp_asset_swap_none') : (s.from == 'file' ? vfText('variflow_cp_asset_swap_from_file', tokensFileName) : vfText('variflow_cp_asset_swap_set')))|striptags,
+                                id: 'vf-swap-' ~ s.name,
+                                errors: errors['swap_' ~ s.name] is defined ? [errors['swap_' ~ s.name]] : [],
+                            } %}
+                                {% block input %}
+                                    {% import '_includes/forms' as forms %}
+                                    {% if s.url is not null %}
+                                        <div class="vf-asset-current">
+                                            {% if s.isImage %}<img src="{{ s.url }}" alt="">{% endif %}
+                                            <div><code>{{ s.value }}</code>
+                                                {% if s.from != 'file' %}
+                                                    <div style="margin-top: 4px">{{ forms.checkbox({label: vfText('variflow_cp_asset_swap_clear')|striptags, name: 'swapClear[' ~ s.name ~ ']', value: 'y'}) }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    {% if sources is not empty %}
+                                        {{ forms.elementSelect({
+                                            id: 'vf-swap-' ~ s.name,
+                                            name: 'swapAssetId[' ~ s.name ~ ']',
+                                            elementType: assetType,
+                                            sources: sources,
+                                            limit: 1,
+                                            viewMode: 'large',
+                                            selectionLabel: vfText('variflow_cp_asset_pick')|striptags,
+                                            elements: [],
+                                        }) }}
+                                    {% endif %}
+                                    {{ hiddenInput('swapPath[' ~ s.name ~ ']', s.value) }}
+                                {% endblock %}
+                            {% endembed %}
+                        {% endfor %}
+                    </details>
+                {% endif %}
+            </div>
+        </section>
+
+        <div class="buttons" style="margin-top: 16px">
+            <button type="submit" class="btn submit">{{ vfText(adding ? 'variflow_cp_asset_save_add' : 'variflow_cp_asset_save') }}</button>
+            <a class="btn" href="{{ cpUrl('variflow/assets', {site: vfSiteHandle}) }}">{{ vfText('variflow_cp_asset_back') }}</a>
+        </div>
+    </form>
+{% endblock %}

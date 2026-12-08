@@ -1,0 +1,227 @@
+{# Shared pieces of the Variflow CP pages, ported from the EE add-on's partials. #}
+
+{# A token preview: p from Platform\Cp\Preview::of(); sm for the small inline size. #}
+{% macro preview(p, sm) %}
+    {%- if p -%}
+    <span class="vf-pv{{ sm ? ' vf-pv--sm' }}" aria-hidden="true">
+        {%- switch p.kind -%}
+            {%- case 'color' -%}<span class="vf-sw" style="--vf-c: {{ p.css }}"></span>
+            {%- case 'length' -%}<span class="vf-bar" style="width: {{ max(2, min(sm ? 36 : 72, (p.px * (sm ? 0.36 : 0.72))|round)) }}px"></span>
+            {%- case 'radius' -%}<span class="vf-corner" style="border-top-left-radius: {{ min(sm ? 18 : 36, (p.px * 1.5)|round) }}px"></span>
+            {%- case 'type' -%}<span class="vf-aa" style="{{ p.family is not null ? 'font-family: ' ~ p.family ~ ';' }}{{ p.weight is not null ? ' font-weight: ' ~ p.weight ~ ';' }}">Aa</span>
+            {%- case 'shadow' -%}<span class="vf-shadow" style="box-shadow: {{ p.css }}"></span>
+            {#- 1.4.0: an easing's curve (a dot runs it on hover, CSS only) and a duration's bar -#}
+            {%- case 'curve' -%}<span class="vf-curve" title="{{ p.caption ?? '' }}" style="--vf-ms: {{ p.ms|round }}ms; --vf-ease: {{ p.easing }}; --vf-y0: {{ p.y0 }}%; --vf-y1: {{ p.y1 }}%"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path d="{{ p.d }}"/></svg><span class="vf-curve__run"><span class="vf-curve__dot"></span></span></span>
+            {%- case 'duration' -%}<span class="vf-dur" style="--vf-ms: {{ p.ms|round }}ms; width: {{ max(4, min(sm ? 36 : 72, (p.ms * (sm ? 0.036 : 0.072))|round)) }}px"><span class="vf-dur__dot"></span></span>
+            {%- default -%}<span class="vf-pv__text">{{ p.text }}</span>
+        {%- endswitch -%}
+    </span>
+    {%- endif -%}
+{% endmacro %}
+
+{# The build strip: links to Builds. #}
+{% macro strip(strip, site) %}
+    {% set buildsUrl = cpUrl('variflow/builds', {site: site}) %}
+    {% if strip.failed %}
+        <a class="vf-strip vf-strip--failed" href="{{ buildsUrl }}">
+            <span class="vf-badge vf-badge--err vf-badge--pill"><span class="vf-dot" aria-hidden="true"></span>{{ vfText('variflow_cp_failed_badge') }}</span>
+            <strong>{{ strip.live is null ? vfText('variflow_cp_not_published_none', strip.failed.id) : vfText('variflow_cp_not_published', strip.failed.id, strip.live.id) }}</strong>
+            <span class="vf-strip__more">{{ vfText('variflow_cp_see_why') }} →</span>
+        </a>
+    {% endif %}
+    {% if strip.live %}
+        <a class="vf-strip" href="{{ buildsUrl }}">
+            <span class="vf-badge vf-badge--ok vf-badge--pill"><span class="vf-dot" aria-hidden="true"></span>{{ vfText('variflow_cp_live') }}</span>
+            <strong>{{ vfText('variflow_cp_build_n', strip.live.id) }}</strong>
+            <span class="vf-muted">{{ vfText('variflow_cp_from_hash') }} <code>{{ strip.fileHash }}</code></span>
+            <span class="vf-muted">{{ vfText('variflow_cp_built_at', strip.live.createdAt|datetime('short')) }}</span>
+            <span class="vf-muted">{{ vfText('variflow_cp_strip_counts', strip.tokens, strip.schemes, strip.warnings, strip.warnings == 1 ? '' : 's') }}</span>
+            <span class="vf-strip__more">{{ vfText('variflow_cp_build_history') }} →</span>
+        </a>
+        {% if strip.missing %}
+            <div class="vf-banner" role="alert">
+                <h2>{{ vfText('variflow_cp_files_missing_title') }}</h2>
+                <p>{{ vfText('variflow_cp_files_missing_body', strip.live.id) }}</p>
+            </div>
+        {% endif %}
+    {% elseif not strip.failed %}
+        <div class="vf-banner vf-banner--note">
+            <h2>{{ vfText('variflow_cp_no_build_title') }}</h2>
+            <p>{{ vfText('variflow_cp_no_build_body') }}</p>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{# "Roll back to #N": a POST form with Craft's confirm prompt. #}
+{% macro rollback(build, site, small) %}
+    <form method="post" accept-charset="UTF-8" style="display: inline">
+        {{ csrfInput() }}
+        {{ actionInput('variflow/cp/rollback') }}
+        {{ hiddenInput('buildId', build.id) }}
+        {{ hiddenInput('site', site) }}
+        <button type="submit" class="btn{{ small ? ' small' }}" data-confirm="{{ vfText('variflow_cp_roll_back_body', build.id, build.fileHash|slice(0, 7))|striptags }}"
+            onclick="return confirm(this.dataset.confirm)">{{ vfText('variflow_cp_roll_back_to', build.id) }}</button>
+    </form>
+{% endmacro %}
+
+{# A build's diff in sections. diff from Platform\Cp\BuildsView::diff(). #}
+{% macro diff(diff, site) %}
+    {% import _self as vf %}
+    {% set s = diff.summary %}
+    {% set sec = diff.sections %}
+    {% set b = diff.build %}
+    {% set against = diff.against %}
+    <section class="panel">
+        <div class="panel-heading"><div class="title-bar">
+            <h3 class="title-bar__title">{{ against is null ? vfText('variflow_cp_diff_title_first', b.id) : vfText('variflow_cp_diff_title', b.id, against.status == 'live' ? vfText('variflow_cp_live_lower') : '', against.id) }}</h3>
+        </div></div>
+        <div class="panel-body">
+            <p class="vf-muted vf-small" style="margin-bottom: 12px">
+                {{ vfText('variflow_cp_file_hash') }} <code>{{ b.fileHash|slice(0, 7) }}</code>
+                {% if against %} {{ vfText('variflow_cp_vs') }} <code>{{ against.fileHash|slice(0, 7) }}</code>{% endif %}
+                · {{ vfText('variflow_cp_received', b.createdAt|datetime('short'), vfText('variflow_trigger_' ~ b.triggeredBy)) }}
+            </p>
+            <div class="vf-diff-chips" style="margin-bottom: 16px">
+                {% if s.removed > 0 %}<span class="vf-badge {{ s.blocking > 0 ? 'vf-badge--err' : 'vf-badge--outline' }}">{{ vfText('variflow_cp_n_removed', s.removed) }}{{ s.blocking > 0 ? ' · ' ~ vfText('variflow_cp_n_blocking', s.blocking) }}</span>{% endif %}
+                {% for k in ['changed', 'renamed', 'deprecated', 'added', 'schemes'] %}
+                    {% if s[k] > 0 %}<span class="vf-badge vf-badge--outline">{{ vfText('variflow_cp_n_' ~ k, s[k]) }}</span>{% endif %}
+                {% endfor %}
+                {% if s|reduce((carry, v) => carry + v, 0) == 0 %}<span class="vf-muted">{{ vfText('variflow_cp_no_changes') }}</span>{% endif %}
+            </div>
+
+            {% if sec.removed is not empty %}
+                <div class="vf-diff-group">
+                    <h3>{{ vfText('variflow_cp_sec_removed', sec.removed|length) }}</h3>
+                    {% for r in sec.removed %}
+                        <div class="vf-diff-row{{ r.blocking ? ' vf-diff-row--blocking' }}">
+                            {{ vf.preview(r.preview, true) }}
+                            <code>{{ r.name }}</code>
+                            {% if r.value is not null %}<span class="vf-muted">{{ vfText('variflow_cp_was', vfCode(r.value)) }}</span>{% endif %}
+                            <span class="vf-diff-row__end">{% if r.refs is not null %}{{ r.blocking ? vfText('variflow_cp_still_used', r.refs, r.refs == 1 ? '' : 's') : vfText('variflow_cp_refs_n', r.refs, r.refs == 1 ? '' : 's') }}{% endif %}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if sec.changed is not empty %}
+                <div class="vf-diff-group">
+                    <h3>{{ vfText('variflow_cp_sec_changed', sec.changed|length) }}</h3>
+                    {% for c in sec.changed %}
+                        <div class="vf-diff-row">
+                            <a href="{{ cpUrl('variflow/token', {name: c.name, site: site}) }}"><code>{{ c.name }}</code></a>
+                            {% if c.schemesOnly %}
+                                <span class="vf-muted">{{ vfText('variflow_cp_changed_in_schemes') }}</span>
+                            {% else %}
+                                <span class="vf-row">{{ vf.preview(c.fromPreview, true) }}<code>{{ c.from is not same as('') ? c.from : '—' }}</code></span>
+                                <span aria-hidden="true">→</span><span class="vf-sr">{{ vfText('variflow_cp_to') }}</span>
+                                <span class="vf-row">{{ vf.preview(c.toPreview, true) }}<code>{{ c.to is not same as('') ? c.to : '—' }}</code></span>
+                            {% endif %}
+                            <span class="vf-diff-row__end">{{ c.impact }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if sec.renamed is not empty or sec.deprecated is not empty %}
+                <div class="vf-diff-group">
+                    <h3>{{ [sec.renamed is not empty ? vfText('variflow_cp_sec_renamed', sec.renamed|length) : null, sec.deprecated is not empty ? vfText('variflow_cp_sec_deprecated', sec.deprecated|length) : null]|filter(v => v)|join(' & ')|raw }}</h3>
+                    {% for r in sec.renamed %}
+                        <div class="vf-diff-row">
+                            <code>{{ r.name }}</code> <span aria-hidden="true">→</span><span class="vf-sr">{{ vfText('variflow_cp_to') }}</span> <a href="{{ cpUrl('variflow/token', {name: r.to, site: site}) }}"><code>{{ r.to }}</code></a>
+                            <span class="vf-diff-row__end"><span class="vf-badge vf-badge--ok">{{ r.refs is null ? vfText('variflow_cp_alias_kept') : vfText('variflow_cp_alias_kept_n', r.refs) }}</span></span>
+                        </div>
+                    {% endfor %}
+                    {% for d in sec.deprecated %}
+                        <div class="vf-diff-row">
+                            <a href="{{ cpUrl('variflow/token', {name: d.name, site: site}) }}"><code>{{ d.name }}</code></a>
+                            {% if d.undeprecated %}
+                                <span class="vf-muted">{{ vfText('variflow_cp_undeprecated') }}</span>
+                            {% else %}
+                                {% if d.replacement is not null %}<span class="vf-muted">· {{ vfText('variflow_cp_use') }} <a href="{{ cpUrl('variflow/token', {name: d.replacement, site: site}) }}"><code>{{ d.replacement }}</code></a></span>{% endif %}
+                                <span class="vf-diff-row__end"><span class="vf-badge vf-badge--warn">{{ d.refs is null ? vfText('variflow_cp_status_deprecated') : vfText('variflow_cp_will_nudge', d.refs, d.refs == 1 ? '' : 's') }}</span></span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if sec.added is not empty %}
+                <div class="vf-diff-group">
+                    <h3>{{ vfText('variflow_cp_sec_added', sec.added|length) }}</h3>
+                    {% for a in sec.added %}
+                        <div class="vf-diff-row">
+                            {{ vf.preview(a.preview, true) }}
+                            {% if a.preview is not null and b.status != 'failed' %}<a href="{{ cpUrl('variflow/token', {name: a.name, site: site}) }}"><code>{{ a.name }}</code></a>{% else %}<code>{{ a.name }}</code>{% endif %}
+                            {% if a.value is not null %}<code class="vf-muted">{{ a.value }}</code>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if sec.schemes is not empty %}
+                <div class="vf-diff-group">
+                    <h3>{{ vfText('variflow_cp_sec_schemes', sec.schemes|length) }}</h3>
+                    {% for sc in sec.schemes %}
+                        <div class="vf-diff-row">
+                            <code>{{ sc.name }}</code>
+                            <span class="vf-muted">{{ vfText('variflow_cp_' ~ sc.kind) }}</span>
+                            {% if sc.kind == 'schemeChanged' %}
+                                {% set n = (sc.details.changed ?? [])|length + (sc.details.added ?? [])|length + (sc.details.removed ?? [])|length %}
+                                <span class="vf-diff-row__end">{{ vfText('variflow_cp_overrides_changed', n, n == 1 ? '' : 's') }}</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if diff.probableRenames is not empty %}
+                <p class="vf-muted vf-small" style="margin-top: 16px">{{ vfText('variflow_cp_probable_renames') }}
+                    {% for p in diff.probableRenames %}<code>{{ p.from }}</code> → <code>{{ p.to }}</code>{{ not loop.last ? ', ' }}{% endfor %}</p>
+            {% endif %}
+            {% if not diff.usageKnown %}
+                <p class="vf-muted vf-small" style="margin-top: 8px">{{ vfText('variflow_cp_usage_unknown') }}</p>
+            {% endif %}
+        </div>
+    </section>
+{% endmacro %}
+
+{# The failure banner: consequence, cause, fix. failure from BuildsView::failure(). #}
+{% macro failure(failure, site, onBuildPage, remapUrl) %}
+    {% set b = failure.build %}
+    {% set live = failure.live %}
+    <div class="vf-banner" role="alert">
+        <h2>{{ live is null ? vfText('variflow_cp_not_published_none', b.id) : vfText('variflow_cp_not_published', b.id, live.id) }}</h2>
+        {% if failure.blocking is not empty %}
+            {% set entries = failure.blocking|reduce((carry, i) => carry + i.count, 0) %}
+            <p>{{ vfText('variflow_cp_blocking_cause', failure.blocking|length, failure.blocking|length == 1 ? '' : 's', entries, entries == 1 ? '' : 's') }}</p>
+            <ul>
+                {% for item in failure.blocking %}
+                    <li><a href="{{ cpUrl('variflow/token', {name: item.reference, site: site}) }}"><code>{{ item.reference }}</code></a>{{ item.label is not null ? ' (' ~ item.label ~ ')' }} · {{ vfText('variflow_cp_used_n', item.count, item.count == 1 ? '' : 's') }}</li>
+                {% endfor %}
+            </ul>
+            <p>{{ vfText('variflow_cp_blocking_fix', vfHtml('<code>$deprecated</code>')) }}</p>
+        {% endif %}
+        {% for code, issues in failure.groups %}
+            {% if not (code == 'removed_in_use' and failure.blocking is not empty) %}
+                <p><strong>{{ code }}</strong> · {{ issues|length }}</p>
+                <ul>
+                    {% for issue in issues|slice(0, 8) %}
+                        <li>{{ issue.message }}{% if issue.line is not null %} <span class="vf-muted">({{ (issue.file ?? 'site') ~ ':' ~ issue.line }})</span>{% endif %}</li>
+                    {% endfor %}
+                    {% if issues|length > 8 %}<li class="vf-muted">{{ vfText('variflow_cp_and_more', issues|length - 8) }}</li>{% endif %}
+                </ul>
+            {% endif %}
+        {% endfor %}
+        {% if failure.blocking is empty %}<p>{{ vfText('variflow_cp_fix_generic') }}</p>{% endif %}
+        <div class="vf-row">
+            {% if remapUrl ?? null and failure.blocking is not empty %}
+                <a class="btn submit small" href="{{ remapUrl }}">{{ vfText('variflow_cp_remap_button') }}</a>
+            {% endif %}
+            <button type="button" class="btn small" data-vf-copy-from="vf-cli-{{ b.id }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_copy_cli') }}</button>
+            {% if not onBuildPage %}
+                <a class="btn small" href="{{ cpUrl('variflow/builds/' ~ b.id, {site: site}) }}">{{ vfText('variflow_cp_full_report') }}</a>
+            {% endif %}
+        </div>
+        <pre id="vf-cli-{{ b.id }}" hidden>{{ failure.cli }}</pre>
+    </div>
+{% endmacro %}

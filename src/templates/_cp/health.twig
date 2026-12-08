@@ -1,0 +1,7 @@
+{# Health: variflow/doctor's checks in the CP. #}
+{% extends 'variflow/_cp/_layout' %}
+{% block actionButton %}<a class="btn" href="{{ cpUrl('variflow/health', {site: vfSiteHandle}) }}">{{ vfText('variflow_cp_health_again') }}</a>{% endblock %}
+{% block vfContent %}
+    <p class="vf-muted">{{ vfText('variflow_cp_health_intro') }}</p>
+    {% include 'variflow/_cp/_health' %}
+{% endblock %}

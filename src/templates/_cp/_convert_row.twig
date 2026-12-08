@@ -1,0 +1,59 @@
+{# Convert a field › Review: one stored value's row (r from ConversionReview::groups()). #}
+{% import 'variflow/_cp/_macros' as vf %}
+{% set id = 'vf-m-' ~ r.key %}
+{% set medium = r.confidence == 'medium' %}
+{% set nearest = r.nearest %}
+{% set isEmpty = r.value is same as('') %}
+<tr class="{{ r.outlier ? 'vf-convert-out' }}{{ r.error is not null ? ' is-error' }}">
+    <td>
+        <span class="vf-row" style="flex-wrap: nowrap">
+            <span class="vf-pv vf-pv--sm" aria-hidden="true"><span class="vf-sw{{ r.swatch is null ? ' vf-sw--none' }}"{% if r.swatch is not null %} style="--vf-c: {{ r.swatch }}"{% endif %}></span></span>
+            <code>{% if isEmpty %}<span class="vf-muted">{{ vfText('variflow_cp_convert_empty') }}</span>{% else %}{{ r.value }}{% endif %}</code>
+        </span>
+    </td>
+    <td class="vf-num">{{ r.entries }}</td>
+    <td>
+        {% if nearest is null %}
+            <span class="vf-muted">—</span>
+        {% else %}
+            <span class="vf-row" style="flex-wrap: nowrap">
+                {{ vf.preview(nearest.preview, true) }}
+                {% if r.outlier %}
+                    <span class="vf-muted">{{ vfText('variflow_cp_convert_closest', nearest.label) }}</span>
+                {% else %}
+                    <span>{{ nearest.label }}</span>
+                {% endif %}
+            </span>
+        {% endif %}
+    </td>
+    <td>
+        <span class="vf-row vf-convert-conf vf-convert-conf--{{ r.confidence }}" style="flex-wrap: nowrap">
+            {% if not r.outlier %}
+                <span class="vf-meter" aria-hidden="true">{% for i in 1..3 %}<span{{ i <= r.meter ? ' class="is-on"' }}></span>{% endfor %}</span>
+            {% endif %}
+            <strong>{{ vfText(words[r.confidence]) }}</strong>
+            {% set notes = [] %}
+            {% if r.note is not null %}{% set notes = notes|merge([vfText('variflow_cp_convert_note_' ~ r.note)]) %}{% endif %}
+            {% if r.distance is not null %}{% set notes = notes|merge([r.distance|e]) %}{% endif %}
+            {% if medium %}{% set notes = notes|merge([vfText('variflow_cp_import_check')]) %}{% endif %}
+            <span class="vf-small vf-muted">{{ vfHtml(notes|join(' · ')) }}</span>
+        </span>
+    </td>
+    <td>
+        <label class="vf-sr" for="{{ id }}">{{ vfText('variflow_cp_convert_map_x', isEmpty ? vfText('variflow_cp_convert_empty') : r.value) }}</label>
+        <div class="select">
+            <select id="{{ id }}" name="m[{{ r.key }}]" class="vf-convert-map{{ medium ? ' is-check' }}"{% if r.error is not null %} aria-invalid="true" aria-describedby="{{ id }}-err"{% endif %}>
+                <option value=""{{ r.map_to is same as('') ? ' selected' }}>{{ defaultLabel is null ? vfText('variflow_cp_convert_use_default') : vfText('variflow_cp_convert_use_default_x', defaultLabel) }}</option>
+                {% if plan.keepRaw %}
+                    <option value="{{ keepRawValue }}"{{ r.map_to is same as(keepRawValue) ? ' selected' }}>{{ vfText('variflow_cp_convert_keep_raw_option') }}</option>
+                {% endif %}
+                <optgroup label="{{ vfText(plan.settings.isScheme() ? 'variflow_mode_scheme' : 'variflow_mode_token')|striptags }}">
+                    {% for o in options %}
+                        <option value="{{ o.value }}"{{ r.map_to is same as(o.value) ? ' selected' }}>{{ o.label }}</option>
+                    {% endfor %}
+                </optgroup>
+            </select>
+        </div>
+        {% if r.error is not null %}<em class="vf-import-msg" id="{{ id }}-err">{{ r.error }}</em>{% endif %}
+    </td>
+</tr>

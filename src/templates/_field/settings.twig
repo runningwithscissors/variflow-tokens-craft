@@ -1,0 +1,242 @@
+{% import '_includes/forms' as forms %}
+{# Variflow Token field settings: EE's settings form in Craft's style. Sections show by mode. #}
+{% set mode = settings.mode %}
+{% set handle = field.handle ?: 'myField' %}
+
+<div class="vf-field-settings" data-vf-field-settings>
+    {% if manifest is null %}
+        <p class="warning has-icon">
+            <span class="icon" aria-hidden="true"></span>
+            <span class="visually-hidden">{{ 'Warning'|t('app') }}: </span>
+            <span>There's no live build yet, so the choices below can't be checked. Run <code>php craft variflow/build</code>.</span>
+        </p>
+    {% endif %}
+
+    {{ forms.selectField({
+        label: 'Editors pick',
+        id: 'mode',
+        name: 'mode',
+        value: mode,
+        options: [
+            { label: 'A scheme (light, dark, brand…)', value: 'scheme' },
+            { label: 'A token (a colour, a size, a font…)', value: 'token' },
+            { label: 'A component variant (button: primary, outline…)', value: 'variant' },
+            { label: 'Motion: an entrance or a hover effect (rise, lift…)', value: 'motion' },
+        ],
+        inputAttributes: { 'data-vf-mode': true },
+    }) }}
+
+    <div data-vf-modes="scheme"{% if mode != 'scheme' %} class="hidden"{% endif %}>
+        {{ forms.checkboxSelectField({
+            label: 'Schemes',
+            instructions: 'Tick none (or all) to allow every scheme, including ones added to the token file later.',
+            name: 'allowedSchemes',
+            options: schemes|map(s => { label: s, value: s }),
+            values: settings.allowedSchemes ?? [],
+            showAllOption: false,
+            errors: field.getErrors('allowedSchemes'),
+        }) }}
+    </div>
+
+    <div data-vf-modes="token"{% if mode != 'token' %} class="hidden"{% endif %}>
+        {{ forms.checkboxSelectField({
+            label: 'Tiers',
+            instructions: 'Leave all unticked for any tier.',
+            name: 'tiers',
+            options: tiers|map(t => { label: t|capitalize, value: t }),
+            values: settings.tiers,
+        }) }}
+        {{ forms.checkboxSelectField({
+            label: 'Types',
+            instructions: 'Leave all unticked for any type.',
+            name: 'types',
+            options: types|map(t => { label: t, value: t }),
+            values: settings.types,
+        }) }}
+        {{ forms.textareaField({
+            label: 'Groups',
+            instructions: 'Token-name prefixes, one per line: <code>color.surface</code>, <code>space</code>, <code>radius</code>.',
+            name: 'groups',
+            value: settings.groups|join("\n"),
+            rows: 3,
+            class: 'code',
+        }) }}
+        {{ forms.textareaField({
+            label: 'Exactly these tokens',
+            instructions: 'One token per line. When set, it overrides tiers, types and groups.',
+            name: 'explicit',
+            value: settings.explicit|join("\n"),
+            rows: 3,
+            class: 'code',
+            errors: field.getErrors('explicit'),
+        }) }}
+    </div>
+
+    <div data-vf-modes="variant"{% if mode != 'variant' %} class="hidden"{% endif %}>
+        {% if components is empty %}
+            {{ forms.textField({
+                label: 'Component',
+                instructions: 'The component group, e.g. <code>component.button</code>.',
+                name: 'component',
+                value: settings.component,
+                class: 'code',
+                errors: field.getErrors('component'),
+            }) }}
+        {% else %}
+            {{ forms.selectField({
+                label: 'Component',
+                name: 'component',
+                value: settings.component,
+                options: [{ label: '—', value: '' }]|merge(components|map(c => { label: c, value: c })),
+                errors: field.getErrors('component'),
+            }) }}
+        {% endif %}
+    </div>
+
+    <div data-vf-modes="motion"{% if mode != 'motion' %} class="hidden"{% endif %}>
+        {% if manifest is not null and motionPresets is empty %}
+            <p class="warning has-icon"><span class="icon" aria-hidden="true"></span><span>The live build has no motion presets. Add entrances or interactions to the token file (Token files › Motion presets) and build.</span></p>
+        {% endif %}
+        {{ forms.selectField({
+            label: 'Presets',
+            instructions: 'Entrances play once as a section scrolls into view; interactions answer hover, focus and press.',
+            name: 'motionKind',
+            value: settings.motionKind,
+            options: [
+                { label: 'Entrances and interactions', value: '' },
+                { label: 'Entrances', value: 'entrance' },
+                { label: 'Interactions', value: 'interaction' },
+            ],
+            errors: field.getErrors('motionKind'),
+        }) }}
+    </div>
+
+    <div class="field" data-vf-match>
+        <div class="heading"><label>Choices</label></div>
+        <div class="input">
+            <p class="light" data-vf-match-count>{{ manifest is null ? 'No live build yet.' : (choices|length ~ ' ' ~ (choices|length == 1 ? 'choice matches' : 'choices match') ~ ' these settings.') }}</p>
+            <div data-vf-match-list style="display: flex; flex-wrap: wrap; gap: 4px">
+                {% for c in choices|slice(0, 24) %}<code class="vf-match-chip" title="{{ c.ref }}">{{ c.label }}</code>{% endfor %}
+                {% if choices|length > 24 %}<span class="light">and {{ choices|length - 24 }} more</span>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% set defaultOptions = [{ label: '— None —', value: '' }]|merge(choices|map(c => { label: c.label ~ ' (' ~ c.ref ~ ')', value: c.ref })) %}
+    {% if settings.default is not same as('') and settings.default not in choices|map(c => c.ref) %}
+        {% set defaultOptions = defaultOptions|merge([{ label: settings.default ~ ' (not a current choice)', value: settings.default }]) %}
+    {% endif %}
+    {{ forms.selectField({
+        label: 'Default',
+        instructions: 'Output when nothing is chosen, or when the chosen value is no longer in the build. The list follows the settings above.',
+        id: 'default',
+        name: 'default',
+        value: settings.default,
+        options: defaultOptions,
+        inputAttributes: { 'data-vf-default': true },
+        errors: field.getErrors('default'),
+    }) }}
+
+    {{ forms.selectField({
+        label: 'Display',
+        instructions: 'Swatches suit colours; variant fields show cards or a dropdown. Inside Matrix the picker is compact.',
+        name: 'display',
+        value: settings.display,
+        options: [
+            { label: 'Cards', value: 'cards' },
+            { label: 'Swatches', value: 'swatches' },
+            { label: 'Dropdown', value: 'dropdown' },
+        ],
+    }) }}
+
+    {{ forms.lightswitchField({
+        label: 'Hide deprecated choices',
+        instructions: 'Deprecated tokens aren\'t offered for new choices. Values already saved still show.',
+        name: 'hideDeprecated',
+        on: settings.hideDeprecated,
+    }) }}
+
+    <div class="field">
+        <div class="heading"><label>Template output</label></div>
+        <table class="data fullwidth">
+            <tbody>
+                <tr data-vf-modes="scheme"{% if mode != 'scheme' %} class="hidden"{% endif %}><td><code>{{ '{{ entry.' ~ handle ~ ' }}' }}</code></td><td><code>data-vf-scheme="dark"</code></td></tr>
+                <tr data-vf-modes="scheme"{% if mode != 'scheme' %} class="hidden"{% endif %}><td><code>{{ '{{ entry.' ~ handle ~ '.class }}' }}</code> / <code>.handle</code></td><td><code>vf-scheme-dark</code> / <code>dark</code></td></tr>
+                <tr data-vf-modes="token"{% if mode != 'token' %} class="hidden"{% endif %}><td><code>{{ '{{ entry.' ~ handle ~ ' }}' }}</code></td><td><code>var(--vf-…)</code></td></tr>
+                <tr data-vf-modes="token"{% if mode != 'token' %} class="hidden"{% endif %}><td><code>{{ '{{ entry.' ~ handle ~ '.value }}' }}</code></td><td>the resolved value</td></tr>
+                <tr data-vf-modes="token"{% if mode != 'token' %} class="hidden"{% endif %}><td><code>{{ '{{ entry.' ~ handle ~ ".render({part: 'font-size'}) }}" }}</code></td><td>a typography token's part</td></tr>
+                <tr data-vf-modes="variant"{% if mode != 'variant' %} class="hidden"{% endif %}><td><code>{{ '{{ entry.' ~ handle ~ ' }}' }}</code></td><td><code>button:outline</code> (a <code>data-vf-variant</code> value)</td></tr>
+                <tr data-vf-modes="motion"{% if mode != 'motion' %} class="hidden"{% endif %}><td><code>{{ '{{ entry.' ~ handle ~ ' }}' }}</code></td><td><code>rise</code> (a <code>data-vf-enter</code> or <code>data-vf-interact</code> value; the page needs <code>{{ '{{ variflowMotionCss() }}' }}</code>)</td></tr>
+                <tr data-vf-modes="motion"{% if mode != 'motion' %} class="hidden"{% endif %}><td><code>{{ '{{ entry.' ~ handle ~ '.attribute }}' }}</code> / <code>.kind</code></td><td><code>data-vf-enter="rise"</code> / <code>entrance</code></td></tr>
+                <tr><td><code>.name</code> / <code>.label</code></td><td>the reference / its label</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% js %}
+(function () {
+    document.querySelectorAll('[data-vf-field-settings]').forEach(function (root) {
+        if (root.dataset.vfReady) { return; }
+        root.dataset.vfReady = '1';
+        var select = root.querySelector('[data-vf-mode]');
+        if (!select) { return; }
+        var show = function () {
+            root.querySelectorAll('[data-vf-modes]').forEach(function (el) {
+                el.classList.toggle('hidden', el.getAttribute('data-vf-modes') !== select.value);
+            });
+        };
+        select.addEventListener('change', show);
+        show();
+
+        // Live preview: the choices these settings give in the live build, and the Default list.
+        var count = root.querySelector('[data-vf-match-count]');
+        var list = root.querySelector('[data-vf-match-list]');
+        var def = root.querySelector('[data-vf-default]');
+        var named = function (name) {
+            return Array.prototype.filter.call(root.querySelectorAll('input, select, textarea'), function (el) {
+                var n = el.name || '';
+                return n === name || n === name + '[]' || n.slice(-(name.length + 2)) === '[' + name + ']' || n.slice(-(name.length + 4)) === '[' + name + '][]';
+            });
+        };
+        var value = function (name) { var el = named(name)[0]; return el ? el.value : ''; };
+        var checked = function (name) { return named(name).filter(function (el) { return el.type === 'checkbox' && el.checked && el.value !== ''; }).map(function (el) { return el.value; }); };
+        var timer = null;
+        var refresh = function () {
+            if (!window.Craft || !Craft.sendActionRequest) { return; }
+            var settings = {
+                mode: select.value,
+                allowedSchemes: checked('allowedSchemes'),
+                tiers: checked('tiers'),
+                types: checked('types'),
+                groups: value('groups'),
+                explicit: value('explicit'),
+                component: value('component'),
+                motionKind: value('motionKind'),
+                hideDeprecated: value('hideDeprecated')
+            };
+            Craft.sendActionRequest('POST', 'variflow/field/preview', { data: { settings: settings } }).then(function (response) {
+                var data = response.data;
+                if (!data.built) { count.textContent = 'No live build yet.'; return; }
+                count.textContent = data.count + (data.count === 1 ? ' choice matches' : ' choices match') + ' these settings.' + (data.problems.length ? ' ' + data.problems.join(' ') : '');
+                list.innerHTML = '';
+                data.choices.slice(0, 24).forEach(function (c) {
+                    var chip = document.createElement('code'); chip.className = 'vf-match-chip'; chip.title = c.ref; chip.textContent = c.label; list.appendChild(chip);
+                });
+                if (data.choices.length > 24) { var more = document.createElement('span'); more.className = 'light'; more.textContent = 'and ' + (data.choices.length - 24) + ' more'; list.appendChild(more); }
+                if (def) {
+                    var current = def.value;
+                    def.innerHTML = '';
+                    var add = function (v, l) { var o = document.createElement('option'); o.value = v; o.textContent = l; if (v === current) { o.selected = true; } def.appendChild(o); };
+                    add('', '— None —');
+                    var found = false;
+                    data.choices.forEach(function (c) { add(c.ref, c.label + ' (' + c.ref + ')'); if (c.ref === current) { found = true; } });
+                    if (current !== '' && !found) { add(current, current + ' (not a current choice)'); }
+                }
+            }).catch(function () {});
+        };
+        root.addEventListener('change', function () { clearTimeout(timer); timer = setTimeout(refresh, 250); });
+        root.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') { clearTimeout(timer); timer = setTimeout(refresh, 500); } });
+    });
+})();
+{% endjs %}

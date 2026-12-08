@@ -1,0 +1,268 @@
+{# One token: alias chain, values per scheme with contrast, where it's used, and its value formats. #}
+{% extends 'variflow/_cp/_layout' %}
+{% import 'variflow/_cp/_macros' as vf %}
+{% set t = token %}
+{% set u = usage %}
+{% set where = sourceFile ~ (t.line is not null ? ':' ~ t.line : '') %}
+{% set usageBase = {name: t.name, section: u.group, field: u.field, site: vfSiteHandle} %}
+{% macro copy(text) %}<button type="button" class="btn small" data-vf-copy="{{ text }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_copy') }}</button>{% endmacro %}
+{% import _self as me %}
+
+{% block actionButton %}
+    {% if canBuild %}
+        <a class="btn" href="{{ cpUrl('variflow/change', {name: t.name, kind: 'rename', site: vfSiteHandle}) }}">{{ vfText('variflow_cp_rename_dots') }}</a>
+        <a class="btn" href="{{ cpUrl('variflow/change', {name: t.name, kind: 'deprecate', site: vfSiteHandle}) }}">{{ vfText('variflow_cp_deprecate_dots') }}</a>
+    {% endif %}
+{% endblock %}
+
+{% block vfContent %}
+    <div class="vf-head">
+        <div class="vf-token-head">
+            {{ vf.preview(t.preview, false) }}
+            <div>
+                <div class="vf-row">
+                    <span class="vf-badge vf-badge--outline">{{ vfText('variflow_tier_' ~ t.tier) }}</span>
+                    {% if t.status == 'deprecated' %}
+                        <span class="vf-badge vf-badge--warn">{{ vfText('variflow_cp_status_deprecated') }}</span>
+                    {% else %}
+                        <span class="vf-badge vf-badge--ok">{{ vfText('variflow_cp_status_active') }}</span>
+                    {% endif %}
+                </div>
+                <div class="vf-row" style="margin-top: 6px">
+                    <span class="vf-copy"><code>{{ t.name }}</code> {{ me.copy(t.name) }}</span>
+                    <span class="vf-copy vf-muted"><code>{{ where }}</code> {{ me.copy(where) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{ vf.strip(vfStrip, vfSiteHandle) }}
+
+    {% if pending %}
+        {% set pd = pending %}
+        <div class="vf-banner vf-banner--note vf-pending">
+            <h2>{{ vfText(pd.kind == 'deprecate' ? 'variflow_cp_pending_deprecation' : 'variflow_cp_pending_rename') }}{% if pd.toRef is not same as('') %} → <code>{{ pd.toRef }}</code>{% endif %} · {{ vfText('variflow_cp_pending_waiting') }}</h2>
+            <p>
+                {%- if pd.kind == 'deprecate' -%}
+                    {{ pd.rewriteData ? vfText('variflow_cp_pending_deprecate_swapped', pd.referencesAffected, pd.referencesAffected == 1 ? '' : 's', pd.entriesAffected, pd.entriesAffected == 1 ? 'y' : 'ies') : vfText('variflow_cp_pending_deprecate_keep') }}
+                {%- elseif pd.status == 'queued' -%}
+                    {{ vfText('variflow_cp_pending_rename_queued', vfCode(pd.toRef)) }}
+                {%- else -%}
+                    {{ vfText('variflow_cp_pending_rename_alias', vfCode(pd.toRef)) }}
+                {%- endif -%}
+            </p>
+            <div class="vf-row">
+                {% if pd.patchJson is not null %}
+                    <button type="button" class="btn small" data-vf-copy="{{ pd.patchJson }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_copy_patch') }}</button>
+                {% endif %}
+                {% if canBuild %}
+                    <form method="post" accept-charset="UTF-8" style="display: inline">
+                        {{ csrfInput() }}{{ actionInput('variflow/changes/act') }}{{ hiddenInput('do', 'cancel') }}{{ hiddenInput('id', pd.id) }}{{ hiddenInput('name', t.name) }}{{ hiddenInput('site', vfSiteHandle) }}
+                        <button type="submit" class="btn small">{{ pd.status == 'queued' ? vfText('variflow_cp_cancel_queue') : vfText('variflow_cp_cancel_change') }}</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if t.status == 'deprecated' %}
+        <div class="vf-banner vf-banner--note">
+            <h2>{{ vfText('variflow_cp_deprecated_title') }}</h2>
+            <p>{{ t.deprecatedMessage ?? vfText('variflow_cp_deprecated_no_message') }}
+            {% if t.replacement is not null %}
+                {{ vfText('variflow_cp_deprecated_editors', vfHtml('<a href="' ~ cpUrl('variflow/token', {name: t.replacement, site: vfSiteHandle})|e ~ '"><code>' ~ t.replacement|e ~ '</code></a>')) }}
+            {% endif %}</p>
+        </div>
+    {% endif %}
+
+    <div class="vf-cols">
+        <div class="vf-stack">
+            <section class="panel">
+                <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_alias_chain') }}</h3></div></div>
+                <div class="panel-body">
+                    <p class="vf-muted vf-small" style="margin-bottom: 12px">{{ vfText('variflow_cp_resolved_in', t.defaultSchemeLabel ?? vfText('variflow_cp_root')) }}</p>
+                    <div class="vf-chain">
+                        {% for node in t.chain.up %}
+                            <a class="vf-chain__node" href="{{ cpUrl('variflow/token', {name: node.name, site: vfSiteHandle}) }}">
+                                <span class="vf-chain__tier">{{ vfText('variflow_tier_' ~ node.tier) }}</span>
+                                <code>{{ node.name }}</code>
+                                <span class="vf-row">{{ vf.preview(node.preview, true) }}<code class="vf-muted">{{ node.value }}</code></span>
+                            </a>
+                            <span class="vf-chain__arrow" aria-hidden="true">→</span>
+                        {% endfor %}
+                        <div class="vf-chain__node vf-chain__node--self">
+                            <span class="vf-chain__tier">{{ vfText('variflow_cp_this_token', vfText('variflow_tier_' ~ t.tier)) }}</span>
+                            <code>{{ t.name }}</code>
+                            <span>{{ t.label }}</span>
+                        </div>
+                        {% if t.chain.down is not empty %}
+                            <span class="vf-chain__arrow" aria-hidden="true">→</span>
+                            <div class="vf-chain__node">
+                                <span class="vf-chain__tier">{{ vfText('variflow_cp_aliased_by', t.chain.down|length, t.chain.down|length == 1 ? '' : 's') }}</span>
+                                {% for node in t.chain.down %}
+                                    <a href="{{ cpUrl('variflow/token', {name: node.name, site: vfSiteHandle}) }}"><code>{{ node.name }}</code></a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            {% if t.schemes is not empty %}
+            <section class="panel">
+                <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_scheme_overrides') }}</h3><div class="title-bar__extra-tools"><a href="{{ cpUrl('variflow/schemes', {site: vfSiteHandle}) }}">{{ vfText('variflow_cp_all_schemes') }} →</a></div></div></div>
+                <div class="vf-scroll">
+                    <table class="vf-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ vfText('variflow_cp_col_scheme') }}</th>
+                                <th scope="col">{{ vfText('variflow_cp_col_resolves') }}</th>
+                                {% if t.type == 'color' %}<th scope="col">{{ vfText('variflow_cp_col_on_surface') }}</th>{% endif %}
+                                <th scope="col">{{ vfText('variflow_cp_col_contrast') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for s in t.schemes %}
+                            {% set pairs = t.contrast|filter(c => c.scheme == s.name) %}
+                            <tr>
+                                <td><strong>{{ s.label }}</strong><span class="vf-muted vf-small" style="display: block">{{ s.isDefault ? vfText('variflow_cp_default') : (s.overridden ? vfText('variflow_cp_override') : vfText('variflow_cp_inherits')) }}</span></td>
+                                <td>
+                                    <span class="vf-row">{{ vf.preview(s.preview, true) }}<code>{{ s.value }}</code></span>
+                                    {% if s.ref is not null %}<span class="vf-muted vf-small"><code>{{ s.ref }}</code></span>{% endif %}
+                                </td>
+                                {% if t.type == 'color' %}
+                                <td>
+                                    {% if s.surface is not null and s.preview.kind == 'color' %}
+                                        <span class="vf-on-surface" style="background: {{ s.surface }}"><span class="vf-sw" style="--vf-c: {{ s.preview.css }}"></span></span>
+                                    {% else %}<span class="vf-muted">—</span>{% endif %}
+                                </td>
+                                {% endif %}
+                                <td>
+                                    {% if pairs is empty %}
+                                        <span class="vf-muted vf-small">{{ vfText('variflow_cp_no_pairs_short') }}</span>
+                                    {% else %}{% for c in pairs %}
+                                        <span class="vf-row vf-small" style="margin: 2px 0">
+                                            <span class="vf-badge {{ c.pass ? 'vf-badge--ok' : 'vf-badge--err' }}">{{ c.pass ? vfText('variflow_cp_pass') : vfText('variflow_cp_fail') }}</span>
+                                            <span>{{ c.ratio is null ? '?' : c.ratio|number_format(2) }}:1</span>
+                                            <span class="vf-muted">{{ vfText(c.role == 'fg' ? 'variflow_cp_pair_on' : 'variflow_cp_pair_under', vfCode(c.other)) }}{% if c.variant ?? null %} · {{ vfText('variflow_cp_pair_variant', vfCode(c.variant)) }}{% endif %} · {{ vfText('variflow_cp_pair_need', c.rule == 'text' ? vfText('variflow_cp_rule_text') : vfText('variflow_cp_rule_ui'), c.need) }}</span>
+                                        </span>
+                                    {% endfor %}{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="panel-body vf-muted vf-small">{{ t.contrast is empty ? vfText('variflow_cp_no_pairs') : vfText('variflow_cp_contrast_note') }}</div>
+            </section>
+            {% endif %}
+
+            <section class="panel" id="usage">
+                <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_usage') }}</h3></div></div>
+                <div class="panel-body">
+                    <p><strong style="font-size: 20px">{{ vfText('variflow_cp_usage_refs', u.refs|number, u.refs == 1 ? '' : 's') }}</strong>
+                        <span class="vf-muted">{{ vfText('variflow_cp_usage_spread', u.entries, u.entries == 1 ? 'y' : 'ies', u.fields, u.fields == 1 ? '' : 's', u.groups, u.groups == 1 ? '' : 's') }}</span></p>
+                    {% if u.chips is not empty %}
+                        <div class="vf-row" style="margin-top: 10px">
+                            {% for label, n in u.chips %}<span class="vf-badge vf-badge--outline">{{ label }} · {{ n }}</span>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                {% if u.refs > 0 %}
+                <form class="vf-filters" method="get" action="{{ cpUrl('variflow/token') }}" data-vf-filters>
+                    {{ hiddenInput('name', t.name) }}{{ hiddenInput('site', vfSiteHandle) }}
+                    <label class="vf-sr" for="vf-section">{{ vfText('variflow_cp_channel') }}</label>
+                    <div class="select"><select id="vf-section" name="section">
+                        <option value="">{{ vfText('variflow_cp_channel_all') }}</option>
+                        {% for id, label in u.groupOptions %}<option value="{{ id }}"{{ u.group is same as(id) ? ' selected' }}>{{ label }}</option>{% endfor %}
+                    </select></div>
+                    <label class="vf-sr" for="vf-field">{{ vfText('variflow_cp_field') }}</label>
+                    <div class="select"><select id="vf-field" name="field">
+                        <option value="">{{ vfText('variflow_cp_field_all') }}</option>
+                        {% for id, label in u.fieldOptions %}<option value="{{ id }}"{{ u.field is same as(id) ? ' selected' }}>{{ label }}</option>{% endfor %}
+                    </select></div>
+                    <button class="btn small vf-filters__go" type="submit">{{ vfText('variflow_cp_go') }}</button>
+                    <div class="vf-filters__end">
+                        <a class="btn small" href="{{ cpUrl('variflow/token', usageBase|merge({export: 'csv'})|filter(v => v is not null and v is not same as(''))) }}">{{ vfText('variflow_cp_export_csv') }}</a>
+                    </div>
+                </form>
+                <div class="vf-scroll">
+                    <table class="vf-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ vfText('variflow_cp_col_entry') }}</th>
+                                <th scope="col">{{ vfText('variflow_cp_col_channel') }}</th>
+                                <th scope="col">{{ vfText('variflow_cp_col_field') }}</th>
+                                <th scope="col" class="vf-num">{{ vfText('variflow_cp_col_refs_short') }}</th>
+                                <th scope="col">{{ vfText('variflow_cp_col_edited') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for r in u.rows %}
+                            <tr>
+                                <td>{% if r.url ?? null %}<a href="{{ r.url }}">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}</td>
+                                <td>{{ r.group }}</td>
+                                <td>{{ r.field }}{% if r.location is not same as('') %} <span class="vf-muted">{{ r.location }}</span>{% endif %}
+                                    {% if (r.reference ?? t.name) != t.name %}<span class="vf-muted vf-small" style="display: block">{{ vfText('variflow_cp_stored_as', vfCode(r.reference)) }}</span>{% endif %}</td>
+                                <td class="vf-num">{{ r.refs }}</td>
+                                <td class="vf-muted vf-small">{{ r.editedAt is null ? '—' : r.editedAt|datetime('short') }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="vf-foot">
+                    <span>{{ vfText('variflow_cp_showing_entries', u.rows|length, u.matched) }}</span>
+                    <span class="vf-row">
+                        {% if u.pages > 1 %}
+                            {% if u.page > 1 %}<a class="btn small" href="{{ cpUrl('variflow/token', usageBase|merge({page: u.page - 1})|filter(v => v is not null and v is not same as(''))) }}#usage">{{ vfText('variflow_cp_prev') }}</a>{% endif %}
+                            <span>{{ vfText('variflow_cp_page_of', u.page, u.pages) }}</span>
+                            {% if u.page < u.pages %}<a class="btn small" href="{{ cpUrl('variflow/token', usageBase|merge({page: u.page + 1})|filter(v => v is not null and v is not same as(''))) }}#usage">{{ vfText('variflow_cp_next') }}</a>{% endif %}
+                            <a class="btn small" href="{{ cpUrl('variflow/token', usageBase|merge({all: 1})|filter(v => v is not null and v is not same as(''))) }}#usage">{{ vfText('variflow_cp_view_all') }}</a>
+                        {% endif %}
+                    </span>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+
+        <div class="vf-stack">
+            <section class="panel">
+                <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_value') }}</h3></div></div>
+                <div class="panel-body">
+                    <div class="vf-copy-list">
+                        {% for format in t.formats %}
+                            <div><span class="vf-muted vf-small">{{ format[0] }}</span><code>{{ format[1] }}</code>{{ me.copy(format[1]) }}</div>
+                        {% endfor %}
+                        <div><span class="vf-muted vf-small">{{ vfText('variflow_cp_css') }}</span><code>{{ t.cssVar }}</code>{{ me.copy(t.cssVar) }}</div>
+                        <div><span class="vf-muted vf-small">{{ vfText('variflow_cp_template') }}</span><code>{{ t.templateTag }}</code>{{ me.copy(t.templateTag) }}</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_description') }}</h3></div></div>
+                <div class="panel-body">
+                    {% if t.description is not null %}
+                        <p>{{ t.description }}</p>
+                        <p class="vf-muted vf-small" style="margin-top: 8px">{{ vfText('variflow_cp_description_from', vfHtml('<code>$description</code>')) }}</p>
+                    {% else %}
+                        <p class="vf-muted">{{ vfText('variflow_cp_no_description', vfHtml('<code>$description</code>')) }}</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_source') }}</h3></div></div>
+                <div class="panel-body">
+                    <dl class="vf-dl">
+                        <dt>{{ vfText('variflow_cp_file') }}</dt><dd><code>{{ where }}</code></dd>
+                        <dt><code>$type</code></dt><dd><code>{{ t.type }}</code></dd>
+                        <dt>{{ vfText('variflow_cp_group') }}</dt><dd><code>{{ t.group is not same as('') ? t.group : '—' }}</code></dd>
+                    </dl>
+                    <p class="vf-muted vf-small" style="margin-top: 12px">{{ vfText('variflow_cp_file_mode_note') }}</p>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

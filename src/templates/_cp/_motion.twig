@@ -1,0 +1,45 @@
+{# The build page's motion presets (1.5.0), as EE's views/_motion.php: each preset on a sample
+   card that plays on hover or focus, what it does, its curve and warnings; a reduced-motion
+   preview toggle (CSS only). Platform\Cp\BuildsView::motion(). #}
+<section class="panel vf-motion" data-mode="{{ motion.reducedMotion }}"{% if motion.reduced is not empty %} data-reduced-values{% endif %}>
+    <div class="panel-heading">
+        <div class="title-bar">
+            <h3 class="title-bar__title">{{ vfText('variflow_cp_build_motion') }}</h3>
+            <div class="title-bar__extra-tools">
+                <label class="vf-motion__toggle"><input type="checkbox" class="vf-motion__reduce"> {{ vfText('variflow_cp_motion_reduced') }}</label>
+            </div>
+        </div>
+    </div>
+    <div class="panel-body">
+        <p class="vf-muted">{{ vfText('variflow_cp_build_motion_intro')|replace({'{exp:variflow:motion_css}': '{{ variflowMotionCss() }}'}) }}</p>
+        <p class="vf-small">
+            {{ vfText('variflow_cp_motion_mode', vfText('variflow_cp_motion_mode_' ~ motion.reducedMotion)) }}
+            {% if motion.reduced is not empty %} {{ vfText('variflow_cp_motion_reduced_values', motion.reduced|join(', ')) }}{% endif %}
+            · {{ vfText('variflow_cp_motion_stagger', motion.stagger.value ?? '60ms', motion.stagger.cap ?? 8) }}
+            {% if motion.motionFile %} · <code>{{ motion.motionFile }}</code>{% endif %}
+        </p>
+        {% for w in motion.warnings %}
+            <p class="vf-motion__warning"><span class="vf-badge vf-badge--warn">{{ w.code }}</span> {{ w.message }}</p>
+        {% endfor %}
+        <ul class="vf-motion__grid">
+            {% for p in motion.presets %}
+                <li class="vf-motion__card" tabindex="0" data-preset="{{ p.name }}">
+                    <span class="vf-motion__stage" aria-hidden="true" data-kind="{{ p.kind }}"{% if p.card.hover %} data-hover="{{ p.card.hover }}"{% endif %}{% if p.card.press %} data-press="{{ p.card.press }}"{% endif %} style="{{ p.card.style }}"><span class="vf-motion__sample"><span></span><span></span></span></span>
+                    <span class="vf-motion__text">
+                        <strong>{{ p.label }}</strong>
+                        <span class="vf-badge vf-badge--outline">{{ vfText(p.kind == 'entrance' ? 'variflow_cp_motion_entrance' : 'variflow_cp_motion_interaction') }}</span>
+                        <code class="vf-small">{{ p.attribute }}="{{ p.name }}"</code>
+                        <span class="vf-muted vf-small">{{ p.summary }}</span>
+                        {% if p.description %}<span class="vf-small">{{ p.description }}</span>{% endif %}
+                    </span>
+                    {% if p.curve %}
+                        <span class="vf-curve" style="--vf-ms: {{ p.preview.duration ?? '600ms' }}; --vf-ease: {{ p.curve.easing }}; --vf-y0: {{ p.curve.y0 }}%; --vf-y1: {{ p.curve.y1 }}%"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="{{ p.curve.d }}"/></svg><span class="vf-curve__run"><span class="vf-curve__dot"></span></span></span>
+                    {% endif %}
+                    {% for w in p.warnings %}
+                        <span class="vf-motion__warning vf-small"><span class="vf-badge vf-badge--warn">{{ w.code }}</span> {{ w.message }}</span>
+                    {% endfor %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>

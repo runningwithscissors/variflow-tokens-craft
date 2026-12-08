@@ -1,0 +1,24 @@
+{#
+ # The Variflow Tokens CP section's layout (Phase C3): Craft's CP layout, a site crumb with Craft's
+ # site menu (every page is per site), and the .vf-cp wrapper EE's stylesheet styles.
+ #}
+{% extends '_layouts/cp' %}
+{% set selectableSites = craft.app.sites.getEditableSites() %}
+{% set selectedSite = craft.app.sites.getSiteById(vfSite.siteId) %}
+{% if selectableSites|length > 1 and selectedSite %}
+    {% set crumbs = [{
+        id: 'site-crumb',
+        icon: 'world',
+        iconAltText: 'Site'|t('app'),
+        label: selectedSite.name|t('site'),
+        menu: { items: siteMenuItems(selectableSites, selectedSite), label: 'Select site'|t('app') },
+    }]|merge(vfCrumbs) %}
+{% else %}
+    {% set crumbs = vfCrumbs %}
+{% endif %}
+
+{% block content %}
+    <div class="vf-cp">
+        {% block vfContent %}{% endblock %}
+    </div>
+{% endblock %}

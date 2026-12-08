@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twig and GraphQL · Variflow Tokens for Craft</title>
+<meta name="description" content="The CSS functions, token values, field output and schemes in markup, and the GraphQL type.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html" aria-current="page">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Twig and GraphQL</h1>
+    <article class="prose">
+<p>Three things go into templates: the stylesheet, the values of individual tokens, and the output
+of Variflow Token fields. All of them point at the live build, so a new build restyles every page
+without changing a template. Each function works for the current site, outputs nothing when
+there's no live build, and never throws on the front end: a problem goes to Craft's log, under the
+<code>variflow</code> category.</p>
+<p>The functions are also on <code>craft.variflow</code>: <code>{{ craft.variflow.css() }}</code>,
+<code>{{ craft.variflow.layoutCss() }}</code> and <code>{{ craft.variflow.value('…') }}</code> are the same as the ones
+below.</p>
+<h2 id="the-stylesheet"><a class="anchor" href="#the-stylesheet" aria-hidden="true">#</a>The stylesheet</h2>
+<pre><code class="language-twig">{{ variflowCss() }}
+</code></pre>
+<p>This outputs <code>&lt;link rel=&quot;stylesheet&quot; href=&quot;…/tokens.&lt;hash&gt;.css&quot;&gt;</code>, the live build's CSS. Put it in
+your layout's <code>&lt;head&gt;</code>, after any framework CSS that a framework map sets (Bootstrap, say).</p>
+<ul>
+<li><code>{{ variflowCss({inline: true}) }}</code> outputs the CSS in a <code>&lt;style&gt;</code> tag instead.</li>
+<li>The file name changes with every build, so browsers and CDNs never serve a stale copy.</li>
+<li>The previous five builds' files are kept, so a page cached with an older link keeps working.</li>
+</ul>
+<p>The stylesheet declares every token on <code>:root</code>, then one block per scheme. Each block matches
+<code>[data-vf-scheme=&quot;&lt;name&gt;&quot;]</code> and the class <code>.vf-scheme-&lt;name&gt;</code>, and is wrapped in cascade layers
+(<code>variflow.tokens</code>, <code>variflow.schemes</code>, and <code>variflow.variants</code> when the token file has
+<a href="#component-variants">component variants</a>), so your own CSS wins without fighting specificity.</p>
+<h2 id="layouts"><a class="anchor" href="#layouts" aria-hidden="true">#</a>Layouts</h2>
+<p>When the token file has a <a href="token-files.html#grid-and-layout-presets">grid and layout presets</a>, a
+second, opt-in stylesheet renders them:</p>
+<pre><code class="language-twig">{{ variflowCss() }}
+{{ variflowLayoutCss() }}
+</code></pre>
+<p><code>{{ variflowLayoutCss() }}</code> outputs a <code>&lt;link&gt;</code> to the live build's layout stylesheet
+(<code>{inline: true}</code> for a <code>&lt;style&gt;</code> tag). It's a separate function so each outputs one stylesheet,
+and only pages that want layouts load it. With no grid in the token file it outputs nothing. It's
+small (a few KB), and cached and versioned with the build like the token CSS.</p>
+<p>Three attributes do the rest; there are no classes to learn:</p>
+<pre><code class="language-html">&lt;div data-vf-container=&quot;default&quot;&gt;
+  &lt;div data-vf-layout=&quot;8/4&quot; data-vf-order=&quot;reverse&quot;&gt;
+    &lt;article&gt;…main…&lt;/article&gt;
+    &lt;aside&gt;…sidebar…&lt;/aside&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data-vf-layout=&quot;&lt;preset&gt;&quot;</code></td>
+<td>A CSS grid on <code>--vf-grid-columns</code> with <code>--vf-grid-gutter</code> between columns. Its children take the preset's spans, its tablet spans from <code>sm</code>, and stack below. With more children than spans the pattern repeats, so eight items in a <code>4-across</code> make two rows.</td>
+</tr>
+<tr>
+<td><code>data-vf-container=&quot;default&quot;</code>, <code>&quot;wide&quot;</code>, <code>&quot;full&quot;</code></td>
+<td>Centred, at most <code>grid.container.default</code> or <code>.wide</code> wide, with the gutter as side padding. <code>full</code> is edge to edge, without padding.</td>
+</tr>
+<tr>
+<td><code>data-vf-order=&quot;reverse&quot;</code></td>
+<td>While the items are stacked, the last comes first. Put a sidebar or image after the main content in the markup, and it still leads on phones.</td>
+</tr>
+<tr>
+<td><code>data-vf-layout=&quot;custom&quot;</code></td>
+<td>Widths that aren't a preset: each child gives its own span in whole grid columns, <code>&lt;div style=&quot;--vf-span: 7&quot;&gt;</code>. They stack below <code>md</code> and take their spans from there.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Nesting:</strong> layouts nest, and each one reflows by <strong>its own width</strong>, not the screen's: they're
+CSS container queries, so a 6/6 inside the narrow column of an 8/4 stacks as it would on a
+phone. A layout needs a width from its parent (a block, or a grid cell, as here); inside a flex
+row, give it <code>flex: 1</code>.</li>
+<li><strong>Breakpoints</strong> are written in as the build's values, since queries can't read CSS variables.
+Change a breakpoint in the token file and rebuild.</li>
+<li><strong>Browsers:</strong> container queries work in every current browser (Chrome and Edge 105, Safari 16,
+Firefox 110, all from 2022–23). An older browser shows every layout stacked, which still reads.</li>
+<li><strong>Schemes:</strong> the layout stylesheet sets no colours, and a scheme that changes the gutter or a
+container width changes the layouts inside it.</li>
+<li><strong>Your CSS wins:</strong> the rules are in the <code>variflow.layout</code> cascade layer. Override the gap of the
+rows with <code>row-gap</code>, or align items with <code>align-items</code>, in your own CSS. Don't change <code>gap</code> or
+<code>column-gap</code>: that's the gutter between every column.</li>
+</ul>
+<h2 id="motion"><a class="anchor" href="#motion" aria-hidden="true">#</a>Motion</h2>
+<p>When the token file has <a href="token-files.html#motion-presets">motion presets</a>, a third opt-in tag
+outputs the motion stylesheet and a small script (about 1 KB) that plays them:</p>
+<pre><code class="language-twig">{{ variflowCss() }}
+{{ variflowMotionCss() }}
+</code></pre>
+<p><code>{{ variflowMotionCss() }}</code> (also <code>craft.variflow.motionCss()</code>) outputs a <code>&lt;link&gt;</code> to the live build's motion stylesheet and a <code>&lt;script defer&gt;</code>
+(<code>{inline: true}</code> for both in the page). Only pages that want motion load them; with no presets in the
+token file it outputs nothing. Both are cached and versioned with the build. Three attributes do
+the rest:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data-vf-enter=&quot;&lt;entrance&gt;&quot;</code></td>
+<td>Plays the entrance once: as the page loads for elements on the first screen, and as it scrolls into view for the rest</td>
+</tr>
+<tr>
+<td><code>data-vf-stagger</code></td>
+<td>On a container: its children with <code>data-vf-enter</code> that come into view together play one after another, the stagger token apart, up to 8</td>
+</tr>
+<tr>
+<td><code>data-vf-interact=&quot;&lt;interaction&gt;&quot;</code></td>
+<td>The interaction's hover (and keyboard focus) and press states</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-html">&lt;section data-vf-enter=&quot;rise&quot;&gt;…&lt;/section&gt;
+&lt;ul class=&quot;cards&quot; data-vf-stagger&gt;
+  &lt;li data-vf-enter=&quot;fade&quot;&gt;&lt;a class=&quot;card&quot; data-vf-interact=&quot;lift&quot; href=&quot;…&quot;&gt;…&lt;/a&gt;&lt;/li&gt;
+  …
+&lt;/ul&gt;
+</code></pre>
+<ul>
+<li><strong>Nothing stays hidden without the script.</strong> The stylesheet holds entrances in their start state
+until the script runs, so the first screen doesn't flash its end state first. Without JavaScript
+and in print, everything shows at once; if the script fails to load, everything shows after
+3 seconds.</li>
+<li><strong>The resting state is the element's own.</strong> An entrance plays from its start state (faded,
+moved, scaled) to how your CSS draws the element, so screenshots and editors see the end state.</li>
+<li><strong>Reduced motion:</strong> visitors who ask for it get the file's <code>reducedMotion</code> (soften: short fades,
+nothing moves; off: nothing animates; none: your CSS decides). See
+<a href="token-files.html#reduced-motion">Reduced motion</a>.</li>
+<li><strong>One transition per element:</strong> put <code>data-vf-interact</code> on a different element from
+<code>data-vf-enter</code> (the card inside the list item, as above).</li>
+<li><strong>Your CSS wins:</strong> the rules are in the <code>variflow.motion</code> cascade layer, and they use the
+<code>translate</code> and <code>scale</code> properties, so your own <code>transform</code> is left alone.</li>
+</ul>
+<p>For a <strong>motion field</strong>, <code>entrance</code> (<a href="field.html#motion-mode">Motion mode</a>):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Twig</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{ entry.entrance }}</code></td>
+<td><code>rise</code>: the attribute's value</td>
+</tr>
+<tr>
+<td><code>{{ entry.entrance.attribute }}</code></td>
+<td><code>data-vf-enter=&quot;rise&quot;</code> (an interaction: <code>data-vf-interact=&quot;lift&quot;</code>)</td>
+</tr>
+<tr>
+<td><code>{{ entry.entrance.kind }}</code></td>
+<td><code>entrance</code> or <code>interaction</code></td>
+</tr>
+<tr>
+<td><code>{{ entry.entrance.name }}</code></td>
+<td><code>motion:rise</code></td>
+</tr>
+<tr>
+<td><code>{{ entry.entrance.label }}</code></td>
+<td><code>Rise</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-twig">&lt;section data-vf-enter=&quot;{{ entry.entrance }}&quot;&gt;…&lt;/section&gt;
+&lt;section {{ entry.entrance.attribute }}&gt;…&lt;/section&gt;
+</code></pre>
+<h2 id="a-single-token"><a class="anchor" href="#a-single-token" aria-hidden="true">#</a>A single token</h2>
+<pre><code class="language-twig">{{ variflowValue('color.action.primary') }}
+→ var(--vf-color-action-primary)
+
+{{ variflowValue('typography.body', {part: 'font-size'}) }}
+→ var(--vf-typography-body-font-size)
+
+{{ variflowValue('color.action.primary', {format: 'raw', scheme: 'dark'}) }}
+→ #93b89a
+</code></pre>
+<ul>
+<li><strong><code>format: 'raw'</code></strong> gives the resolved value, without <code>scheme</code> as <code>:root</code> has it. Use it where
+CSS variables don't work: an email, a <code>&lt;meta name=&quot;theme-color&quot;&gt;</code>.</li>
+<li><strong>Renamed tokens:</strong> old names keep working through the token file's <code>renames</code>.</li>
+<li><strong>Nothing to show:</strong> with no live build, or a name that doesn't exist, the function outputs
+nothing and logs why.</li>
+</ul>
+<h2 id="assets"><a class="anchor" href="#assets" aria-hidden="true">#</a>Assets</h2>
+<p>A logo or other file from the token file's <a href="token-files.html#assets">assets</a>, or one added on
+<a href="control-panel.html#assets">Tokens › Assets</a>:</p>
+<pre><code class="language-twig">{{ variflowAsset('logo') }}
+→ https://example.com/images/logo.svg
+
+{{ variflowAsset('logo', {as: 'img', class: 'site-logo', width: 160, height: 40}) }}
+→ &lt;img src=&quot;https://example.com/images/logo.svg&quot; alt=&quot;Fernhaven&quot; class=&quot;site-logo&quot; width=&quot;160&quot; height=&quot;40&quot;&gt;
+
+{{ variflowAsset('logo', {scheme: 'dark'}) }}
+→ https://example.com/images/logo-reversed.svg
+
+{{ variflowAsset('logo', {as: 'inline', class: 'site-logo'}) }}
+→ &lt;svg role=&quot;img&quot; aria-label=&quot;Fernhaven&quot; class=&quot;site-logo&quot; …&gt;…&lt;/svg&gt;
+
+{% set logo = craft.variflow.namedAsset('logo') %}
+&lt;a href=&quot;/&quot;&gt;&lt;img src=&quot;{{ logo.url }}&quot; alt=&quot;{{ logo.alt }}&quot;&gt;&lt;/a&gt;
+</code></pre>
+<ul>
+<li><strong><code>as</code>:</strong> <code>url</code> (the default), <code>img</code> or <code>inline</code>. The URL is plain text, so Twig escapes it as
+usual; <code>img</code> and <code>inline</code> output HTML.</li>
+<li><strong>Paths:</strong> a value starting with <code>/</code> is a path from the web root (<code>@webroot</code>), and its URL is
+that path on the site's domain. A site at <code>https://example.com/de/</code> still gets
+<code>https://example.com/images/logo.svg</code>, where the file is. <code>https://</code> values are used as they
+are.</li>
+<li><strong><code>img</code>:</strong> takes <code>class</code>, <code>width</code>, <code>height</code> and <code>loading</code>. <code>alt</code> replaces the asset's alt text
+(<code>{alt: ''}</code> for none).</li>
+<li><strong><code>inline</code>:</strong> prints an <code>.svg</code> file's markup, so <code>fill=&quot;currentColor&quot;</code> takes the text colour
+around it. It works only for <code>/…</code> files under <code>@webroot</code>. Variflow adds <code>role=&quot;img&quot;</code> and
+<code>aria-label</code> from the alt text, or <code>aria-hidden=&quot;true&quot;</code> for a decorative asset. A file with
+script, event attributes, or links or <code>url()</code>s to anything outside itself is refused: the
+function outputs nothing, and in dev mode Craft's log says why.</li>
+<li><strong><code>scheme</code>:</strong> that scheme's file. Without it, the default scheme's, as <code>:root</code> has it. An
+inline or <code>&lt;img&gt;</code> logo doesn't follow <code>data-vf-scheme</code> the way CSS does. Use the CSS variable
+for that, or output one per scheme.</li>
+<li><strong>Your own markup:</strong> <code>craft.variflow.namedAsset('logo')</code> gives <code>url</code>, <code>alt</code> (<code>&quot;&quot;</code> decorative,
+null none), <code>label</code>, <code>value</code> (as written in the file), <code>cssName</code>, <code>description</code> and <code>schemes</code>
+(scheme handle → URL, for schemes that swap the file). <code>craft.variflow.namedAssets()</code> lists
+them all.</li>
+<li><strong>Also:</strong> <code>craft.variflow.asset('logo', {…})</code> is the same function.</li>
+<li><strong>Nothing to show:</strong> with no live build or an unknown name, the function outputs nothing and
+the log says why. <code>variflowValue()</code> never answers for an asset.</li>
+</ul>
+<p>Assets compile to custom properties too, so CSS uses them like any token, and they follow
+<code>data-vf-scheme</code>:</p>
+<pre><code class="language-css">.site-logo { background-image: var(--vf-asset-logo); }
+</code></pre>
+<h2 id="token-fields"><a class="anchor" href="#token-fields" aria-hidden="true">#</a>Token fields</h2>
+<p>For a token field, <code>sectionBackground</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Twig</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{ entry.sectionBackground }}</code></td>
+<td><code>var(--vf-color-surface-inverse)</code></td>
+</tr>
+<tr>
+<td><code>{{ entry.sectionBackground.render({part: 'font-size'}) }}</code></td>
+<td>For a typography token: <code>var(--vf-typography-body-font-size)</code>. A typography token needs <code>part</code>: font-family, font-size, font-weight, line-height or letter-spacing.</td>
+</tr>
+<tr>
+<td><code>{{ entry.sectionBackground.value }}</code></td>
+<td><code>#112017</code>, the resolved value (<code>.value({part: …})</code> for typography). It's fixed when the page renders, so prefer the <code>var()</code> in cached templates</td>
+</tr>
+<tr>
+<td><code>{{ entry.sectionBackground.name }}</code></td>
+<td><code>color.surface.inverse</code> (renames followed)</td>
+</tr>
+<tr>
+<td><code>{{ entry.sectionBackground.label }}</code></td>
+<td><code>Surface inverse</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-twig">&lt;section style=&quot;background: {{ entry.sectionBackground }}; padding-block: {{ entry.sectionSpace }}&quot;&gt;
+</code></pre>
+<h2 id="scheme-fields"><a class="anchor" href="#scheme-fields" aria-hidden="true">#</a>Scheme fields</h2>
+<p>For a scheme field, <code>sectionLook</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Twig</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{ entry.sectionLook }}</code></td>
+<td><code>data-vf-scheme=&quot;dark&quot;</code>: put it inside an element's opening tag</td>
+</tr>
+<tr>
+<td><code>{{ entry.sectionLook.class }}</code></td>
+<td><code>vf-scheme-dark</code> (the CSS matches this class too)</td>
+</tr>
+<tr>
+<td><code>{{ entry.sectionLook.handle }}</code></td>
+<td><code>dark</code></td>
+</tr>
+<tr>
+<td><code>{{ entry.sectionLook.name }}</code></td>
+<td><code>scheme:dark</code></td>
+</tr>
+<tr>
+<td><code>{{ entry.sectionLook.label }}</code></td>
+<td><code>Dark</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-twig">&lt;section {{ entry.sectionLook }}&gt;
+    …everything in here uses the Dark values…
+&lt;/section&gt;
+</code></pre>
+<p>The attribute is output as markup, so Twig doesn't escape it. Labels, names, handles and classes
+are plain strings, which Twig escapes as usual. Schemes nest: a Light card inside a Dark section
+is Light.</p>
+<h2 id="component-variants"><a class="anchor" href="#component-variants" aria-hidden="true">#</a>Component variants</h2>
+<p>When the token file gives a component <a href="token-files.html#component-variants">variants</a>, the
+<code>data-vf-variant</code> attribute picks one: the component's key, a colon, the variant's name. Style the
+component once, with its tokens; the attribute changes their values.</p>
+<pre><code class="language-css">.btn { background: var(--vf-component-button-background); color: var(--vf-component-button-text);
+       border: 2px solid var(--vf-component-button-border); }
+.btn:hover { background: var(--vf-component-button-background-hover); }
+</code></pre>
+<pre><code class="language-html">&lt;a class=&quot;btn&quot; href=&quot;/trips&quot;&gt;Reserve&lt;/a&gt;                                  &lt;!-- the default, Primary --&gt;
+&lt;a class=&quot;btn&quot; data-vf-variant=&quot;button:outline&quot; href=&quot;/gift&quot;&gt;Gift a trip&lt;/a&gt;
+&lt;li class=&quot;card&quot; data-vf-variant=&quot;card:flat button:ghost&quot;&gt;…&lt;/li&gt;          &lt;!-- two components --&gt;
+</code></pre>
+<ul>
+<li><strong>Several components, one element:</strong> separate them with spaces. Each applies to its own
+component's tokens.</li>
+<li><strong>Scopes like a scheme:</strong> everything inside the element takes the variant, so put it on a
+wrapper to restyle every button in it.</li>
+<li><strong>Nesting, in any order:</strong> a variant inside a Dark section uses Dark's colours; a Dark section
+inside an Outline wrapper keeps Outline, in Dark's colours; an inner variant of the same
+component wins.</li>
+<li><strong>No attribute</strong> means the default variant. Write it out (<code>button:primary</code>) to reset an outer
+variant.</li>
+</ul>
+<p>For a <strong>variant field</strong>, <code>buttonStyle</code> (<a href="field.html#variant-mode">Variant mode</a>):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Twig</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{ entry.buttonStyle }}</code></td>
+<td><code>button:outline</code>: the attribute's value, so several can share one attribute</td>
+</tr>
+<tr>
+<td><code>{{ entry.buttonStyle.handle }}</code></td>
+<td><code>outline</code></td>
+</tr>
+<tr>
+<td><code>{{ entry.buttonStyle.name }}</code></td>
+<td><code>button:outline</code></td>
+</tr>
+<tr>
+<td><code>{{ entry.buttonStyle.label }}</code></td>
+<td><code>Outline</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-twig">&lt;a class=&quot;btn&quot; data-vf-variant=&quot;{{ entry.buttonStyle }}&quot; href=&quot;{{ entry.link }}&quot;&gt;{{ entry.title }}&lt;/a&gt;
+&lt;article class=&quot;card&quot; data-vf-variant=&quot;{{ entry.cardStyle }} {{ entry.buttonStyle }}&quot;&gt;…&lt;/article&gt;
+</code></pre>
+<h2 id="every-property"><a class="anchor" href="#every-property" aria-hidden="true">#</a>Every property</h2>
+<p>Every Variflow Token field value has these, whatever its mode:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.stored</code></td>
+<td>What's saved: the reference, or <code>''</code> when nothing is chosen</td>
+</tr>
+<tr>
+<td><code>.name</code></td>
+<td>The reference that applies: the stored one, or the field's default</td>
+</tr>
+<tr>
+<td><code>.label</code></td>
+<td>Its label</td>
+</tr>
+<tr>
+<td><code>.value</code> / <code>.value({part: …})</code></td>
+<td>The resolved value</td>
+</tr>
+<tr>
+<td><code>.render({part: …})</code></td>
+<td>The default output, with options</td>
+</tr>
+<tr>
+<td><code>.class</code>, <code>.handle</code></td>
+<td>Scheme and variant fields: the class, and the scheme's or variant's name</td>
+</tr>
+<tr>
+<td><code>.attribute</code>, <code>.kind</code></td>
+<td>Motion fields (1.5.0): <code>data-vf-enter=&quot;rise&quot;</code>, and <code>entrance</code> or <code>interaction</code></td>
+</tr>
+<tr>
+<td><code>.state</code></td>
+<td><code>default</code>, <code>selected</code>, <code>deprecated</code> or <code>unresolved</code></td>
+</tr>
+<tr>
+<td><code>is empty</code>, <code>.isEmpty()</code></td>
+<td>Whether nothing is chosen (the default may still be output)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="empty-and-missing-values"><a class="anchor" href="#empty-and-missing-values" aria-hidden="true">#</a>Empty and missing values</h2>
+<ul>
+<li><strong>Empty:</strong> the field's default is output.</li>
+<li><strong>A saved value that's no longer in the live build:</strong> the default is output.</li>
+<li><strong>No default:</strong> nothing is output, never a broken <code>var()</code>.</li>
+<li><strong>Renamed tokens</strong> keep working through the token file's <code>renames</code>.</li>
+</ul>
+<p>Problems (an unresolved value, no live build) are logged under <code>variflow</code>, never shown on the
+page. For conditionals, see <a href="field.html#empty-values">Empty values</a>.</p>
+<h2 id="in-matrix"><a class="anchor" href="#in-matrix" aria-hidden="true">#</a>In Matrix</h2>
+<p>A Matrix field's nested entries are entries, so their Variflow fields work the same way:</p>
+<pre><code class="language-twig">{% for block in entry.pageSections.all() %}
+  &lt;article {{ block.cardLook }} style=&quot;border-color: {{ block.highlight }}&quot;&gt;…&lt;/article&gt;
+{% endfor %}
+</code></pre>
+<h2 id="graphql"><a class="anchor" href="#graphql" aria-hidden="true">#</a>GraphQL</h2>
+<p>A Variflow Token field is a <code>VariflowToken</code> object in Craft's GraphQL API, with the same output as
+in Twig, read from the live build of the entry's site when it's queried:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stored</code></td>
+<td>The stored reference (<code>color.surface.raised</code>, <code>scheme:dark</code>, <code>button:outline</code>); empty when the field default applies</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>The reference that applies: the stored one, or the field default</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>Its label</td>
+</tr>
+<tr>
+<td><code>css</code></td>
+<td>The default output: <code>var(--…)</code>, <code>data-vf-scheme=&quot;…&quot;</code>, or the variant value. <code>css(part: &quot;font-size&quot;)</code> for a typography token's part</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>The resolved value (<code>#ffffff</code>, <code>1rem</code>…). <code>value(part: &quot;font-size&quot;)</code> for typography</td>
+</tr>
+<tr>
+<td><code>class</code></td>
+<td>Scheme fields: the scheme class (<code>vf-scheme-dark</code>)</td>
+</tr>
+<tr>
+<td><code>handle</code></td>
+<td>Scheme and variant fields: the scheme or variant name</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><code>default</code>, <code>selected</code>, <code>deprecated</code> or <code>unresolved</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-graphql">{
+  entries(section: &quot;pages&quot;) {
+    title
+    ... on page_Entry {
+      sectionLook { handle label }
+      sectionBackground { css value }
+      heading { css(part: &quot;font-size&quot;) }
+      buttonStyle { stored handle }
+    }
+  }
+}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;sectionLook&quot;: { &quot;handle&quot;: &quot;dark&quot;, &quot;label&quot;: &quot;Dark&quot; },
+  &quot;sectionBackground&quot;: { &quot;css&quot;: &quot;var(--vf-color-surface-inverse)&quot;, &quot;value&quot;: &quot;#112017&quot; },
+  &quot;heading&quot;: { &quot;css&quot;: &quot;var(--vf-typography-heading-font-size)&quot; },
+  &quot;buttonStyle&quot;: { &quot;stored&quot;: &quot;button:outline&quot;, &quot;handle&quot;: &quot;outline&quot; }
+}
+</code></pre>
+<ul>
+<li><strong>Schemas:</strong> the field shows wherever its entry type does: give the schema access to the
+section, as for any field.</li>
+<li><strong>Headless front ends</strong> still need the stylesheet, which isn't in the GraphQL schema: the
+values are <code>var(--vf-…)</code> references and attribute values that resolve against it. <code>css</code> for a
+scheme field is the whole attribute (<code>data-vf-scheme=&quot;dark&quot;</code>); use <code>handle</code> to build your own.</li>
+<li><strong><code>value</code></strong> is fixed when the query runs. Prefer <code>css</code> where the response is cached.</li>
+</ul>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="field.html">The Variflow Token field</a></li>
+<li><a href="token-files.html">Token files</a>: schemes, component variants and how they compile.</li>
+<li><a href="retrofitting.html">Retrofitting a site</a>: framework maps for Bootstrap.</li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="field.html"><span>Previous</span>The Variflow Token field</a>
+      <a class="next" href="control-panel.html"><span>Next</span>The control panel</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#the-stylesheet">The stylesheet</a></li>
+      <li class="l2"><a href="#layouts">Layouts</a></li>
+      <li class="l2"><a href="#motion">Motion</a></li>
+      <li class="l2"><a href="#a-single-token">A single token</a></li>
+      <li class="l2"><a href="#assets">Assets</a></li>
+      <li class="l2"><a href="#token-fields">Token fields</a></li>
+      <li class="l2"><a href="#scheme-fields">Scheme fields</a></li>
+      <li class="l2"><a href="#component-variants">Component variants</a></li>
+      <li class="l2"><a href="#every-property">Every property</a></li>
+      <li class="l2"><a href="#empty-and-missing-values">Empty and missing values</a></li>
+      <li class="l2"><a href="#in-matrix">In Matrix</a></li>
+      <li class="l2"><a href="#graphql">GraphQL</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

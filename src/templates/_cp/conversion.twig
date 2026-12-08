@@ -1,0 +1,95 @@
+{#
+ # One conversion (EE's Conversion route and _convert_result): what happened, links to the field and
+ # the tokens' usage, Finish for an interrupted run, and Undo. Both post back to this page.
+ #}
+{% extends 'variflow/_cp/_layout' %}
+{% set c = conversion %}
+{% set statusBadge = {running: 'vf-badge--hi', done: 'vf-badge--ok', failed: 'vf-badge--err', undoing: 'vf-badge--warn', undone: 'vf-badge--outline'} %}
+{% set siteOption = craft.app.sites.getAllSites()|length > 1 ? ' --site=' ~ vfSiteHandle : '' %}
+
+{% block vfContent %}
+    {% set steps = {pick: 'variflow_cp_convert_step_pick', review: 'variflow_cp_convert_step_review', result: 'variflow_cp_convert_step_result'} %}
+    {% include 'variflow/_cp/_convert_head' with {steps: steps, current: 2, allDone: c.status in ['done', 'undone']} %}
+
+    {% if not allowed and (c.canUndo() or c.canResume()) %}
+        <div class="vf-banner vf-banner--note">
+            <p>{{ refusedMessage }} Finishing and undoing a conversion change the field's type too, so they're refused here.</p>
+        </div>
+    {% endif %}
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div class="title-bar">
+                <h3 class="title-bar__title">{{ vfText('variflow_cp_convert_result_title', c.id, c.targetLabel) }}</h3>
+                <div class="title-bar__extra-tools"><span class="vf-badge {{ statusBadge[c.status] ?? '' }}">{{ vfText('variflow_cp_convert_status_' ~ c.status) }}</span></div>
+            </div>
+        </div>
+        <div class="panel-body">
+            {% if c.canResume() or c.status == 'undoing' %}
+                <div class="vf-banner{{ c.status == 'failed' ? '' : ' vf-banner--note' }}" role="status">
+                    <h2>{{ vfText(c.status == 'undoing' ? 'variflow_cp_convert_undoing_title' : 'variflow_cp_convert_unfinished_title') }}</h2>
+                    <p>{% if c.note is not null %}{{ c.note }} {% endif %}{{ vfText(stalled ? 'variflow_cp_convert_unfinished_body' : 'variflow_cp_convert_running_body') }}</p>
+                    {% if stalled and c.canResume() %}
+                        <form method="post" action="{{ resultAction }}" accept-charset="UTF-8" class="vf-inline-form">
+                            {{ csrfInput() }}
+                            {{ hiddenInput('do', 'resume') }}
+                            {{ hiddenInput('id', c.id) }}
+                            <button class="btn submit" type="submit"{% if not allowed %} disabled title="{{ refusedMessage }}"{% endif %}>{{ vfText('variflow_cp_convert_finish') }}</button>
+                        </form>
+                        <p class="vf-small vf-muted">{{ vfText('variflow_cp_convert_or_cli', vfCode('php craft variflow/convert --resume=' ~ c.id ~ siteOption)) }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <dl class="vf-dl vf-convert-counts">
+                <dt>{{ vfText('variflow_cp_convert_col_field') }}</dt>
+                <dd><a href="{{ fieldUrl }}">{{ c.targetLabel }}</a> <code>{{ c.target }}</code> · {{ vfText('variflow_cp_convert_was', fromType) }}</dd>
+                <dt>{{ vfText('variflow_cp_convert_col_when') }}</dt>
+                <dd>{{ c.createdAt|datetime('short') }} · {{ member }}</dd>
+                <dt>{{ vfText('variflow_cp_convert_cells_written') }}</dt>
+                <dd>{{ vfText('variflow_cp_convert_cells_in_entries', c.count('written'), c.count('entries')) }}{% if c.count('skipped') > 0 %} · {{ vfText('variflow_cp_convert_skipped', c.count('skipped')) }}{% endif %}</dd>
+                <dt>{{ vfText('variflow_cp_convert_revisions') }}</dt>
+                <dd>
+                    {{ c.count('revisions') }}
+                    {% if unversioned is not empty %}<span class="vf-muted"> · {{ vfText('variflow_cp_convert_dry_unversioned', unversioned|join(', ')) }}</span>{% endif %}
+                    {% if c.count('revision_errors') > 0 %}<span class="vf-err"> · {{ vfText('variflow_cp_convert_revision_errors', c.count('revision_errors')) }}</span>{% endif %}
+                </dd>
+                {% if c.status == 'undone' %}
+                    <dt>{{ vfText('variflow_cp_convert_undone') }}</dt>
+                    <dd>{{ c.undoneAt ? c.undoneAt|datetime('short') : '—' }} · {{ vfText('variflow_cp_convert_undone_body', c.count('restored'), c.count('restored_entries')) }}{% if c.count('kept') > 0 %} {{ vfText('variflow_cp_convert_undone_kept', c.count('kept')) }}{% endif %}</dd>
+                {% endif %}
+                {% if refs is not empty and c.status == 'done' %}
+                    <dt>{{ vfText('variflow_cp_convert_tokens_used') }}</dt>
+                    <dd>{% for ref in refs %}{{ not loop.first ? ', ' }}<a href="{{ cpUrl('variflow/token', {name: ref, site: vfSiteHandle}) }}#usage"><code>{{ ref }}</code></a>{% endfor %}</dd>
+                {% endif %}
+            </dl>
+
+            {% if c.status == 'done' %}
+                <p class="vf-small vf-muted" style="margin-top: 16px">Templates weren't changed. The field keeps its handle, and {{ vfCode('{{ entry.' ~ c.target ~ ' }}') }} now outputs the token's CSS variable; use {{ vfCode('{{ entry.' ~ c.target ~ '.value }}') }} where a template needs the literal value.</p>
+            {% endif %}
+        </div>
+        {% if c.canUndo() %}
+            <div class="panel-footer" id="undo">
+                <div class="vf-import-foot">
+                    <span class="vf-small vf-muted">
+                        {% if undoRefusal is not null %}
+                            <span class="vf-err">{{ undoRefusal }}</span>
+                        {% elseif preview is not null %}
+                            {{ vfText('variflow_cp_convert_undo_preview', preview.restore, preview.entries, fromType) }}{% if preview.kept > 0 %} {{ vfText('variflow_cp_convert_undo_preview_kept', preview.kept) }}{% endif %}
+                        {% endif %}
+                    </span>
+                    {% if undoRefusal is null %}
+                        <form method="post" action="{{ resultAction }}" accept-charset="UTF-8" class="vf-inline-form">
+                            {{ csrfInput() }}
+                            {{ hiddenInput('do', 'undo') }}
+                            {{ hiddenInput('id', c.id) }}
+                            <button class="btn" type="submit"{% if not allowed %} disabled title="{{ refusedMessage }}"{% endif %}>{{ vfText('variflow_cp_convert_undo_button') }}</button>
+                        </form>
+                    {% endif %}
+                </div>
+                <p class="vf-small vf-muted">{{ vfText('variflow_cp_convert_or_cli', vfCode('php craft variflow/convert-undo ' ~ c.id)) }}</p>
+            </div>
+        {% endif %}
+    </section>
+    <p><a href="{{ action }}">← {{ vfText('variflow_cp_convert_back') }}</a></p>
+{% endblock %}

@@ -1,0 +1,282 @@
+{#
+ # Import › Design tokens (EE's _import_tokens): upload a Figma, Tokens Studio or DTCG resolver
+ # export (and an optional extras file), pick the group whose modes become schemes and the default
+ # mode, preview, then save the draft next to the token file or download it. Stateless: the files
+ # travel in the hidden "bundle" field, an extras file in "extras_bundle". Once a draft is saved on
+ # a site with no token file, "Use as the token file" (step "use") renames it to the token file.
+ #}
+{% macro bundle(bundle, extrasBundle) %}
+    {{ hiddenInput('bundle', bundle) }}
+    {% if extrasBundle != '' %}{{ hiddenInput('extras_bundle', extrasBundle) }}{% endif %}
+{% endmacro %}
+{% import _self as me %}
+{% set formats = {'tokens-studio': 'variflow_cp_tokens_format_studio', 'dtcg': 'variflow_cp_tokens_format_dtcg', 'dtcg-resolver': 'variflow_cp_tokens_format_resolver'} %}
+
+<div class="vf-head">
+    <div>
+        <p class="vf-muted">{{ vfText('variflow_cp_tokens_intro') }}</p>
+    </div>
+</div>
+
+{% if step == 'source' %}
+    <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-import-source" enctype="multipart/form-data">
+        {{ csrfInput() }}
+        {{ hiddenInput('step', 'review') }}
+        <section class="panel">
+            <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_tokens_where') }}</h3></div></div>
+            <div class="panel-body">
+                {% if error is not null %}
+                    <div class="vf-banner" role="alert"><p>{{ error }}</p></div>
+                {% endif %}
+                <ul class="vf-tokens-sources">
+                    <li><strong>{{ vfText('variflow_cp_tokens_from_figma') }}</strong> <span class="vf-muted">{{ vfText('variflow_cp_tokens_from_figma_desc') }}</span></li>
+                    <li><strong>{{ vfText('variflow_cp_tokens_from_studio') }}</strong> <span class="vf-muted">{{ vfText('variflow_cp_tokens_from_studio_desc') }}</span></li>
+                    <li><strong>{{ vfText('variflow_cp_tokens_from_resolver') }}</strong> <span class="vf-muted">{{ vfText('variflow_cp_tokens_from_resolver_desc') }}</span></li>
+                </ul>
+                <div class="vf-import-field">
+                    <label for="vf-tokens-files">{{ vfText('variflow_cp_tokens_files_label') }}</label>
+                    <input id="vf-tokens-files" type="file" name="files[]" multiple accept=".json,.zip,application/json,application/zip">
+                    <em class="vf-small vf-muted">Up to 1 MB a file and {{ limitMb }} MB in all. Larger exports: use <code>php craft variflow/import-tokens</code>. Nothing is fetched from Figma.</em>
+                </div>
+                <div class="vf-import-field">
+                    <label for="vf-tokens-extras">{{ vfText('variflow_cp_tokens_extras_label') }}</label>
+                    <input id="vf-tokens-extras" type="file" name="extras" accept=".json,application/json">
+                    <em class="vf-small vf-muted">{{ vfText('variflow_cp_tokens_extras_desc') }}</em>
+                </div>
+            </div>
+            <div class="panel-footer">
+                <div class="vf-import-foot">
+                    <span class="vf-small vf-muted">{{ vfText('variflow_cp_import_nothing_written') }}</span>
+                    <button class="btn submit" type="submit">{{ vfText('variflow_cp_tokens_read') }}</button>
+                </div>
+            </div>
+        </section>
+    </form>
+{% elseif step == 'used' %}
+    {% if used %}
+        <div class="vf-banner vf-banner--ok" role="status">
+            <h2>{{ vfText('variflow_cp_tokens_used', vfCode(tokensFile)) }}</h2>
+            <p>{{ vfText('variflow_cp_tokens_used_body') }}</p>
+            <form method="post" accept-charset="UTF-8" class="vf-tokens-use vf-row">
+                {{ csrfInput() }}{{ actionInput('variflow/cp/run-build') }}{{ hiddenInput('site', vfSiteHandle) }}
+                <button class="btn submit" type="submit" data-vf-rebuild>{{ vfText('variflow_cp_rebuild') }}</button>
+                <a class="btn" href="{{ cpUrl('variflow/builds', {site: vfSiteHandle}) }}">Builds</a>
+            </form>
+        </div>
+    {% else %}
+        <div class="vf-banner" role="alert"><p>
+            {% if useError == 'readonly' %}{{ importReadOnly }}
+            {% elseif useError == 'exists' %}
+                This site already has a token file (<code>{{ tokensFile }}</code>), so the draft wasn't used. Replace it by hand, or point <code>tokensFile</code> in <code>config/variflow.php</code> at the draft.
+            {% elseif useError == 'missing' %}
+                {{ vfText('variflow_cp_tokens_use_missing', vfCode(draftFile)) }}
+            {% else %}
+                {{ vfText('variflow_cp_tokens_use_failed', vfCode(tokensFolder)) }}
+            {% endif %}
+        </p></div>
+    {% endif %}
+    <p><a class="btn" href="{{ action }}">{{ vfText('variflow_cp_tokens_start_over') }}</a></p>
+{% else %}
+    {% if saved %}
+        <div class="vf-banner vf-banner--ok" role="status">
+            <h2>{{ vfText('variflow_cp_tokens_saved', vfCode(draftFile)) }}</h2>
+            {% if hasTokensFile %}
+                <p>Check it with <code>php craft variflow/verify --file={{ draftFile }}</code>, then swap it in. Your token file hasn't changed.</p>
+            {% else %}
+                <p>This site has no token file yet, so the draft can be it: it's renamed to <code>{{ tokensFile }}</code>. You can check it with <code>php craft variflow/verify --file={{ draftFile }}</code> first.</p>
+                <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-tokens-use">
+                    {{ csrfInput() }}{{ hiddenInput('step', 'use') }}
+                    <button class="btn submit" type="submit" data-vf-use-draft>✓ {{ vfText('variflow_cp_tokens_use_as') }}</button>
+                </form>
+            {% endif %}
+        </div>
+    {% elseif saveError is not null %}
+        <div class="vf-banner" role="alert"><p>
+            {%- if saveError.why == 'readonly' -%}{{ importReadOnly }}
+            {%- elseif saveError.why == 'live' -%}{{ vfText('variflow_cp_tokens_save_live') }}
+            {%- elseif saveError.why == 'exists' -%}{{ vfText('variflow_cp_tokens_save_exists') }}
+            {%- elseif saveError.why == 'folder' -%}{{ vfText('variflow_cp_tokens_save_no_folder', saveError.folder) }}
+            {%- else -%}{{ vfText('variflow_cp_tokens_save_failed', saveError.folder) }}
+            {%- endif %}
+        </p></div>
+    {% endif %}
+
+    <section class="panel">
+        <div class="vf-import-from">
+            <div class="vf-import-from__cell">
+                <span class="vf-small vf-muted">{{ vfText('variflow_cp_import_from') }}</span>
+                <strong>{{ vfText(formats[review.format] ?? 'variflow_cp_tokens_format_dtcg') }}</strong>
+                <span class="vf-small vf-muted">{{ review.files|length == 1 ? vfText('variflow_cp_tokens_files_1') : vfText('variflow_cp_tokens_files_n', review.files|length) }}</span>
+            </div>
+            <div class="vf-import-from__cell">
+                <span class="vf-small vf-muted">{{ vfText('variflow_cp_import_to') }}</span>
+                <strong>{{ vfText('variflow_cp_import_to_draft') }}</strong>
+                <span class="vf-small vf-muted">{{ vfText('variflow_cp_tokens_to_desc', vfCode(draftFile)) }}</span>
+            </div>
+        </div>
+        <div class="vf-import-summary" aria-label="{{ vfText('variflow_cp_import_summary')|striptags }}">
+            <div class="vf-import-summary__counts">
+                <span class="is-hi"><strong>{{ review.tokens }}</strong> <span>{{ vfText('variflow_cp_import_tokens') }}</span></span>
+                <span class="is-ok"><strong>{{ review.schemes|length }}</strong> <span>{{ vfText('variflow_cp_import_schemes_n', review.overrides()) }}</span></span>
+                <span class="{{ review.skipped is empty ? '' : 'is-err' }}"><strong>{{ review.skipped|length }}</strong> <span>{{ vfText('variflow_cp_tokens_skipped_long') }}</span></span>
+                <span class="{{ review.warnings is empty ? '' : 'is-warn' }}"><strong>{{ review.warnings|length }}</strong> <span>{{ vfText('variflow_cp_tokens_warnings_long') }}</span></span>
+            </div>
+        </div>
+    </section>
+
+    {% if multi is not empty %}
+        <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-tokens-choices">
+            {{ csrfInput() }}
+            {{ hiddenInput('step', 'review') }}
+            {{ me.bundle(bundle, extrasBundle) }}
+            {# The kind switches survive a change of modes; single ticks don't, since the proposals change. #}
+            {% for kind, on in review.inference.enabled ?? [] %}{{ hiddenInput('infer[' ~ kind ~ ']', on ? 'y' : 'n') }}{% endfor %}
+            <section class="panel">
+                <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_tokens_choices') }}</h3></div></div>
+                <div class="panel-body">
+                    {% if not review.ok() %}
+                        <div class="vf-banner" role="alert"><p>{{ review.problems|first ?: '' }}</p></div>
+                    {% endif %}
+                    <div class="vf-tokens-choice-grid">
+                        <div class="vf-import-field">
+                            <label for="vf-tokens-group">{{ vfText('variflow_cp_tokens_schemes_from') }}</label>
+                            <div class="select"><select id="vf-tokens-group" name="schemes_from">
+                                {% for g in multi %}
+                                    <option value="{{ g.name }}"{{ g.name == choices.schemes_from ? ' selected' }}>{{ g.name }} ({{ g.modes|join(', ') }})</option>
+                                {% endfor %}
+                            </select></div>
+                            <em class="vf-small vf-muted">{{ vfText('variflow_cp_tokens_schemes_from_desc') }}</em>
+                        </div>
+                        {% if schemeGroup is not null %}
+                            <div class="vf-import-field">
+                                <label for="vf-tokens-default">{{ vfText('variflow_cp_tokens_default') }}</label>
+                                <div class="select"><select id="vf-tokens-default" name="default">
+                                    {% for mode in schemeGroup.modes %}
+                                        <option value="{{ mode }}"{{ mode == choices.default ? ' selected' }}>{{ mode }}</option>
+                                    {% endfor %}
+                                </select></div>
+                                <em class="vf-small vf-muted">{{ vfText('variflow_cp_tokens_default_desc') }}</em>
+                            </div>
+                        {% endif %}
+                        {% for g in multi|filter(g => g.name != choices.schemes_from) %}
+                            <div class="vf-import-field">
+                                <label for="vf-tokens-use-{{ loop.index }}">{{ vfText('variflow_cp_tokens_use', g.name) }}</label>
+                                <div class="select"><select id="vf-tokens-use-{{ loop.index }}" name="use[{{ g.name }}]">
+                                    {% for mode in g.modes %}
+                                        <option value="{{ mode }}"{{ mode == (choices.use[g.name] ?? '') ? ' selected' }}>{{ mode }}</option>
+                                    {% endfor %}
+                                </select></div>
+                                <em class="vf-small vf-muted">{{ vfText('variflow_cp_tokens_use_desc') }}</em>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <div class="vf-import-foot">
+                        <span class="vf-small vf-muted">{{ vfText('variflow_cp_tokens_choices_help') }}</span>
+                        <button class="btn" type="submit">{{ vfText('variflow_cp_tokens_update') }}</button>
+                    </div>
+                </div>
+            </section>
+        </form>
+    {% endif %}
+
+    {% if review.ok() %}
+        <section class="panel">
+            <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ review.schemes is empty ? vfText('variflow_cp_tokens_no_modes') : vfText('variflow_cp_tokens_schemes_title', review.schemes|length) }}</h3></div></div>
+            {% if review.schemes is not empty %}
+                <table class="vf-table vf-tokens-schemes">
+                    <thead><tr><th scope="col">{{ vfText('variflow_cp_tokens_col_scheme') }}</th><th scope="col">{{ vfText('variflow_cp_tokens_col_label') }}</th><th scope="col">{{ vfText('variflow_cp_tokens_col_overrides') }}</th></tr></thead>
+                    <tbody>
+                    {% for sc in review.schemes %}
+                        <tr>
+                            <td><code>{{ sc.name }}</code></td>
+                            <td>{{ sc.label }}</td>
+                            <td>{% if sc.default %}<span class="vf-badge">{{ vfText('variflow_cp_tokens_default_badge') }}</span>{% else %}{{ sc.overrides }}{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="panel-body"><p class="vf-muted">{{ vfText('variflow_cp_tokens_no_modes_body') }}</p></div>
+            {% endif %}
+        </section>
+
+        {% if extrasView is not null %}
+            {% include 'variflow/_cp/_import_extras' with {x: extrasView} %}
+        {% endif %}
+
+        {% if review.leftOut is not empty or review.skipped is not empty or review.warnings is not empty %}
+            <section class="panel">
+                <div class="panel-body vf-tokens-notes">
+                    {% if review.leftOut is not empty %}
+                        <h4>{{ vfText('variflow_cp_tokens_left_out') }}</h4>
+                        <ul>
+                            {% for l in review.leftOut %}
+                                <li>{{ vfText('variflow_cp_tokens_left_out_row', l.group, l.mode, l.differing, l.using) }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if review.skipped is not empty %}
+                        <details{{ review.skipped|length <= 5 ? ' open' }}>
+                            <summary>{{ vfText('variflow_cp_tokens_skipped', review.skipped|length) }}</summary>
+                            <ul>{% for sk in review.skipped %}<li>{{ sk.message }}</li>{% endfor %}</ul>
+                        </details>
+                    {% endif %}
+                    {% if review.warnings is not empty %}
+                        <details{{ review.warnings|length <= 5 ? ' open' }}>
+                            <summary>{{ vfText('variflow_cp_tokens_warnings', review.warnings|length) }}</summary>
+                            <ul>{% for w in review.warnings %}<li>{{ w.message }}</li>{% endfor %}</ul>
+                        </details>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+
+        {# The inferred labels, tiers, pairs and derive rules share one form with Save and Download, so what's ticked when you press Save is what's written. #}
+        <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-tokens-adopt">
+            {{ csrfInput() }}
+            {{ me.bundle(bundle, extrasBundle) }}
+            {{ hiddenInput('schemes_from', choices.schemes_from) }}
+            {{ hiddenInput('default', choices.default) }}
+            {% for group, mode in choices.use %}{{ hiddenInput('use[' ~ group ~ ']', mode) }}{% endfor %}
+            {% if infer is not null %}
+                {% include 'variflow/_cp/_import_infer' with {kinds: infer, inference: review.inference} %}
+            {% endif %}
+
+            <section class="panel">
+                <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_import_adopt') }}</h3></div></div>
+                <div class="panel-body">
+                    <ol class="vf-tokens-steps">
+                        <li>{{ vfText('variflow_cp_tokens_step_save', vfCode(draftFile)) }}</li>
+                        <li>{{ vfText('variflow_cp_tokens_step_verify') }} <code class="vf-mono">php craft variflow/verify --file={{ draftFile }}</code></li>
+                        <li>
+                            {%- if hasTokensFile -%}
+                                Replace <code>{{ tokensFile }}</code> with it (or point <code>tokensFile</code> in <code>config/variflow.php</code> at it), commit, and build.
+                            {%- else -%}
+                                This site has no token file yet: once it's saved, use the draft as the token file (or point <code>tokensFile</code> in <code>config/variflow.php</code> at it), commit, and build.
+                            {%- endif -%}
+                        </li>
+                    </ol>
+                    <p class="vf-small vf-muted">{{ vfText('variflow_cp_tokens_never_live') }}</p>
+                </div>
+                <div class="panel-footer">
+                    <div class="vf-import-foot">
+                        {% if review.valid() %}
+                            <span class="vf-inline-form">
+                                {% if draftExists %}
+                                    <label class="vf-small"><input type="checkbox" name="overwrite" value="y"> {{ vfText('variflow_cp_tokens_overwrite', vfCode(draftFile)) }}</label>
+                                {% endif %}
+                                <button class="btn submit" type="submit" name="step" value="save">{{ vfText('variflow_cp_tokens_save') }}</button>
+                                <button class="btn" type="submit" name="step" value="download">{{ vfText('variflow_cp_import_download', draftFile|split('/')|last) }}</button>
+                            </span>
+                        {% else %}
+                            <span class="vf-small vf-muted" role="alert">{{ review.problems|join(' ') }}</span>
+                        {% endif %}
+                        <a class="btn" href="{{ action }}">{{ vfText('variflow_cp_tokens_start_over') }}</a>
+                    </div>
+                </div>
+            </section>
+        </form>
+    {% endif %}
+{% endif %}

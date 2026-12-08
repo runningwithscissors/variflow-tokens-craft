@@ -1,0 +1,9 @@
+{# One Health check line (c: Doctor's key, status, label, detail, advice). Also sent alone, as JSON, for the CSS URL. #}
+{% set badge = {ok: 'ok', warn: 'warn', fail: 'err', skip: 'outline'}[c.status] ?? 'outline' %}
+<li class="vf-health__row vf-health__row--{{ c.status }}" data-vf-health-key="{{ c.key }}">
+    <span class="vf-badge vf-badge--{{ badge }}">{{ vfText('variflow_cp_health_' ~ c.status) }}</span>
+    <div>
+        <strong>{{ c.label }}</strong> <span class="vf-health__detail">{{ c.detail }}</span>
+        {% if c.advice %}<p class="vf-small vf-muted">→ {{ c.advice }}</p>{% endif %}
+    </div>
+</li>

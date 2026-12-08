@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrofitting a site · Variflow Tokens for Craft</title>
+<meta name="description" content="Import from CSS, convert fields, Bootstrap maps.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html" aria-current="page">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Retrofitting a site</h1>
+    <article class="prose">
+<p>You don't need to start from scratch. There are three tools for sites that already have CSS and
+content:</p>
+<ul>
+<li><strong>Import</strong> turns your stylesheet's custom properties into a token file. If your design system
+is in Figma, Tokens Studio or Sketch, import that instead: see
+<a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a>.</li>
+<li><strong>Field conversion</strong> moves fields where editors typed colours by hand onto tokens.</li>
+<li><strong>Framework maps</strong> point Bootstrap's own variables at your tokens.</li>
+</ul>
+<p>Import and Convert a field need the <strong>Run builds and roll back</strong> permission. Both write things
+that should come from a deploy (a token file, a field's type in project config), so with
+<code>allowAdminChanges</code> off they're review-only: run them in development, then commit and deploy.</p>
+<h2 id="import-from-existing-css"><a class="anchor" href="#import-from-existing-css" aria-hidden="true">#</a>Import from existing CSS</h2>
+<p><strong>Variflow Tokens › Tokens › Import</strong>, the <strong>CSS</strong> tab. It's also linked from Settings and from the
+empty Tokens page.</p>
+<ol>
+<li><strong>Pick CSS:</strong> paste a stylesheet, or give the path to a <code>.css</code> file inside the project folder (up
+to 1 MB).</li>
+<li><strong>Review:</strong>
+<ul>
+<li><strong>What gets imported:</strong> custom properties on <code>:root</code>, <code>html</code> or <code>:host</code> become tokens.
+Properties under a dark-mode selector (<code>[data-theme=&quot;dark&quot;]</code>, <code>[data-bs-theme=dark]</code>,
+<code>.dark</code>, <code>@media (prefers-color-scheme: dark)</code>) become scheme overrides, and <code>var(--other)</code>
+becomes a reference.</li>
+<li><strong>Motion:</strong> easings (<code>cubic-bezier()</code>, <code>ease-out</code> and the other keywords, <code>linear()</code>) become
+<code>cubicBezier</code> tokens and a transition shorthand without a property (<code>200ms ease-out</code>) a
+<code>transition</code> token. A <code>linear()</code> easing is kept as written, with the nearest Bézier as its
+fallback. A shorthand that names a property or lists several (<code>opacity 200ms ease-in-out</code>)
+gives its first duration and easing as two tokens; the review says so.</li>
+<li><strong>Prefixes:</strong> a prefix most names share (<code>--bs-</code>) is dropped.</li>
+<li><strong>Per row:</strong> rename the token, change its type or tier, or leave it out.</li>
+<li><strong>Confidence:</strong> a value's form (<code>#0d6efd</code>, <code>16px</code>) gives high confidence. A guess (a named
+colour, a unitless number) gets medium confidence, marked <strong>check</strong>.</li>
+<li><strong>Not imported:</strong> anything that can't be classified (<code>calc()</code>, <code>color-mix()</code>, a property
+only set inside <code>.card</code>) is listed with the reason, and isn't imported unless you pick a
+type for it.</li>
+</ul>
+</li>
+<li><strong>Token file:</strong>
+<ul>
+<li>the draft, with <strong>Download</strong> and <strong>Copy JSON</strong>;</li>
+<li>the <code>php craft variflow/import</code> command that writes the same file;</li>
+<li>if the site has no token file yet, the <code>config/variflow.php</code> line to add.</li>
+</ul>
+</li>
+</ol>
+<p>Import never writes your token file. Review the draft, add labels and contrast pairs, commit it,
+then build. From the command line:</p>
+<pre><code class="language-sh">php craft variflow/import web/css/main.css
+</code></pre>
+<p>This writes <code>site.tokens.import.json</code> next to your token file; <code>--json</code> prints it instead. Paths
+are from the project root. With admin changes off, the command prints the review and writes
+nothing (<code>--json</code> still prints the draft).</p>
+<h2 id="convert-a-field-to-tokens"><a class="anchor" href="#convert-a-field-to-tokens" aria-hidden="true">#</a>Convert a field to tokens</h2>
+<p>For fields where editors typed hex codes, or picked from a hand-made list: Plain Text, Dropdown,
+Radio Buttons and Color fields, wherever their field layouts place them (Matrix entry types
+included).</p>
+<p><strong>Variflow Tokens › Settings › Convert a field.</strong></p>
+<ol>
+<li>
+<p><strong>Pick field:</strong></p>
+<ul>
+<li>The list shows each field you can convert, where it's used, and how many entries have a
+value, then past conversions.</li>
+<li>Choose one, and you get the Variflow Token field's settings form, pre-filled from what the
+field holds. Every value names a scheme? Scheme mode. Mostly colours? Token mode, with the
+colour tokens the values match.</li>
+</ul>
+</li>
+<li>
+<p><strong>Review mappings.</strong> One row per distinct stored value: how many entries hold it, the nearest
+token, the confidence, and <strong>Map to</strong>.</p>
+<ul>
+<li><strong>Exact:</strong> the same colour (or the token's name, label or value), within ΔE 0.5.</li>
+<li><strong>High:</strong> within ΔE 2.</li>
+<li><strong>Medium:</strong> within ΔE 5. It's pre-filled but outlined amber: <strong>check</strong> it.</li>
+<li><strong>Outliers</strong> (Low, No value, Unparseable) never map on their own. They become the field
+default unless you pick a token for them. <strong>Keep outliers as raw values</strong> is an escape hatch:
+editors then see those values as unresolved.</li>
+</ul>
+<p>ΔE is how different two colours look: about 1 is the smallest difference anyone notices side
+by side.</p>
+<p><strong>Dry run</strong> says how many values and entries would change, and how many revisions would be
+saved. It writes nothing.</p>
+</li>
+<li>
+<p><strong>Convert:</strong></p>
+<ul>
+<li><strong>Backup first:</strong> the field's current values are saved.</li>
+<li><strong>The switch:</strong> the field becomes a Variflow Token field with the same ID, handle, name and
+translation settings, and every value is rewritten through the element API.</li>
+<li><strong>Revisions:</strong> each changed entry gets a revision where its section keeps revisions.</li>
+<li><strong>Usage:</strong> the usage index fills as the values are written.</li>
+<li><strong>The result</strong> has <strong>Undo conversion</strong>, which puts the old type, settings and values back.
+A value an editor changed since the conversion is left alone.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Templates keep working.</strong> <code>{{ entry.heroBg }}</code> now outputs <code>var(--vf-…)</code>, which works anywhere
+the old hex worked in CSS. Use <code>{{ entry.heroBg.value }}</code> where you need the literal value. A
+Dropdown that held <code>dark</code> or <code>light</code> converted to a scheme field outputs <code>data-vf-scheme=&quot;dark&quot;</code>,
+so move it from a class or <code>data-</code> attribute's value to the element's opening tag.</p>
+<p><strong>Things to know:</strong></p>
+<ul>
+<li><strong>Project config:</strong> switching the field's type is a project config change, like any field
+change. Convert in development (admin changes on), then deploy the project config. With admin
+changes off, the page says <strong>Review only</strong>, and Convert, Finish and Undo are disabled; the
+console command refuses too.</li>
+<li><strong>Content is converted where you run it.</strong> The values are rewritten in that environment's
+database. Deploying the project config switches the field's type elsewhere, but doesn't rewrite
+the content there, and a stored hex that isn't a token shows as unresolved (the field's
+default is output). So convert against the content you'll go live with: a copy of production's
+database in development, deployed with it, for example.</li>
+<li><strong>A field's uses inside Matrix</strong> are converted with it.</li>
+<li><strong>Changes during the review:</strong> if an entry's value changes after you review, Convert refuses and
+asks you to review again.</li>
+<li><strong>Interrupted runs:</strong> they show <strong>Finish conversion</strong>, which carries on where it stopped.</li>
+<li><strong>Large fields:</strong> the control panel converts up to 20,000 values at a time. For more, it gives
+you the command to run.
+From the command line:</li>
+</ul>
+<pre><code class="language-sh">php craft variflow/convert heroBg --dry-run
+php craft variflow/convert heroBg --accept-medium
+php craft variflow/convert-undo 12
+</code></pre>
+<p>See <a href="cli.html#variflowconvert">Console commands</a> for every option.</p>
+<h2 id="framework-maps-bootstrap-53"><a class="anchor" href="#framework-maps-bootstrap-53" aria-hidden="true">#</a>Framework maps: Bootstrap 5.3</h2>
+<p>A framework map sets a CSS framework's own variables from your tokens. With the Bootstrap 5.3 map,
+<code>--bs-body-bg</code>, <code>--bs-primary</code>, the button variables and the rest follow your tokens in every
+scheme. You don't edit Bootstrap's CSS.</p>
+<pre><code class="language-php">return [
+    'maps' =&gt; ['bootstrap-5.3'],
+];
+</code></pre>
+<p>Then build. The build prints the coverage (&quot;33 of 45 rules applied&quot;); <code>php craft variflow/build -v</code>
+lists the rules it skipped and the token each one needs.</p>
+<ul>
+<li>
+<p><strong>Load order:</strong> put <code>{{ variflowCss() }}</code> <strong>after</strong> Bootstrap's stylesheet.</p>
+</li>
+<li>
+<p><strong>Which tokens it reads:</strong> the usual role names, as in the starter and demo files:
+<code>color.surface.default</code>, <code>color.text.default</code>, <code>color.text.link</code>, <code>color.border.default</code>,
+<code>color.action.primary</code>, <code>color.feedback.danger</code>, <code>radius.control</code>, and so on.</p>
+</li>
+<li>
+<p><strong>Missing tokens:</strong> a rule whose token you don't have is skipped, and Bootstrap's own value
+stays. The map never fails a build.</p>
+</li>
+<li>
+<p><strong>Dark mode:</strong> set Bootstrap's and Variflow's attributes together on a section:</p>
+<pre><code class="language-html">&lt;section data-vf-scheme=&quot;dark&quot; data-bs-theme=&quot;dark&quot;&gt;…&lt;/section&gt;
+</code></pre>
+</li>
+</ul>
+<p>Maps never change token values. A map can also be a path to a <code>.json</code> map file of your own.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+<li><a href="token-files.html">Token files</a></li>
+<li><a href="field.html">The Variflow Token field</a></li>
+<li><a href="cli.html">Console commands</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="changing-tokens.html"><span>Previous</span>Changing tokens</a>
+      <a class="next" href="importing-design-tokens.html"><span>Next</span>From Figma, Tokens Studio or Sketch</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#import-from-existing-css">Import from existing CSS</a></li>
+      <li class="l2"><a href="#convert-a-field-to-tokens">Convert a field to tokens</a></li>
+      <li class="l2"><a href="#framework-maps-bootstrap-53">Framework maps: Bootstrap 5.3</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

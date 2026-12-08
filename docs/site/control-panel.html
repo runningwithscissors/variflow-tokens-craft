@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The control panel · Variflow Tokens for Craft</title>
+<meta name="description" content="Every page, and the permissions for each.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html" aria-current="page">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>The control panel</h1>
+    <article class="prose">
+<p><strong>Variflow Tokens</strong> in the control panel's nav has these pages: <strong>Tokens</strong>, <strong>Schemes</strong>,
+<strong>Assets</strong>, <strong>Builds</strong>, <strong>Settings</strong>, <strong>Health</strong> and <strong>Docs</strong>, with <strong>Import</strong> and <strong>Convert a field</strong> reached
+from them. They show one site's live build and how content uses it. They never change token
+definitions: the token file in your repository is the only place tokens are defined. Where a page
+changes a token (Rename, Deprecate), it hands you a patch to commit. <strong>Assets</strong> saves to a file
+of its own beside the token file.</p>
+<h2 id="who-can-do-what"><a class="anchor" href="#who-can-do-what" aria-hidden="true">#</a>Who can do what</h2>
+<p>Variflow's permissions are under <strong>Variflow Tokens</strong> in a user group's (or user's) permissions,
+beneath <strong>Access Variflow Tokens</strong>. Admins have them all.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Lets you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>View tokens, schemes and builds</strong></td>
+<td>See every page: Tokens, a token's page, Schemes, Assets, Builds, Settings and Docs</td>
+</tr>
+<tr>
+<td><strong>Run builds and roll back</strong></td>
+<td>Rebuild from file and roll back; rename, deprecate and remap; cancel or retry queued changes; add, replace and remove assets (each save builds); Import; Convert a field</td>
+</tr>
+<tr>
+<td><strong>Change settings</strong></td>
+<td>Save the Settings page</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every action checks its permission on the server, not only by hiding buttons.</p>
+<p>Two actions also depend on Craft's <code>allowAdminChanges</code>, because they write files or project config
+that should come from a deploy. With admin changes off (production, usually):</p>
+<ul>
+<li><strong>Import</strong> is review-only: you can read and review an import, and download the draft, but not
+save it next to the token file or use it as the token file.</li>
+<li><strong>Convert a field</strong> is review-only: you can pick a field, review the mappings and run a dry run,
+but not convert, finish or undo. Switching a field's type is a project config change.</li>
+<li><strong>Assets</strong> is review-only: the page lists every asset, but Add, Replace, Edit, Undo and Remove
+are off. The assets file is content that ships with the token file, so change it in
+development and deploy it.</li>
+</ul>
+<h2 id="sites"><a class="anchor" href="#sites" aria-hidden="true">#</a>Sites</h2>
+<p>Every page shows one site: its token file, builds, usage and settings. On a multi-site install,
+the site crumb at the top of each page (Craft's site menu) switches sites, and every link keeps the
+site you chose.</p>
+<h2 id="tokens"><a class="anchor" href="#tokens" aria-hidden="true">#</a>Tokens</h2>
+<p>Every token in the live build, 50 to a page:</p>
+<ul>
+<li><strong>Filters:</strong> tabs by tier (primitive, semantic, component), and filters for type,
+status (active, deprecated, pending) and group.</li>
+<li><strong>Search:</strong> over names, labels and values.</li>
+<li><strong>Bookmarkable:</strong> the filters are part of the URL, so a filtered list can be bookmarked or
+shared.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preview</td>
+<td>A colour square, a length bar, a radius corner, &quot;Aa&quot; in the typeface, a shadow tile, an easing's curve, a duration's bar, or the value. Hover an easing or duration and a dot runs it (not with reduced motion)</td>
+</tr>
+<tr>
+<td>Label / token</td>
+<td>The label editors see, the token name and its tier</td>
+</tr>
+<tr>
+<td>Value</td>
+<td>The value on <code>:root</code>; &quot;Varies in N schemes&quot; links to Schemes</td>
+</tr>
+<tr>
+<td>Alias of</td>
+<td>The token this one points at</td>
+</tr>
+<tr>
+<td>Entry refs</td>
+<td>How many places in content use it directly; the line under it counts indirect use</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Active, Deprecated (with its replacement), or a pending rename or deprecation</td>
+</tr>
+</tbody>
+</table></div>
+<p>A strip above the list shows the live build, its file hash and counts, and links to Builds. A red
+strip appears when the newest build failed. <strong>Import</strong> (with &quot;Run builds and roll back&quot;) is in
+the page's header.</p>
+<p><strong>Component variants:</strong> when the list includes a group with
+<a href="token-files.html#component-variants">variants</a> (filter by the <code>component</code> group, say), a strip
+names each group's variants, with how many times content picks each. Click one to see that
+group's tokens with the variant's values: &quot;Outline value&quot; marks a token the variant overrides,
+&quot;follows Outline&quot; one that changes with it (a derived hover). The default variant shows the
+tokens as they are.</p>
+<h2 id="a-tokens-page"><a class="anchor" href="#a-tokens-page" aria-hidden="true">#</a>A token's page</h2>
+<p>Click a token's label:</p>
+<ul>
+<li><strong>Alias chain:</strong> what it resolves through, and what aliases it.</li>
+<li><strong>Per scheme:</strong> its value in each scheme on that scheme's surface, with the contrast results of
+every pair it's in. A pair a component's variants change shows each variant's result (&quot;with
+button:outline&quot;).</li>
+<li><strong>Usage:</strong> every entry and field that stores it, filterable by section and field, with
+<strong>Export CSV</strong>. A Matrix entry shows under the entry that holds it (&quot;Home › Hero block ›
+Surface&quot;) and links to that entry.</li>
+<li><strong>Value:</strong> HEX, RGB, OKLCH, the CSS <code>var()</code> and the Twig (<code>{{ variflowValue('…') }}</code>), each
+with <strong>Copy</strong>.</li>
+<li><strong>Source:</strong> the file and line that define it.</li>
+<li><strong>Rename… / Deprecate…:</strong> see <a href="changing-tokens.html">Changing tokens</a>.</li>
+</ul>
+<h2 id="schemes"><a class="anchor" href="#schemes" aria-hidden="true">#</a>Schemes</h2>
+<p>One card per scheme, each showing the same sample section in that scheme's colours. Each card
+shows:</p>
+<ul>
+<li>how many entries use the scheme;</li>
+<li>whether it's the default;</li>
+<li>its contrast result;</li>
+<li>the tokens it overrides.</li>
+</ul>
+<p><strong>Compare</strong> puts every overridden token against every scheme in one table.</p>
+<h2 id="assets"><a class="anchor" href="#assets" aria-hidden="true">#</a>Assets</h2>
+<p>Logos, marks and other images, added and changed without editing the token file. Each card shows:</p>
+<ul>
+<li>a preview, the file and its alt text;</li>
+<li>where it comes from: <strong>Token file</strong>, <strong>Added here</strong>, or <strong>Replaced here</strong> (a token file's
+asset with another file put in its place on this page);</li>
+<li>each scheme's own file, if any;</li>
+<li>the templates that name it (a <code>variflowAsset('…')</code> or <code>craft.variflow.asset('…')</code> call, or its
+CSS variable, anywhere under <code>templates/</code>);</li>
+<li><strong>Copy tag</strong> (the Twig call) and <strong>Copy CSS</strong> (<code>var(--vf-asset-…)</code>).</li>
+</ul>
+<p><strong>Add asset</strong> opens a form with Craft's own asset picker, so you choose a file from a volume or
+upload one there. You can also type a path from <code>@webroot</code> (a file in your theme folder) or an
+<code>https://</code> address.</p>
+<ul>
+<li><strong>Where the file is stored:</strong> a file in a volume under <code>@webroot</code> is saved as its path from
+there (<code>/uploads/brand/logo.svg</code>), so it moves with the site between environments and can be
+inlined. A file anywhere else (a remote volume, a CDN) is saved as its <code>https://</code> URL. A volume
+whose files have no public URLs is refused: a page couldn't link to them.</li>
+<li><strong>Name:</strong> leave it empty and it's named after the file (<code>Hero-Bison.jpg</code> is <code>hero-bison</code>).</li>
+<li><strong>Alt text:</strong> or tick <strong>decorative</strong>.</li>
+<li><strong>A different file per scheme:</strong> for a reversed logo under Dark, for example.</li>
+</ul>
+<p><strong>Save</strong> checks the file is on the server, then builds at once, so the change is live when the
+page comes back. A save that would break the build is put back and the reason shown.</p>
+<ul>
+<li><strong>Edit:</strong> changes an asset added here. Its name can change too; templates that use the old name
+then output nothing.</li>
+<li><strong>Replace:</strong> gives a token file's asset another file. Its name stays.</li>
+<li><strong>Undo replacement:</strong> goes back to the token file's file.</li>
+<li><strong>Remove:</strong> deletes an asset added here, after warning you which templates name it. A token
+file's asset can only be removed in the file.</li>
+</ul>
+<p>What this page saves goes in the <strong>assets file</strong>, beside the token file: <code>site.tokens.json</code> gets
+<code>site.assets.json</code>. The token file itself is never written. Commit the assets file with the token
+file; see <a href="token-files.html#the-assets-file">The assets file</a>. Changing assets needs <strong>Run builds
+and roll back</strong>, and admin changes on.</p>
+<h2 id="builds"><a class="anchor" href="#builds" aria-hidden="true">#</a>Builds</h2>
+<ul>
+<li><strong>Rebuild from file:</strong> runs the same build as <code>php craft variflow/build</code>.</li>
+<li><strong>A failed build:</strong> a banner leads with what it means (&quot;Build #48 was not published. Build #47
+is still live.&quot;), then the cause and the fix. Removed tokens that content still uses are listed
+with their use counts, and <strong>Remap usage…</strong> offers a way out. <strong>Copy CLI output</strong> copies what
+the console would print.</li>
+<li><strong>Diff:</strong> the newest build against the one before it: removed, changed (colours and sizes drawn
+before and after), renamed, deprecated, added, and scheme changes, each with how much content
+it touches.</li>
+<li><strong>History:</strong> every build, each with its report and diff. A recent build that still has its
+files offers <strong>Roll back to #N</strong>, which asks you to confirm first.</li>
+<li><strong>Component variants:</strong> a build's page lists each component's variants.</li>
+<li><strong>Motion presets:</strong> when the token file has <a href="token-files.html#motion-presets">motion presets</a>, a
+build's page shows each on a sample card that plays when you hover or focus it, with the
+attribute that applies it, what it does in words (&quot;Fade · rise 16px · 400ms&quot;), its easing's
+curve and any warnings (an entrance over 1s, a move over 64px, a slow spring). <strong>Preview reduced
+motion</strong> shows what visitors who ask for reduced motion get under the file's <code>reducedMotion</code>;
+the panel also names the stagger and the motion stylesheet.</li>
+<li><strong>Queued changes:</strong> renames and deprecations waiting for the token file or a build, with Cancel
+and Retry.</li>
+</ul>
+<h2 id="import-and-convert-a-field"><a class="anchor" href="#import-and-convert-a-field" aria-hidden="true">#</a>Import and Convert a field</h2>
+<ul>
+<li><strong>Import</strong> turns a stylesheet's custom properties, or a Figma or Tokens Studio export, into a
+draft token file: pick, review, save or download. It's linked from Tokens, from Settings, and
+from the empty Tokens page of a site with no token file.</li>
+<li><strong>Convert a field</strong> moves an existing Plain Text, Dropdown, Radio Buttons or Color field onto
+tokens: pick, review, convert. It's linked from Settings.</li>
+</ul>
+<p>Both are in <a href="retrofitting.html">Retrofitting a site</a> and
+<a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a>.</p>
+<h2 id="settings"><a class="anchor" href="#settings" aria-hidden="true">#</a>Settings</h2>
+<ul>
+<li><strong>Read-only:</strong> what <code>config/variflow.php</code> sets: the token file, base file, prefix, output
+folder, output URL and framework maps. They come from the config file only, because they differ
+between local, staging and production while the database travels between them. Each has a
+<strong>Copy</strong> button for its config line (<code>'tokensFile' =&gt; '…',</code>).</li>
+<li><strong>Editable per site:</strong></li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Config key</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automatic builds</td>
+<td><code>autoBuild</code></td>
+<td>On with <code>devMode</code>, off otherwise</td>
+</tr>
+<tr>
+<td>Contrast checks</td>
+<td><code>contrastStrict</code></td>
+<td>Warnings</td>
+</tr>
+<tr>
+<td>Builds to keep</td>
+<td><code>keepBuilds</code></td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>A value set in <code>config/variflow.php</code> always wins: its field is disabled, shows the value that
+applies, and says &quot;Set in config/variflow.php&quot;. These settings are stored per site in the
+database, not in project config, so they don't travel with it and <code>allowAdminChanges</code> doesn't
+lock them.</p>
+<ul>
+<li><strong>System:</strong> versions and the site.</li>
+</ul>
+<h2 id="health"><a class="anchor" href="#health" aria-hidden="true">#</a>Health</h2>
+<p>The checks <code>php craft variflow/doctor</code> runs (<a href="cli.html#variflowdoctor">CLI</a>), one line each:
+<code>ok</code>, <code>warning</code> or <code>problem</code>, with what to fix, and a summary such as &quot;0 problems, 3 warnings&quot;.
+Anyone who can view tokens can see it.</p>
+<ul>
+<li><strong>Which user:</strong> the page says which user the checks ran as. That's the web server's user, which
+<strong>Rebuild from file</strong> and automatic builds also use. <code>php craft</code> runs as whoever runs it, so a
+folder can be writable for one and not the other.</li>
+<li><strong>CSS URL:</strong> checked after the page loads, by requesting the live CSS from the site itself, and
+given up after a few seconds. Some hosts block a site from requesting itself; then the line says
+&quot;couldn't check from here&quot;, which isn't a failure. Open the URL in a browser, or run
+<code>variflow/doctor</code>.</li>
+</ul>
+<p>Until there's a token file, the Tokens page shows the same check under the <code>variflow/init</code> command.</p>
+<h2 id="docs"><a class="anchor" href="#docs" aria-hidden="true">#</a>Docs</h2>
+<p>This guide, inside the control panel.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="changing-tokens.html">Changing tokens</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="templates.html"><span>Previous</span>Twig and GraphQL</a>
+      <a class="next" href="changing-tokens.html"><span>Next</span>Changing tokens</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#who-can-do-what">Who can do what</a></li>
+      <li class="l2"><a href="#sites">Sites</a></li>
+      <li class="l2"><a href="#tokens">Tokens</a></li>
+      <li class="l2"><a href="#a-tokens-page">A token's page</a></li>
+      <li class="l2"><a href="#schemes">Schemes</a></li>
+      <li class="l2"><a href="#assets">Assets</a></li>
+      <li class="l2"><a href="#builds">Builds</a></li>
+      <li class="l2"><a href="#import-and-convert-a-field">Import and Convert a field</a></li>
+      <li class="l2"><a href="#settings">Settings</a></li>
+      <li class="l2"><a href="#health">Health</a></li>
+      <li class="l2"><a href="#docs">Docs</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

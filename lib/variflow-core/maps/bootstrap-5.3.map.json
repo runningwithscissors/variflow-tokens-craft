@@ -1,0 +1,1154 @@
+{
+    "name": "Bootstrap 5.3",
+    "version": "v5.3.8",
+    "description": "Sets Bootstrap 5.3's own CSS variables from Variflow's semantic tokens, per scheme. Load the Variflow CSS after bootstrap.css.",
+    "source": "bootstrap@5.3.8 dist/css/bootstrap.css: the :root, [data-bs-theme=light] and [data-bs-theme=dark] blocks, and .btn-primary",
+    "layer": false,
+    "rules": [
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-body-bg": "{color.surface.default}",
+                "--bs-body-bg-rgb": "{color.surface.default|rgb}"
+            },
+            "note": "Page background",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-body-color": "{color.text.default}",
+                "--bs-body-color-rgb": "{color.text.default|rgb}",
+                "--bs-emphasis-color": "{color.text.default}",
+                "--bs-emphasis-color-rgb": "{color.text.default|rgb}"
+            },
+            "note": "Body and emphasis text",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-tertiary-color": "rgba({color.text.default|rgb}, 0.5)",
+                "--bs-tertiary-color-rgb": "{color.text.default|rgb}"
+            },
+            "note": "Tertiary text: body text at half opacity, as Bootstrap does",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-secondary-color": "{color.text.muted}",
+                "--bs-secondary-color-rgb": "{color.text.muted|rgb}"
+            },
+            "note": "Secondary (muted) text",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-secondary-bg": "{color.surface.raised}",
+                "--bs-secondary-bg-rgb": "{color.surface.raised|rgb}"
+            },
+            "note": "Secondary background",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-tertiary-bg": "{color.surface.sunken}",
+                "--bs-tertiary-bg-rgb": "{color.surface.sunken|rgb}"
+            },
+            "note": "Tertiary background",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-link-color": "{color.text.link}",
+                "--bs-link-color-rgb": "{color.text.link|rgb}",
+                "--bs-link-hover-color": "{color.text.link}",
+                "--bs-link-hover-color-rgb": "{color.text.link|rgb}"
+            },
+            "note": "Links",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-link-hover-color": "{color.text.link-hover}",
+                "--bs-link-hover-color-rgb": "{color.text.link-hover|rgb}"
+            },
+            "note": "Link hover, when the site has a hover token",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-color": "{color.border.default}"
+            },
+            "note": "Border colour",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-color-translucent": "{color.border.subtle}"
+            },
+            "note": "Subtle borders (cards, dropdowns)",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-width": "{border.width.default}"
+            },
+            "note": "Border width",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-radius": "{radius.control}"
+            },
+            "note": "Default radius (buttons, inputs)",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-radius-sm": "{radius.sm}"
+            },
+            "note": "Radius sm",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-radius-lg": "{radius.lg}"
+            },
+            "note": "Radius lg",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-radius-xl": "{radius.xl}"
+            },
+            "note": "Radius xl",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-radius-xxl": "{radius.2xl}"
+            },
+            "note": "Radius xxl",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-border-radius-pill": "{radius.full}"
+            },
+            "note": "Radius pill",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-font-sans-serif": "{font.family.sans}"
+            },
+            "note": "Sans-serif stack (the body font unless font.family.body exists)",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-body-font-family": "{font.family.body}"
+            },
+            "note": "Body font",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-font-monospace": "{font.family.mono}"
+            },
+            "note": "Monospace stack",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-body-font-size": "{font.size.md}"
+            },
+            "note": "Body font size",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-body-font-weight": "{font.weight.regular}"
+            },
+            "note": "Body font weight",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-body-line-height": "{line-height.body}"
+            },
+            "note": "Body line height",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-box-shadow": "{shadow.raised}"
+            },
+            "note": "Box shadow",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-box-shadow-sm": "{shadow.sm}"
+            },
+            "note": "Box shadow sm",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-box-shadow-lg": "{shadow.lg}"
+            },
+            "note": "Box shadow lg",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-primary": "{color.action.primary}",
+                "--bs-primary-rgb": "{color.action.primary|rgb}",
+                "--bs-primary-text-emphasis": "color-mix(in srgb, {color.action.primary}, black 60%)",
+                "--bs-primary-bg-subtle": "color-mix(in srgb, {color.action.primary}, white 80%)",
+                "--bs-primary-border-subtle": "color-mix(in srgb, {color.action.primary}, white 60%)"
+            },
+            "note": "Theme colour primary",
+            "optional": true
+        },
+        {
+            "selector": "[data-vf-scheme=\"dark\"], [data-bs-theme=\"dark\"]",
+            "set": {
+                "--bs-primary-text-emphasis": "color-mix(in srgb, {color.action.primary}, white 40%)",
+                "--bs-primary-bg-subtle": "color-mix(in srgb, {color.action.primary}, black 80%)",
+                "--bs-primary-border-subtle": "color-mix(in srgb, {color.action.primary}, black 40%)"
+            },
+            "note": "Theme colour primary, dark shades",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-secondary": "{color.action.secondary}",
+                "--bs-secondary-rgb": "{color.action.secondary|rgb}",
+                "--bs-secondary-text-emphasis": "color-mix(in srgb, {color.action.secondary}, black 60%)",
+                "--bs-secondary-bg-subtle": "color-mix(in srgb, {color.action.secondary}, white 80%)",
+                "--bs-secondary-border-subtle": "color-mix(in srgb, {color.action.secondary}, white 60%)"
+            },
+            "note": "Theme colour secondary",
+            "optional": true
+        },
+        {
+            "selector": "[data-vf-scheme=\"dark\"], [data-bs-theme=\"dark\"]",
+            "set": {
+                "--bs-secondary-text-emphasis": "color-mix(in srgb, {color.action.secondary}, white 40%)",
+                "--bs-secondary-bg-subtle": "color-mix(in srgb, {color.action.secondary}, black 80%)",
+                "--bs-secondary-border-subtle": "color-mix(in srgb, {color.action.secondary}, black 40%)"
+            },
+            "note": "Theme colour secondary, dark shades",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-success": "{color.feedback.success}",
+                "--bs-success-rgb": "{color.feedback.success|rgb}",
+                "--bs-success-text-emphasis": "color-mix(in srgb, {color.feedback.success}, black 60%)",
+                "--bs-success-bg-subtle": "color-mix(in srgb, {color.feedback.success}, white 80%)",
+                "--bs-success-border-subtle": "color-mix(in srgb, {color.feedback.success}, white 60%)"
+            },
+            "note": "Theme colour success",
+            "optional": true
+        },
+        {
+            "selector": "[data-vf-scheme=\"dark\"], [data-bs-theme=\"dark\"]",
+            "set": {
+                "--bs-success-text-emphasis": "color-mix(in srgb, {color.feedback.success}, white 40%)",
+                "--bs-success-bg-subtle": "color-mix(in srgb, {color.feedback.success}, black 80%)",
+                "--bs-success-border-subtle": "color-mix(in srgb, {color.feedback.success}, black 40%)"
+            },
+            "note": "Theme colour success, dark shades",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-danger": "{color.feedback.danger}",
+                "--bs-danger-rgb": "{color.feedback.danger|rgb}",
+                "--bs-danger-text-emphasis": "color-mix(in srgb, {color.feedback.danger}, black 60%)",
+                "--bs-danger-bg-subtle": "color-mix(in srgb, {color.feedback.danger}, white 80%)",
+                "--bs-danger-border-subtle": "color-mix(in srgb, {color.feedback.danger}, white 60%)"
+            },
+            "note": "Theme colour danger",
+            "optional": true
+        },
+        {
+            "selector": "[data-vf-scheme=\"dark\"], [data-bs-theme=\"dark\"]",
+            "set": {
+                "--bs-danger-text-emphasis": "color-mix(in srgb, {color.feedback.danger}, white 40%)",
+                "--bs-danger-bg-subtle": "color-mix(in srgb, {color.feedback.danger}, black 80%)",
+                "--bs-danger-border-subtle": "color-mix(in srgb, {color.feedback.danger}, black 40%)"
+            },
+            "note": "Theme colour danger, dark shades",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-warning": "{color.feedback.warning}",
+                "--bs-warning-rgb": "{color.feedback.warning|rgb}",
+                "--bs-warning-text-emphasis": "color-mix(in srgb, {color.feedback.warning}, black 60%)",
+                "--bs-warning-bg-subtle": "color-mix(in srgb, {color.feedback.warning}, white 80%)",
+                "--bs-warning-border-subtle": "color-mix(in srgb, {color.feedback.warning}, white 60%)"
+            },
+            "note": "Theme colour warning",
+            "optional": true
+        },
+        {
+            "selector": "[data-vf-scheme=\"dark\"], [data-bs-theme=\"dark\"]",
+            "set": {
+                "--bs-warning-text-emphasis": "color-mix(in srgb, {color.feedback.warning}, white 40%)",
+                "--bs-warning-bg-subtle": "color-mix(in srgb, {color.feedback.warning}, black 80%)",
+                "--bs-warning-border-subtle": "color-mix(in srgb, {color.feedback.warning}, black 40%)"
+            },
+            "note": "Theme colour warning, dark shades",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-info": "{color.feedback.info}",
+                "--bs-info-rgb": "{color.feedback.info|rgb}",
+                "--bs-info-text-emphasis": "color-mix(in srgb, {color.feedback.info}, black 60%)",
+                "--bs-info-bg-subtle": "color-mix(in srgb, {color.feedback.info}, white 80%)",
+                "--bs-info-border-subtle": "color-mix(in srgb, {color.feedback.info}, white 60%)"
+            },
+            "note": "Theme colour info",
+            "optional": true
+        },
+        {
+            "selector": "[data-vf-scheme=\"dark\"], [data-bs-theme=\"dark\"]",
+            "set": {
+                "--bs-info-text-emphasis": "color-mix(in srgb, {color.feedback.info}, white 40%)",
+                "--bs-info-bg-subtle": "color-mix(in srgb, {color.feedback.info}, black 80%)",
+                "--bs-info-border-subtle": "color-mix(in srgb, {color.feedback.info}, black 40%)"
+            },
+            "note": "Theme colour info, dark shades",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-form-valid-color": "{color.feedback.success}",
+                "--bs-form-valid-border-color": "{color.feedback.success}"
+            },
+            "note": "Valid form fields",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-form-invalid-color": "{color.feedback.danger}",
+                "--bs-form-invalid-border-color": "{color.feedback.danger}"
+            },
+            "note": "Invalid form fields",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-focus-ring-color": "rgba({color.action.primary|rgb}, var(--bs-focus-ring-opacity))"
+            },
+            "note": "Focus ring from the primary colour",
+            "optional": true
+        },
+        {
+            "selector": ":root, [data-bs-theme], [data-vf-scheme]",
+            "set": {
+                "--bs-focus-ring-color": "{color.focus.ring}"
+            },
+            "note": "Focus ring, when the site has a ring token",
+            "optional": true
+        },
+        {
+            "selector": ".btn-primary",
+            "set": {
+                "--bs-btn-bg": "{color.action.primary}",
+                "--bs-btn-border-color": "{color.action.primary}",
+                "--bs-btn-color": "{color.action.on-primary}",
+                "--bs-btn-hover-color": "{color.action.on-primary}",
+                "--bs-btn-active-color": "{color.action.on-primary}",
+                "--bs-btn-disabled-color": "{color.action.on-primary}",
+                "--bs-btn-disabled-bg": "{color.action.primary}",
+                "--bs-btn-disabled-border-color": "{color.action.primary}",
+                "--bs-btn-hover-bg": "color-mix(in srgb, {color.action.primary}, black 15%)",
+                "--bs-btn-hover-border-color": "color-mix(in srgb, {color.action.primary}, black 20%)",
+                "--bs-btn-active-bg": "color-mix(in srgb, {color.action.primary}, black 20%)",
+                "--bs-btn-active-border-color": "color-mix(in srgb, {color.action.primary}, black 25%)",
+                "--bs-btn-focus-shadow-rgb": "{color.action.primary|rgb}"
+            },
+            "note": "Primary button",
+            "optional": true
+        },
+        {
+            "selector": ".btn-primary",
+            "set": {
+                "--bs-btn-hover-bg": "{color.action.primary-hover}",
+                "--bs-btn-hover-border-color": "{color.action.primary-hover}"
+            },
+            "note": "Primary button hover, when the site has a hover token",
+            "optional": true
+        },
+        {
+            "selector": ".btn-primary",
+            "set": {
+                "--bs-btn-active-bg": "{color.action.primary-pressed}",
+                "--bs-btn-active-border-color": "{color.action.primary-pressed}"
+            },
+            "note": "Primary button pressed, when the site has a pressed token",
+            "optional": true
+        }
+    ],
+    "coverage": {
+        "--bs-blue": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-indigo": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-purple": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-pink": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-red": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-orange": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-yellow": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-green": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-teal": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-cyan": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-black": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-white": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-dark": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-100": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-200": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-300": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-400": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-500": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-600": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-700": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-800": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-gray-900": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-primary": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary"
+            ]
+        },
+        "--bs-secondary": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.secondary"
+            ]
+        },
+        "--bs-success": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.success"
+            ]
+        },
+        "--bs-info": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.info"
+            ]
+        },
+        "--bs-warning": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.warning"
+            ]
+        },
+        "--bs-danger": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.danger"
+            ]
+        },
+        "--bs-light": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-dark": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-primary-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary"
+            ]
+        },
+        "--bs-secondary-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.secondary"
+            ]
+        },
+        "--bs-success-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.success"
+            ]
+        },
+        "--bs-info-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.info"
+            ]
+        },
+        "--bs-warning-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.warning"
+            ]
+        },
+        "--bs-danger-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.danger"
+            ]
+        },
+        "--bs-light-rgb": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-dark-rgb": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-primary-text-emphasis": {
+            "status": "derived",
+            "tokens": [
+                "color.action.primary"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-secondary-text-emphasis": {
+            "status": "derived",
+            "tokens": [
+                "color.action.secondary"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-success-text-emphasis": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.success"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-info-text-emphasis": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.info"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-warning-text-emphasis": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.warning"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-danger-text-emphasis": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.danger"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-light-text-emphasis": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-dark-text-emphasis": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-primary-bg-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.action.primary"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-secondary-bg-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.action.secondary"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-success-bg-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.success"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-info-bg-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.info"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-warning-bg-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.warning"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-danger-bg-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.danger"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-light-bg-subtle": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-dark-bg-subtle": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-primary-border-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.action.primary"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-secondary-border-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.action.secondary"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-success-border-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.success"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-info-border-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.info"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-warning-border-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.warning"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-danger-border-subtle": {
+            "status": "derived",
+            "tokens": [
+                "color.feedback.danger"
+            ],
+            "note": "computed from the token with color-mix()"
+        },
+        "--bs-light-border-subtle": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-dark-border-subtle": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed light and dark greys, not a role a token plays"
+        },
+        "--bs-white-rgb": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-black-rgb": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's fixed palette; the theme colours carry your tokens instead"
+        },
+        "--bs-font-sans-serif": {
+            "status": "mapped",
+            "tokens": [
+                "font.family.sans"
+            ]
+        },
+        "--bs-font-monospace": {
+            "status": "mapped",
+            "tokens": [
+                "font.family.mono"
+            ]
+        },
+        "--bs-gradient": {
+            "status": "not-mapped",
+            "reason": "Bootstrap's gradient; no token equivalent"
+        },
+        "--bs-body-font-family": {
+            "status": "mapped",
+            "tokens": [
+                "font.family.body"
+            ]
+        },
+        "--bs-body-font-size": {
+            "status": "mapped",
+            "tokens": [
+                "font.size.md"
+            ]
+        },
+        "--bs-body-font-weight": {
+            "status": "mapped",
+            "tokens": [
+                "font.weight.regular"
+            ]
+        },
+        "--bs-body-line-height": {
+            "status": "mapped",
+            "tokens": [
+                "line-height.body"
+            ]
+        },
+        "--bs-body-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.default"
+            ]
+        },
+        "--bs-body-color-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.default"
+            ]
+        },
+        "--bs-body-bg": {
+            "status": "mapped",
+            "tokens": [
+                "color.surface.default"
+            ]
+        },
+        "--bs-body-bg-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.surface.default"
+            ]
+        },
+        "--bs-emphasis-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.default"
+            ]
+        },
+        "--bs-emphasis-color-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.default"
+            ]
+        },
+        "--bs-secondary-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.muted"
+            ]
+        },
+        "--bs-secondary-color-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.muted"
+            ]
+        },
+        "--bs-secondary-bg": {
+            "status": "mapped",
+            "tokens": [
+                "color.surface.raised"
+            ]
+        },
+        "--bs-secondary-bg-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.surface.raised"
+            ]
+        },
+        "--bs-tertiary-color": {
+            "status": "derived",
+            "tokens": [
+                "color.text.default"
+            ],
+            "note": "computed from the token with rgba()"
+        },
+        "--bs-tertiary-color-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.default"
+            ]
+        },
+        "--bs-tertiary-bg": {
+            "status": "mapped",
+            "tokens": [
+                "color.surface.sunken"
+            ]
+        },
+        "--bs-tertiary-bg-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.surface.sunken"
+            ]
+        },
+        "--bs-heading-color": {
+            "status": "not-mapped",
+            "reason": "inherits the body colour already"
+        },
+        "--bs-link-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.link"
+            ]
+        },
+        "--bs-link-color-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.link"
+            ]
+        },
+        "--bs-link-decoration": {
+            "status": "not-mapped",
+            "reason": "a CSS keyword, not a token value"
+        },
+        "--bs-link-hover-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.link",
+                "color.text.link-hover"
+            ]
+        },
+        "--bs-link-hover-color-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.text.link",
+                "color.text.link-hover"
+            ]
+        },
+        "--bs-code-color": {
+            "status": "not-mapped",
+            "reason": "no common token role"
+        },
+        "--bs-highlight-color": {
+            "status": "not-mapped",
+            "reason": "no common token role"
+        },
+        "--bs-highlight-bg": {
+            "status": "not-mapped",
+            "reason": "no common token role"
+        },
+        "--bs-border-width": {
+            "status": "mapped",
+            "tokens": [
+                "border.width.default"
+            ]
+        },
+        "--bs-border-style": {
+            "status": "not-mapped",
+            "reason": "a CSS keyword, not a token value"
+        },
+        "--bs-border-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.border.default"
+            ]
+        },
+        "--bs-border-color-translucent": {
+            "status": "mapped",
+            "tokens": [
+                "color.border.subtle"
+            ]
+        },
+        "--bs-border-radius": {
+            "status": "mapped",
+            "tokens": [
+                "radius.control"
+            ]
+        },
+        "--bs-border-radius-sm": {
+            "status": "mapped",
+            "tokens": [
+                "radius.sm"
+            ]
+        },
+        "--bs-border-radius-lg": {
+            "status": "mapped",
+            "tokens": [
+                "radius.lg"
+            ]
+        },
+        "--bs-border-radius-xl": {
+            "status": "mapped",
+            "tokens": [
+                "radius.xl"
+            ]
+        },
+        "--bs-border-radius-xxl": {
+            "status": "mapped",
+            "tokens": [
+                "radius.2xl"
+            ]
+        },
+        "--bs-border-radius-2xl": {
+            "status": "derived",
+            "tokens": [],
+            "note": "Bootstrap sets it to var(--bs-border-radius-xxl)"
+        },
+        "--bs-border-radius-pill": {
+            "status": "mapped",
+            "tokens": [
+                "radius.full"
+            ]
+        },
+        "--bs-box-shadow": {
+            "status": "mapped",
+            "tokens": [
+                "shadow.raised"
+            ]
+        },
+        "--bs-box-shadow-sm": {
+            "status": "mapped",
+            "tokens": [
+                "shadow.sm"
+            ]
+        },
+        "--bs-box-shadow-lg": {
+            "status": "mapped",
+            "tokens": [
+                "shadow.lg"
+            ]
+        },
+        "--bs-box-shadow-inset": {
+            "status": "not-mapped",
+            "reason": "no common token role"
+        },
+        "--bs-focus-ring-width": {
+            "status": "not-mapped",
+            "reason": "ring geometry, not a colour; Bootstrap's value stays"
+        },
+        "--bs-focus-ring-opacity": {
+            "status": "not-mapped",
+            "reason": "ring geometry, not a colour; Bootstrap's value stays"
+        },
+        "--bs-focus-ring-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary",
+                "color.focus.ring"
+            ]
+        },
+        "--bs-form-valid-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.success"
+            ]
+        },
+        "--bs-form-valid-border-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.success"
+            ]
+        },
+        "--bs-form-invalid-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.danger"
+            ]
+        },
+        "--bs-form-invalid-border-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.feedback.danger"
+            ]
+        },
+        "--bs-btn-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.on-primary"
+            ]
+        },
+        "--bs-btn-bg": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary"
+            ]
+        },
+        "--bs-btn-border-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary"
+            ]
+        },
+        "--bs-btn-hover-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.on-primary"
+            ]
+        },
+        "--bs-btn-hover-bg": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary",
+                "color.action.primary-hover"
+            ]
+        },
+        "--bs-btn-hover-border-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary",
+                "color.action.primary-hover"
+            ]
+        },
+        "--bs-btn-focus-shadow-rgb": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary"
+            ]
+        },
+        "--bs-btn-active-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.on-primary"
+            ]
+        },
+        "--bs-btn-active-bg": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary",
+                "color.action.primary-pressed"
+            ]
+        },
+        "--bs-btn-active-border-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary",
+                "color.action.primary-pressed"
+            ]
+        },
+        "--bs-btn-active-shadow": {
+            "status": "not-mapped",
+            "reason": "a pressed-state inset Bootstrap draws itself"
+        },
+        "--bs-btn-disabled-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.on-primary"
+            ]
+        },
+        "--bs-btn-disabled-bg": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary"
+            ]
+        },
+        "--bs-btn-disabled-border-color": {
+            "status": "mapped",
+            "tokens": [
+                "color.action.primary"
+            ]
+        }
+    }
+}

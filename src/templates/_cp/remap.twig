@@ -1,0 +1,58 @@
+{# Remap removed tokens a failed build still has in content (EE's remap). #}
+{% extends 'variflow/_cp/_layout' %}
+{% import 'variflow/_cp/_macros' as vf %}
+{% set f = failed %}
+{% set l = liveBuild %}
+{% set n = blocking|length %}
+
+{% block vfContent %}
+    <p class="vf-muted">{{ vfText('variflow_cp_remap_intro', f.id, n, n == 1 ? '' : 's', entries, entries == 1 ? 'y' : 'ies', entries == 1 ? 'uses' : 'use', l.id, f.id) }}</p>
+
+    {% if fileChanged %}
+        <div class="vf-banner vf-banner--note">
+            <h2>{{ vfText('variflow_cp_remap_file_changed_title') }}</h2>
+            <p>{{ vfText('variflow_cp_remap_file_changed_body', f.id) }}</p>
+        </div>
+    {% else %}
+        <p class="vf-info">{{ vfText('variflow_cp_remap_rule', l.id, f.id) }}</p>
+        <form method="post" accept-charset="UTF-8" class="vf-stack">
+            {{ csrfInput() }}{{ actionInput('variflow/changes/remap') }}{{ hiddenInput('build', f.id) }}{{ hiddenInput('site', vfSiteHandle) }}
+            <section class="panel vf-remap">
+                {% for r in rows %}
+                    {% set i = loop.index0 %}
+                    <div class="vf-remap__row">
+                        <div class="vf-remap__from">
+                            <span class="vf-eyebrow vf-err">{{ vfText('variflow_cp_removed_in', f.id) }}</span>
+                            <span class="vf-row">{{ vf.preview(r.preview, false) }}<span><strong style="display: block">{{ r.label }}</strong><code class="vf-muted">{{ r.name }} · {{ r.value }}</code></span></span>
+                            <span class="vf-muted vf-small">{{ r.refs }} reference{{ r.refs == 1 ? '' : 's' }} in {{ r.entries }} entr{{ r.entries == 1 ? 'y' : 'ies' }} · {{ r.fields|join(', ') }}</span>
+                        </div>
+                        <span class="vf-remap__arrow" aria-hidden="true">→</span>
+                        <div class="vf-remap__to">
+                            <label class="vf-eyebrow" for="vf-rep-{{ i }}">{{ vfText('variflow_cp_replace_with') }}</label>
+                            {% if r.options is empty %}
+                                <p class="vf-err vf-small">{{ vfText(r.typeUnknown ?? false ? 'variflow_cp_remap_no_tokens' : 'variflow_cp_remap_no_candidates', f.id) }}</p>
+                            {% else %}
+                                <div class="select"><select id="vf-rep-{{ i }}" name="replace[{{ i }}]" required>
+                                    {% for o in r.options %}<option value="{{ o.name }}"{{ o.name == r.pick ? ' selected' }}>{{ o.label }} · {{ o.name }} — {{ o.check }}</option>{% endfor %}
+                                </select></div>
+                                {% if r.typeUnknown ?? false %}<span class="vf-muted vf-small">{{ vfText('variflow_cp_remap_unknown_type') }}</span>{% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </section>
+            <section class="panel">
+                <div class="panel-body vf-row" style="justify-content: space-between">
+                    <div>
+                        <strong style="display: block">{{ vfText('variflow_cp_remap_will', entries, entries == 1 ? 'y' : 'ies') }}</strong>
+                        <label class="vf-row" style="margin-top: 6px"><input type="checkbox" name="rebuild" value="y" checked> {{ vfText('variflow_cp_remap_rebuild', f.id) }}</label>
+                    </div>
+                    <div class="vf-row">
+                        <a class="btn" href="{{ cpUrl('variflow/builds', {site: vfSiteHandle}) }}">{{ vfText('variflow_cp_cancel') }}</a>
+                        <button type="submit" class="btn submit">{{ vfText('variflow_cp_remap_go', entries, entries == 1 ? 'y' : 'ies') }}</button>
+                    </div>
+                </div>
+            </section>
+        </form>
+    {% endif %}
+{% endblock %}

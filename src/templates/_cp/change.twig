@@ -1,0 +1,110 @@
+{#
+ # Rename or deprecate a token (EE's change modal, as a page). The preview (GET) shows the patch to
+ # commit; recording it (POST) never writes the token file.
+ #}
+{% extends 'variflow/_cp/_layout' %}
+{% set i = impact %}
+{% set tags = {'+': 'add', '-': 'del', ' ': 'ctx', '@': 'gap'} %}
+
+{% macro patchBox(patch, empty) %}
+    {% set ok = patch is not null and (patch.ok ?? false) %}
+    {% set tags = {'+': 'add', '-': 'del', ' ': 'ctx', '@': 'gap'} %}
+    <div class="vf-patch">
+        <div class="vf-patch__head">
+            <span>{{ ok ? vfText('variflow_cp_commit_to', vfCode(patch.file)) : vfText('variflow_cp_patch_title') }}</span>
+            {% if ok %}<button type="button" class="btn small" data-vf-copy="{{ patch.json }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_copy_patch') }}</button>{% endif %}
+        </div>
+        <pre class="vf-patch__body">
+            {%- if ok -%}
+                {%- for line in patch.lines -%}<span class="vf-patch__{{ tags[line[0]] }}">{{ line[0] == '@' ? '…' : line[0] ~ ' ' ~ line[1] }}</span>{{ "\n" }}{%- endfor -%}
+            {%- else -%}<span class="vf-patch__ctx">{{ patch.error ?? patch.unsupported ?? empty }}</span>{%- endif -%}
+        </pre>
+        {% for w in ok ? patch.warnings : [] %}<p class="vf-patch__warn">{{ w }}</p>{% endfor %}
+    </div>
+{% endmacro %}
+{% import _self as me %}
+
+{% block vfContent %}
+    {% if refusal %}<div class="vf-banner vf-banner--note"><p>{{ refusal }}</p></div>{% endif %}
+
+    <section class="panel">
+        <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_impact') }}</h3></div></div>
+        <div class="panel-body">
+            <div class="vf-impact__stats" style="display: flex; gap: 32px">
+                <div><strong style="font-size: 20px; display: block">{{ i.refs|number }}</strong><span>{{ vfText('variflow_cp_impact_refs') }}</span></div>
+                <div><strong style="font-size: 20px; display: block">{{ i.entries|number }}</strong><span>{{ i.entries == 1 ? vfText('variflow_cp_impact_entry') : vfText('variflow_cp_impact_entries') }}</span></div>
+                <div><strong style="font-size: 20px; display: block">{{ i.fields|number }}</strong><span>{{ vfText('variflow_cp_impact_fields', i.fields == 1 ? '' : 's', i.groups, i.groups == 1 ? '' : 's') }}</span></div>
+                <div><strong style="font-size: 20px; display: block">{{ i.aliasedBy|length }}</strong><span title="{{ i.aliasedBy|join(', ') }}">{{ vfText('variflow_cp_impact_aliases') }}</span></div>
+            </div>
+            <p class="vf-small" style="margin-top: 10px">
+                {% for label, n in i.topFields %}<span><strong>{{ label }}</strong> · {{ n }}</span>{{ not loop.last ? ' · ' }}{% endfor %}
+                {% if i.refs > 0 %} <a href="{{ cpUrl('variflow/token', {name: name, site: vfSiteHandle}) }}#usage">{{ vfText('variflow_cp_see_entries') }}</a>{% else %}<span class="vf-muted">{{ vfText('variflow_cp_impact_none') }}</span>{% endif %}
+            </p>
+            {% if i.unversioned is not empty and i.refs > 0 %}
+                <p class="warning has-icon" style="margin-top: 10px"><span class="icon" aria-hidden="true"></span><span>{{ vfText('variflow_cp_versioning_off', i.unversioned|join(', ')) }}</span></p>
+            {% endif %}
+            {% if fieldsNaming %}
+                <p class="vf-muted vf-small" style="margin-top: 10px">Field settings that name <code>{{ name }}</code>: {{ fieldsNaming }}. Craft keeps field settings in project config, so a rename doesn't rewrite them; they keep working through the rename. Update them in each field's settings when you're ready.</p>
+            {% endif %}
+            {% for w in pickerWarnings %}<p class="vf-patch__warn">{{ w }}</p>{% endfor %}
+        </div>
+    </section>
+
+    {% if kind == 'rename' %}
+        <section class="panel">
+            <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_rename') }}</h3></div></div>
+            <div class="panel-body">
+                <form method="get" action="{{ cpUrl('variflow/change') }}" class="vf-row">
+                    {{ hiddenInput('name', name) }}{{ hiddenInput('kind', 'rename') }}{{ hiddenInput('site', vfSiteHandle) }}
+                    <label>{{ vfText('variflow_cp_current_name') }} <input class="text code" type="text" value="{{ name }}" disabled></label>
+                    <label>{{ vfText('variflow_cp_new_name') }} <input class="text code" type="text" name="to" value="{{ to }}" placeholder="{{ name }}" autocomplete="off" spellcheck="false" required pattern="[A-Za-z0-9][A-Za-z0-9_\-]*(\.[A-Za-z0-9][A-Za-z0-9_\-]*)*"></label>
+                    <button class="btn" type="submit">Preview</button>
+                </form>
+                <div style="margin-top: 16px">{{ me.patchBox(patch, vfText('variflow_cp_patch_type_name')) }}</div>
+                {% if to and (patch.ok ?? false) and not refusal %}
+                    <form method="post" accept-charset="UTF-8" style="margin-top: 16px">
+                        {{ csrfInput() }}{{ actionInput('variflow/changes/request') }}{{ hiddenInput('kind', 'rename') }}{{ hiddenInput('name', name) }}{{ hiddenInput('to', to) }}{{ hiddenInput('site', vfSiteHandle) }}
+                        <fieldset class="vf-modes">
+                            <legend>{{ vfText('variflow_cp_stored_data') }}</legend>
+                            <label class="vf-mode"><input type="radio" name="mode" value="alias" checked> <span><strong>{{ vfText('variflow_cp_mode_alias') }}</strong> <span class="vf-badge vf-badge--ok">{{ vfText('variflow_cp_tag_safe') }}</span><br><span class="vf-muted vf-small">{{ vfText('variflow_cp_mode_alias_body', vfCode(name)) }}</span></span></label>
+                            <label class="vf-mode"><input type="radio" name="mode" value="rewrite"> <span><strong>{{ vfText('variflow_cp_mode_rename_rewrite') }}</strong><br><span class="vf-muted vf-small">{{ i.refs == 0 ? vfText('variflow_cp_mode_nothing') : vfText('variflow_cp_mode_rename_rewrite_body', vfCode(to), i.refs, i.refs == 1 ? '' : 's', i.entries, i.entries == 1 ? 'y' : 'ies') }}</span></span></label>
+                        </fieldset>
+                        <p class="vf-muted vf-small">{{ vfText('variflow_cp_change_note_rename') }}</p>
+                        <button class="btn submit" type="submit">Record the rename</button>
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+    {% else %}
+        <section class="panel">
+            <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_deprecate') }}</h3></div></div>
+            <div class="panel-body">
+                <form method="get" action="{{ cpUrl('variflow/change') }}" class="vf-row">
+                    {{ hiddenInput('name', name) }}{{ hiddenInput('kind', 'deprecate') }}{{ hiddenInput('site', vfSiteHandle) }}
+                    <label>{{ vfText('variflow_cp_replacement') }}
+                        <div class="select"><select name="replacement" onchange="this.form.submit()">
+                            <option value="">{{ vfText('variflow_cp_no_replacement') }}</option>
+                            {% for r in replacements %}<option value="{{ r.name }}"{{ r.name == replacement ? ' selected' }}>{{ r.label }} · {{ r.name }}</option>{% endfor %}
+                        </select></div>
+                    </label>
+                    <noscript><button class="btn" type="submit">Preview</button></noscript>
+                </form>
+                <div style="margin-top: 16px">{{ me.patchBox(patch, '') }}</div>
+                {% if (patch.ok ?? false) and not refusal %}
+                    <form method="post" accept-charset="UTF-8" style="margin-top: 16px">
+                        {{ csrfInput() }}{{ actionInput('variflow/changes/request') }}{{ hiddenInput('kind', 'deprecate') }}{{ hiddenInput('name', name) }}{{ hiddenInput('replacement', replacement) }}{{ hiddenInput('site', vfSiteHandle) }}
+                        <fieldset class="vf-modes">
+                            <legend>{{ vfText('variflow_cp_stored_data') }}</legend>
+                            <label class="vf-mode"><input type="radio" name="mode" value="keep" checked> <span><strong>{{ vfText('variflow_cp_mode_keep') }}</strong> <span class="vf-badge vf-badge--ok">{{ vfText('variflow_cp_tag_safe') }}</span><br><span class="vf-muted vf-small">{{ vfText('variflow_cp_mode_keep_body') }}</span></span></label>
+                            {% if replacement %}
+                                <label class="vf-mode"><input type="radio" name="mode" value="swap"> <span><strong>{{ vfText('variflow_cp_mode_swap') }}</strong><br><span class="vf-muted vf-small">{{ i.refs == 0 ? vfText('variflow_cp_mode_nothing') : vfText('variflow_cp_mode_swap_body', i.refs, i.refs == 1 ? '' : 's', i.entries, i.entries == 1 ? 'y' : 'ies') }}</span></span></label>
+                            {% endif %}
+                        </fieldset>
+                        <p class="vf-muted vf-small">{{ vfText('variflow_cp_change_note_deprecate') }}</p>
+                        <button class="btn submit" type="submit">Record the deprecation</button>
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

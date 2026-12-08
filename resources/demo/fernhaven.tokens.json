@@ -1,0 +1,2139 @@
+{
+    "$description": "Fernhaven Outfitters: the Variflow Tokens demo set. Five schemes, derived hover and pressed shades, the contrast pairs from the design canvas, and button and card variants.",
+    "color": {
+        "$type": "color",
+        "base": {
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "white": {
+                "$value": "#ffffff"
+            },
+            "black": {
+                "$value": "#0b0f0d"
+            }
+        },
+        "fern": {
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "50": {
+                "$value": "#f1f6f1"
+            },
+            "100": {
+                "$value": "#dde9de"
+            },
+            "200": {
+                "$value": "#bcd4bf"
+            },
+            "300": {
+                "$value": "#93b89a"
+            },
+            "400": {
+                "$value": "#6a9873"
+            },
+            "500": {
+                "$value": "#4b7b56"
+            },
+            "600": {
+                "$value": "#3a6344"
+            },
+            "700": {
+                "$value": "#2f5038"
+            },
+            "800": {
+                "$value": "#26402e"
+            },
+            "900": {
+                "$value": "#1d3224"
+            },
+            "950": {
+                "$value": "#112017"
+            }
+        },
+        "moss": {
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "50": {
+                "$value": "#f6f6ec"
+            },
+            "100": {
+                "$value": "#ebead2"
+            },
+            "200": {
+                "$value": "#d7d4a7"
+            },
+            "300": {
+                "$value": "#bdb874"
+            },
+            "400": {
+                "$value": "#a29d4c"
+            },
+            "500": {
+                "$value": "#868134"
+            },
+            "600": {
+                "$value": "#6a6628"
+            },
+            "700": {
+                "$value": "#524f21"
+            },
+            "800": {
+                "$value": "#403e1d"
+            },
+            "900": {
+                "$value": "#33311a"
+            },
+            "950": {
+                "$value": "#1c1b0c"
+            }
+        },
+        "river": {
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "50": {
+                "$value": "#eff5f7"
+            },
+            "100": {
+                "$value": "#d8e7ec"
+            },
+            "200": {
+                "$value": "#b3cfd9"
+            },
+            "300": {
+                "$value": "#84afc0"
+            },
+            "400": {
+                "$value": "#588ea3"
+            },
+            "500": {
+                "$value": "#3d7287"
+            },
+            "600": {
+                "$value": "#305b6d"
+            },
+            "700": {
+                "$value": "#284a58"
+            },
+            "800": {
+                "$value": "#213c48"
+            },
+            "900": {
+                "$value": "#1b313b"
+            },
+            "950": {
+                "$value": "#0f1d24"
+            }
+        },
+        "bark": {
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "50": {
+                "$value": "#f7f2ee"
+            },
+            "100": {
+                "$value": "#ebe0d6"
+            },
+            "200": {
+                "$value": "#d6c0ad"
+            },
+            "300": {
+                "$value": "#bd9b80"
+            },
+            "400": {
+                "$value": "#a27a5c"
+            },
+            "500": {
+                "$value": "#876145"
+            },
+            "600": {
+                "$value": "#6d4d37"
+            },
+            "700": {
+                "$value": "#573e2d"
+            },
+            "800": {
+                "$value": "#453226"
+            },
+            "900": {
+                "$value": "#382a20"
+            },
+            "950": {
+                "$value": "#1f1611"
+            }
+        },
+        "stone": {
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "50": {
+                "$value": "#f8f6f2"
+            },
+            "100": {
+                "$value": "#efebe4"
+            },
+            "200": {
+                "$value": "#e0d9cd"
+            },
+            "300": {
+                "$value": "#c9bfae"
+            },
+            "400": {
+                "$value": "#ab9f8b"
+            },
+            "500": {
+                "$value": "#8d816d"
+            },
+            "600": {
+                "$value": "#726756"
+            },
+            "700": {
+                "$value": "#5c5346"
+            },
+            "800": {
+                "$value": "#48413a"
+            },
+            "900": {
+                "$value": "#37322d"
+            },
+            "950": {
+                "$value": "#1f1c19"
+            }
+        },
+        "ember": {
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "50": {
+                "$value": "#fdf4ee"
+            },
+            "100": {
+                "$value": "#f9e3d4"
+            },
+            "200": {
+                "$value": "#f2c3a6"
+            },
+            "300": {
+                "$value": "#e99c71"
+            },
+            "400": {
+                "$value": "#de7845"
+            },
+            "500": {
+                "$value": "#c95e2b"
+            },
+            "600": {
+                "$value": "#a94a20"
+            },
+            "700": {
+                "$value": "#873b1c"
+            },
+            "800": {
+                "$value": "#6b301a"
+            },
+            "900": {
+                "$value": "#562817"
+            },
+            "950": {
+                "$value": "#2f130a"
+            }
+        },
+        "mist": {
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "50": {
+                "$value": "#f5f7f7"
+            },
+            "100": {
+                "$value": "#e9eeee"
+            },
+            "200": {
+                "$value": "#d3dbdc"
+            },
+            "300": {
+                "$value": "#b3c0c2"
+            },
+            "400": {
+                "$value": "#8d9ea1"
+            },
+            "500": {
+                "$value": "#6f8184"
+            },
+            "600": {
+                "$value": "#58686b"
+            },
+            "700": {
+                "$value": "#485557"
+            },
+            "800": {
+                "$value": "#3b4648"
+            },
+            "900": {
+                "$value": "#2c3536"
+            },
+            "950": {
+                "$value": "#1a2021"
+            }
+        },
+        "surface": {
+            "default": {
+                "$value": "{color.stone.50}",
+                "$description": "Page background.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Page background"
+                    }
+                }
+            },
+            "raised": {
+                "$value": "{color.base.white}",
+                "$description": "Cards, the hero card and inputs.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Raised surface"
+                    }
+                }
+            },
+            "sunken": {
+                "$value": "{color.stone.100}",
+                "$description": "Wells, date blocks and disabled controls.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Sunken surface"
+                    }
+                }
+            },
+            "inverse": {
+                "$value": "{color.fern.950}",
+                "$description": "Opposite-polarity strips.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Inverse surface"
+                    }
+                }
+            },
+            "tint": {
+                "$value": "{color.fern.50}",
+                "$description": "Icon chips and soft highlights.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Tinted surface"
+                    }
+                }
+            }
+        },
+        "text": {
+            "default": {
+                "$value": "{color.stone.950}",
+                "$description": "Body copy and headings.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Body text"
+                    }
+                }
+            },
+            "muted": {
+                "$value": "{color.stone.700}",
+                "$description": "Secondary copy and captions.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Muted text"
+                    }
+                }
+            },
+            "inverse": {
+                "$value": "{color.stone.50}",
+                "$description": "Text on the inverse surface.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Inverse text"
+                    }
+                }
+            },
+            "link": {
+                "$value": "{color.fern.700}",
+                "$description": "Inline links.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Link"
+                    }
+                }
+            },
+            "link-hover": {
+                "$value": "{color.fern.800}",
+                "$description": "Links on hover.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Link (hover)"
+                    }
+                }
+            }
+        },
+        "action": {
+            "primary": {
+                "$value": "{color.fern.700}",
+                "$description": "Primary buttons, and the default accent.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Primary"
+                    }
+                }
+            },
+            "on-primary": {
+                "$value": "{color.stone.50}",
+                "$description": "Labels on primary buttons.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Text on primary"
+                    }
+                }
+            },
+            "secondary": {
+                "$value": "{color.river.600}",
+                "$description": "Outline buttons; an accent option.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Secondary"
+                    }
+                }
+            },
+            "primary-hover": {
+                "$value": "#2a4832",
+                "$description": "Primary mixed 12% toward color.mix.target in oklab.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Primary (hover)",
+                        "derive": {
+                            "from": "color.action.primary",
+                            "mix": "{color.mix.target}",
+                            "amount": 0.12,
+                            "space": "oklab"
+                        }
+                    }
+                }
+            },
+            "primary-pressed": {
+                "$value": "#263f2d",
+                "$description": "Primary mixed 24% toward color.mix.target in oklab.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Primary (pressed)",
+                        "derive": {
+                            "from": "color.action.primary",
+                            "mix": "{color.mix.target}",
+                            "amount": 0.24,
+                            "space": "oklab"
+                        }
+                    }
+                }
+            },
+            "outline-hover": {
+                "$value": "#305b6d1a",
+                "$description": "The secondary colour at 10%: the outline button hover fill.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Outline button (hover)",
+                        "derive": {
+                            "from": "color.action.secondary",
+                            "mix": "transparent",
+                            "amount": 0.9,
+                            "space": "oklab"
+                        }
+                    }
+                }
+            },
+            "outline-pressed": {
+                "$value": "#305b6d2e",
+                "$description": "The secondary colour at 18%: the outline button pressed fill.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Outline button (pressed)",
+                        "derive": {
+                            "from": "color.action.secondary",
+                            "mix": "transparent",
+                            "amount": 0.82,
+                            "space": "oklab"
+                        }
+                    }
+                }
+            }
+        },
+        "border": {
+            "default": {
+                "$value": "{color.stone.300}",
+                "$description": "Dividers and card edges.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Border"
+                    }
+                }
+            },
+            "strong": {
+                "$value": "{color.stone.600}",
+                "$description": "Input borders (3:1 minimum).",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Strong border"
+                    }
+                }
+            }
+        },
+        "focus": {
+            "ring": {
+                "$value": "{color.river.600}",
+                "$description": "The focus outline (3:1 minimum).",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Focus ring"
+                    }
+                }
+            }
+        },
+        "feedback": {
+            "success": {
+                "$value": "{color.fern.700}",
+                "$description": "Spots open; an accent option.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Success"
+                    }
+                }
+            },
+            "warning": {
+                "$value": "{color.moss.700}",
+                "$description": "Few spots left; an accent option.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Warning"
+                    }
+                }
+            },
+            "danger": {
+                "$value": "{color.ember.700}",
+                "$description": "Full trips and errors; an accent option.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Danger"
+                    }
+                }
+            },
+            "info": {
+                "$value": "{color.river.700}",
+                "$description": "Notices; an accent option.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Info"
+                    }
+                }
+            }
+        },
+        "mix": {
+            "target": {
+                "$value": "{color.base.black}",
+                "$description": "What hover and pressed shades mix toward: black in light schemes, white in dark ones.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Mix target",
+                        "hidden": true
+                    }
+                }
+            }
+        },
+        "overlay": {
+            "$description": "Scrims behind photo captions. Not offered to editors.",
+            "$extensions": {
+                "variflow": {
+                    "hidden": true
+                }
+            },
+            "scrim": {
+                "$value": "#0b0f0db3",
+                "$description": "base.black at 70%, behind photo captions.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Caption scrim",
+                        "derive": {
+                            "from": "color.base.black",
+                            "mix": "transparent",
+                            "amount": 0.3,
+                            "space": "srgb"
+                        }
+                    }
+                }
+            }
+        },
+        "shadow": {
+            "$description": "Shadow colours, for the shadow tokens. Not offered to editors.",
+            "$extensions": {
+                "variflow": {
+                    "hidden": true
+                }
+            },
+            "faint": {
+                "$value": "#1f1c1914",
+                "$description": "stone.950 at 8%.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Shadow (8%)",
+                        "derive": {
+                            "from": "color.stone.950",
+                            "mix": "transparent",
+                            "amount": 0.92,
+                            "space": "srgb"
+                        }
+                    }
+                }
+            },
+            "soft": {
+                "$value": "#1f1c191a",
+                "$description": "stone.950 at 10%.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Shadow (10%)",
+                        "derive": {
+                            "from": "color.stone.950",
+                            "mix": "transparent",
+                            "amount": 0.9,
+                            "space": "srgb"
+                        }
+                    }
+                }
+            },
+            "deep": {
+                "$value": "#1f1c192e",
+                "$description": "stone.950 at 18%.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Shadow (18%)",
+                        "derive": {
+                            "from": "color.stone.950",
+                            "mix": "transparent",
+                            "amount": 0.82,
+                            "space": "srgb"
+                        }
+                    }
+                }
+            }
+        },
+        "illustration": {
+            "$description": "Duotone photo placeholders. Not offered to editors.",
+            "$extensions": {
+                "variflow": {
+                    "tier": "component",
+                    "hidden": true
+                }
+            },
+            "forest": {
+                "top": {
+                    "$value": "{color.mist.300}"
+                },
+                "mid": {
+                    "$value": "{color.fern.500}"
+                },
+                "bottom": {
+                    "$value": "{color.fern.900}"
+                },
+                "ridge": {
+                    "$value": "{color.fern.950}"
+                }
+            },
+            "river": {
+                "top": {
+                    "$value": "{color.mist.200}"
+                },
+                "mid": {
+                    "$value": "{color.river.400}"
+                },
+                "bottom": {
+                    "$value": "{color.river.800}"
+                },
+                "ridge": {
+                    "$value": "{color.river.950}"
+                }
+            },
+            "ember": {
+                "top": {
+                    "$value": "{color.ember.200}"
+                },
+                "mid": {
+                    "$value": "{color.ember.500}"
+                },
+                "bottom": {
+                    "$value": "{color.bark.800}"
+                },
+                "ridge": {
+                    "$value": "{color.bark.950}"
+                }
+            },
+            "fog": {
+                "top": {
+                    "$value": "{color.mist.100}"
+                },
+                "mid": {
+                    "$value": "{color.mist.300}"
+                },
+                "bottom": {
+                    "$value": "{color.mist.600}"
+                },
+                "ridge": {
+                    "$value": "{color.mist.800}"
+                }
+            },
+            "canvas": {
+                "top": {
+                    "$value": "{color.bark.200}"
+                },
+                "mid": {
+                    "$value": "{color.bark.300}"
+                },
+                "bottom": {
+                    "$value": "{color.bark.500}"
+                },
+                "ridge": {
+                    "$value": "{color.bark.600}"
+                }
+            },
+            "stones": {
+                "top": {
+                    "$value": "{color.stone.400}"
+                },
+                "mid": {
+                    "$value": "{color.stone.500}"
+                },
+                "bottom": {
+                    "$value": "{color.stone.700}"
+                },
+                "a": {
+                    "$value": "{color.stone.300}"
+                },
+                "b": {
+                    "$value": "{color.mist.400}"
+                },
+                "c": {
+                    "$value": "{color.stone.200}"
+                },
+                "d": {
+                    "$value": "{color.bark.300}"
+                },
+                "e": {
+                    "$value": "{color.mist.300}"
+                }
+            },
+            "line": {
+                "$value": "#ffffff1a",
+                "$description": "base.white at 10%: the topographic lines.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Contour line",
+                        "derive": {
+                            "from": "color.base.white",
+                            "mix": "transparent",
+                            "amount": 0.9,
+                            "space": "srgb"
+                        }
+                    }
+                }
+            },
+            "weave": {
+                "$value": "#382a201a",
+                "$description": "bark.900 at 10%: the canvas texture.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Canvas weave",
+                        "derive": {
+                            "from": "color.bark.900",
+                            "mix": "transparent",
+                            "amount": 0.9,
+                            "space": "srgb"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "space": {
+        "$type": "dimension",
+        "$extensions": {
+            "variflow": {
+                "tier": "primitive"
+            }
+        },
+        "none": {
+            "$value": {
+                "value": 0,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "None"
+                }
+            }
+        },
+        "3xs": {
+            "$value": {
+                "value": 4,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "3XS · 4px"
+                }
+            }
+        },
+        "2xs": {
+            "$value": {
+                "value": 8,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "2XS · 8px"
+                }
+            }
+        },
+        "xs": {
+            "$value": {
+                "value": 12,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "XS · 12px"
+                }
+            }
+        },
+        "sm": {
+            "$value": {
+                "value": 16,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "S · 16px"
+                }
+            }
+        },
+        "md": {
+            "$value": {
+                "value": 24,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "M · 24px"
+                }
+            }
+        },
+        "lg": {
+            "$value": {
+                "value": 32,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "L · 32px"
+                }
+            }
+        },
+        "xl": {
+            "$value": {
+                "value": 48,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "XL · 48px"
+                }
+            }
+        },
+        "2xl": {
+            "$value": {
+                "value": 64,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "2XL · 64px"
+                }
+            }
+        },
+        "3xl": {
+            "$value": {
+                "value": 96,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "3XL · 96px"
+                }
+            }
+        }
+    },
+    "radius": {
+        "$type": "dimension",
+        "$extensions": {
+            "variflow": {
+                "tier": "primitive"
+            }
+        },
+        "none": {
+            "$value": {
+                "value": 0,
+                "unit": "px"
+            }
+        },
+        "sm": {
+            "$value": {
+                "value": 4,
+                "unit": "px"
+            }
+        },
+        "md": {
+            "$value": {
+                "value": 8,
+                "unit": "px"
+            }
+        },
+        "lg": {
+            "$value": {
+                "value": 16,
+                "unit": "px"
+            }
+        },
+        "pill": {
+            "$value": {
+                "value": 999,
+                "unit": "px"
+            }
+        }
+    },
+    "font": {
+        "family": {
+            "$type": "fontFamily",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "display": {
+                "$value": [
+                    "Fraunces",
+                    "Georgia",
+                    "Times New Roman",
+                    "serif"
+                ],
+                "$extensions": {
+                    "variflow": {
+                        "label": "Display serif"
+                    }
+                }
+            },
+            "body": {
+                "$value": [
+                    "Source Sans 3",
+                    "Segoe UI",
+                    "system-ui",
+                    "sans-serif"
+                ],
+                "$extensions": {
+                    "variflow": {
+                        "label": "Body sans"
+                    }
+                }
+            }
+        },
+        "size": {
+            "$type": "dimension",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "xs": {
+                "$value": {
+                    "value": 12,
+                    "unit": "px"
+                }
+            },
+            "sm": {
+                "$value": {
+                    "value": 14,
+                    "unit": "px"
+                }
+            },
+            "md": {
+                "$value": {
+                    "value": 16,
+                    "unit": "px"
+                }
+            },
+            "lg": {
+                "$value": {
+                    "value": 18,
+                    "unit": "px"
+                }
+            },
+            "xl": {
+                "$value": {
+                    "value": 22,
+                    "unit": "px"
+                }
+            },
+            "2xl": {
+                "$value": {
+                    "value": 28,
+                    "unit": "px"
+                }
+            },
+            "3xl": {
+                "$value": {
+                    "value": 40,
+                    "unit": "px"
+                }
+            },
+            "4xl": {
+                "$value": {
+                    "value": 56,
+                    "unit": "px"
+                }
+            },
+            "5xl": {
+                "$value": {
+                    "value": 88,
+                    "unit": "px"
+                }
+            }
+        },
+        "weight": {
+            "$type": "fontWeight",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "regular": {
+                "$value": 400
+            },
+            "semibold": {
+                "$value": 600
+            },
+            "bold": {
+                "$value": 700
+            }
+        }
+    },
+    "line-height": {
+        "$type": "number",
+        "$extensions": {
+            "variflow": {
+                "tier": "primitive"
+            }
+        },
+        "solid": {
+            "$value": 1
+        },
+        "tight": {
+            "$value": 1.1
+        },
+        "snug": {
+            "$value": 1.3
+        },
+        "normal": {
+            "$value": 1.6
+        }
+    },
+    "letter-spacing": {
+        "$type": "number",
+        "$description": "Letter spacing in em, as plain numbers: the CSS multiplies by 1em. (DTCG dimensions are px or rem, and em would raise a non-standard-unit warning.)",
+        "$extensions": {
+            "variflow": {
+                "tier": "primitive"
+            }
+        },
+        "tight": {
+            "$value": -0.01
+        },
+        "snug": {
+            "$value": 0.02
+        },
+        "wide": {
+            "$value": 0.12
+        }
+    },
+    "size": {
+        "$type": "dimension",
+        "$extensions": {
+            "variflow": {
+                "tier": "primitive"
+            }
+        },
+        "touch": {
+            "$value": {
+                "value": 44,
+                "unit": "px"
+            }
+        },
+        "content": {
+            "$value": {
+                "value": 1200,
+                "unit": "px"
+            }
+        },
+        "prose": {
+            "$value": {
+                "value": 680,
+                "unit": "px"
+            }
+        },
+        "hero": {
+            "$value": {
+                "value": 560,
+                "unit": "px"
+            }
+        },
+        "hero-compact": {
+            "$value": {
+                "value": 300,
+                "unit": "px"
+            }
+        },
+        "hero-card": {
+            "$value": {
+                "value": 680,
+                "unit": "px"
+            }
+        },
+        "quote": {
+            "$value": {
+                "value": 920,
+                "unit": "px"
+            }
+        },
+        "cta": {
+            "$value": {
+                "value": 820,
+                "unit": "px"
+            }
+        },
+        "icon-box": {
+            "$value": {
+                "value": 48,
+                "unit": "px"
+            }
+        },
+        "avatar": {
+            "$value": {
+                "value": 56,
+                "unit": "px"
+            }
+        }
+    },
+    "grid": {
+        "$description": "The page grid: 12 columns, the gutter and the content widths. Layout presets are what editors pick from; the layout stylesheet ({exp:variflow:layout_css}) renders them.",
+        "$extensions": {
+            "variflow": {
+                "presets": [
+                    {
+                        "name": "full",
+                        "label": "Full width",
+                        "spans": [
+                            12
+                        ]
+                    },
+                    {
+                        "name": "6/6",
+                        "label": "Halves",
+                        "spans": [
+                            6,
+                            6
+                        ]
+                    },
+                    {
+                        "name": "8/4",
+                        "label": "Wide and narrow",
+                        "spans": [
+                            8,
+                            4
+                        ]
+                    },
+                    {
+                        "name": "4/8",
+                        "label": "Narrow and wide",
+                        "spans": [
+                            4,
+                            8
+                        ]
+                    },
+                    {
+                        "name": "3-across",
+                        "label": "Three across",
+                        "spans": [
+                            4,
+                            4,
+                            4
+                        ],
+                        "tablet": [
+                            6,
+                            6,
+                            12
+                        ]
+                    },
+                    {
+                        "name": "4-across",
+                        "label": "Four across",
+                        "spans": [
+                            3,
+                            3,
+                            3,
+                            3
+                        ],
+                        "stackBelow": "lg",
+                        "tablet": [
+                            6,
+                            6,
+                            6,
+                            6
+                        ]
+                    }
+                ]
+            }
+        },
+        "columns": {
+            "$type": "number",
+            "$value": 12,
+            "$extensions": {
+                "variflow": {
+                    "label": "Columns"
+                }
+            }
+        },
+        "minSpan": {
+            "$type": "number",
+            "$value": 3,
+            "$description": "The narrowest an item may be, in columns.",
+            "$extensions": {
+                "variflow": {
+                    "label": "Narrowest span"
+                }
+            }
+        },
+        "gutter": {
+            "$type": "dimension",
+            "$value": "{space.md}",
+            "$extensions": {
+                "variflow": {
+                    "label": "Gutter"
+                }
+            }
+        },
+        "container": {
+            "$type": "dimension",
+            "default": {
+                "$value": "{size.content}",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Content width"
+                    }
+                }
+            },
+            "wide": {
+                "$value": {
+                    "value": 1440,
+                    "unit": "px"
+                },
+                "$extensions": {
+                    "variflow": {
+                        "label": "Wide width"
+                    }
+                }
+            }
+        }
+    },
+    "breakpoint": {
+        "$type": "dimension",
+        "$description": "Where layouts reflow, measured on the layout's own width. Fixed at build time: schemes can't change them.",
+        "$extensions": {
+            "variflow": {
+                "tier": "primitive"
+            }
+        },
+        "sm": {
+            "$value": {
+                "value": 440,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "Small · 440px"
+                }
+            }
+        },
+        "md": {
+            "$value": {
+                "value": 760,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "Medium · 760px"
+                }
+            }
+        },
+        "lg": {
+            "$value": {
+                "value": 1040,
+                "unit": "px"
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "Large · 1040px"
+                }
+            }
+        }
+    },
+    "border": {
+        "width": {
+            "$type": "dimension",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "thin": {
+                "$value": {
+                    "value": 1,
+                    "unit": "px"
+                }
+            },
+            "thick": {
+                "$value": {
+                    "value": 2,
+                    "unit": "px"
+                }
+            }
+        }
+    },
+    "focus": {
+        "ring": {
+            "$type": "dimension",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "width": {
+                "$value": {
+                    "value": 3,
+                    "unit": "px"
+                }
+            },
+            "offset": {
+                "$value": {
+                    "value": 2,
+                    "unit": "px"
+                }
+            }
+        }
+    },
+    "shadow": {
+        "$type": "shadow",
+        "$extensions": {
+            "variflow": {
+                "tier": "primitive"
+            }
+        },
+        "sm": {
+            "$value": [
+                {
+                    "color": "{color.shadow.soft}",
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 1,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "Cards at rest.",
+            "$extensions": {
+                "variflow": {
+                    "label": "Small"
+                }
+            }
+        },
+        "md": {
+            "$value": [
+                {
+                    "color": "{color.shadow.faint}",
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 2,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": "{color.shadow.soft}",
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 6,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 16,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "Hover and menus.",
+            "$extensions": {
+                "variflow": {
+                    "label": "Medium"
+                }
+            }
+        },
+        "lg": {
+            "$value": [
+                {
+                    "color": "{color.shadow.soft}",
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 4,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 12,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                },
+                {
+                    "color": "{color.shadow.deep}",
+                    "offsetX": {
+                        "value": 0,
+                        "unit": "px"
+                    },
+                    "offsetY": {
+                        "value": 20,
+                        "unit": "px"
+                    },
+                    "blur": {
+                        "value": 48,
+                        "unit": "px"
+                    },
+                    "spread": {
+                        "value": 0,
+                        "unit": "px"
+                    }
+                }
+            ],
+            "$description": "The hero card and nested cards.",
+            "$extensions": {
+                "variflow": {
+                    "label": "Large"
+                }
+            }
+        }
+    },
+    "motion": {
+        "$description": "Motion: durations, easings, a distance, a stagger and a transition, and the presets Builder offers (rise, fade, pop, lift).",
+        "duration": {
+            "$type": "duration",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "quick": {
+                "$value": {
+                    "value": 150,
+                    "unit": "ms"
+                },
+                "$description": "Small changes: hover, focus, toggles."
+            },
+            "gentle": {
+                "$value": {
+                    "value": 400,
+                    "unit": "ms"
+                },
+                "$description": "Things arriving: sections and cards."
+            }
+        },
+        "easing": {
+            "$type": "cubicBezier",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "standard": {
+                "$value": [
+                    0.2,
+                    0,
+                    0,
+                    1
+                ],
+                "$description": "Most movement."
+            },
+            "enter": {
+                "$value": [
+                    0,
+                    0,
+                    0.2,
+                    1
+                ],
+                "$description": "Things coming into view: fast start, soft landing."
+            },
+            "bouncy": {
+                "$value": [
+                    0.3,
+                    1.4,
+                    0.6,
+                    1
+                ],
+                "$description": "A spring with a little overshoot. Browsers without linear() get the curve.",
+                "$extensions": {
+                    "variflow": {
+                        "spring": {
+                            "duration": {
+                                "value": 500,
+                                "unit": "ms"
+                            },
+                            "bounce": 0.3
+                        }
+                    }
+                }
+            }
+        },
+        "distance": {
+            "$type": "dimension",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "short": {
+                "$value": {
+                    "value": 12,
+                    "unit": "px"
+                },
+                "$description": "How far things travel: a rise, a lift."
+            }
+        },
+        "stagger": {
+            "$type": "duration",
+            "$extensions": {
+                "variflow": {
+                    "tier": "primitive"
+                }
+            },
+            "default": {
+                "$value": {
+                    "value": 60,
+                    "unit": "ms"
+                },
+                "$description": "Between the items of a staggered list."
+            }
+        },
+        "fade": {
+            "$type": "transition",
+            "$value": {
+                "duration": "{motion.duration.quick}",
+                "timingFunction": "{motion.easing.standard}"
+            },
+            "$description": "Write transition: opacity var(--vf-motion-fade)."
+        },
+        "$extensions": {
+            "variflow": {
+                "entrances": [
+                    {
+                        "name": "rise",
+                        "label": "Rise",
+                        "description": "Fades in, moving up a little.",
+                        "fade": true,
+                        "move": {
+                            "from": "below",
+                            "distance": "{motion.distance.short}"
+                        },
+                        "duration": "{motion.duration.gentle}",
+                        "easing": "{motion.easing.enter}"
+                    },
+                    {
+                        "name": "fade",
+                        "label": "Fade",
+                        "description": "Fades in where it is.",
+                        "fade": true,
+                        "duration": "{motion.duration.gentle}",
+                        "easing": "{motion.easing.enter}"
+                    },
+                    {
+                        "name": "pop",
+                        "label": "Pop",
+                        "description": "Fades in, growing a little, with a small spring.",
+                        "fade": true,
+                        "scale": {
+                            "from": 0.96
+                        },
+                        "duration": "{motion.duration.quick}",
+                        "easing": "{motion.easing.bouncy}"
+                    }
+                ],
+                "interactions": [
+                    {
+                        "name": "lift",
+                        "label": "Lift on hover",
+                        "description": "Rises a little and casts a softer shadow on hover and focus.",
+                        "hover": {
+                            "move": {
+                                "y": "-{motion.distance.short}"
+                            },
+                            "shadow": "{shadow.md}"
+                        },
+                        "duration": "{motion.duration.quick}",
+                        "easing": "{motion.easing.standard}"
+                    }
+                ],
+                "stagger": "{motion.stagger.default}",
+                "reducedMotion": "soften"
+            }
+        }
+    },
+    "typography": {
+        "$type": "typography",
+        "$extensions": {
+            "variflow": {
+                "tier": "semantic"
+            }
+        },
+        "body": {
+            "$value": {
+                "fontFamily": "{font.family.body}",
+                "fontSize": "{font.size.md}",
+                "fontWeight": "{font.weight.regular}",
+                "lineHeight": "{line-height.normal}",
+                "letterSpacing": {
+                    "value": 0,
+                    "unit": "px"
+                }
+            },
+            "$description": "Running text.",
+            "$extensions": {
+                "variflow": {
+                    "label": "Body"
+                }
+            }
+        },
+        "heading": {
+            "$value": {
+                "fontFamily": "{font.family.display}",
+                "fontSize": "{font.size.3xl}",
+                "fontWeight": "{font.weight.semibold}",
+                "lineHeight": "{line-height.tight}",
+                "letterSpacing": {
+                    "value": -0.4,
+                    "unit": "px"
+                }
+            },
+            "$description": "Section headings (letter.spacing.tight at 40px).",
+            "$extensions": {
+                "variflow": {
+                    "label": "Heading"
+                }
+            }
+        }
+    },
+    "component": {
+        "$description": "Buttons and cards, with variants editors pick by name (1.3.0). Templates use these tokens; data-vf-variant picks the look.",
+        "$extensions": {
+            "variflow": {
+                "tier": "component"
+            }
+        },
+        "button": {
+            "$type": "color",
+            "background": {
+                "$value": "{color.action.primary}",
+                "$description": "Button fill.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Button fill"
+                    }
+                }
+            },
+            "text": {
+                "$value": "{color.action.on-primary}",
+                "$description": "Button label.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Button label"
+                    }
+                }
+            },
+            "border": {
+                "$value": "{color.action.primary}",
+                "$description": "Button edge.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Button edge"
+                    }
+                }
+            },
+            "background-hover": {
+                "$value": "#2a4832",
+                "$description": "The fill mixed 12% toward color.mix.target in oklab, whatever the variant.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Button fill (hover)",
+                        "derive": {
+                            "from": "{component.button.background}",
+                            "mix": "{color.mix.target}",
+                            "amount": 0.12,
+                            "space": "oklab"
+                        }
+                    }
+                }
+            },
+            "background-pressed": {
+                "$value": "#263f2d",
+                "$description": "The fill mixed 24% toward color.mix.target in oklab.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Button fill (pressed)",
+                        "derive": {
+                            "from": "{component.button.background}",
+                            "mix": "{color.mix.target}",
+                            "amount": 0.24,
+                            "space": "oklab"
+                        }
+                    }
+                }
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "Button",
+                    "defaultVariant": "primary",
+                    "variants": {
+                        "primary": {
+                            "label": "Primary",
+                            "description": "Filled: the main action in a section.",
+                            "overrides": {}
+                        },
+                        "outline": {
+                            "label": "Outline",
+                            "description": "An edge and no fill: a second action.",
+                            "overrides": {
+                                "component.button.background": "{color.surface.default}",
+                                "component.button.text": "{color.action.secondary}",
+                                "component.button.border": "{color.action.secondary}"
+                            }
+                        },
+                        "ghost": {
+                            "label": "Ghost",
+                            "description": "Text only, filled on hover: menus and quiet links.",
+                            "overrides": {
+                                "component.button.background": "{color.surface.default}",
+                                "component.button.text": "{color.text.default}",
+                                "component.button.border": "{color.surface.default}"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "card": {
+            "background": {
+                "$type": "color",
+                "$value": "{color.surface.raised}",
+                "$description": "Card fill.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Card fill"
+                    }
+                }
+            },
+            "border": {
+                "$type": "color",
+                "$value": "{color.border.default}",
+                "$description": "Card edge.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Card edge"
+                    }
+                }
+            },
+            "shadow": {
+                "$type": "shadow",
+                "$value": "{shadow.sm}",
+                "$description": "Card at rest.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Card shadow"
+                    }
+                }
+            },
+            "shadow-hover": {
+                "$type": "shadow",
+                "$value": "{shadow.md}",
+                "$description": "Card on hover.",
+                "$extensions": {
+                    "variflow": {
+                        "label": "Card shadow (hover)"
+                    }
+                }
+            },
+            "$extensions": {
+                "variflow": {
+                    "label": "Card",
+                    "defaultVariant": "raised",
+                    "variants": {
+                        "raised": {
+                            "label": "Raised",
+                            "description": "Lifted off the page with a shadow.",
+                            "overrides": {}
+                        },
+                        "flat": {
+                            "label": "Flat",
+                            "description": "Sunk into the page, no shadow: lists inside articles.",
+                            "overrides": {
+                                "component.card.background": "{color.surface.sunken}",
+                                "component.card.shadow": [
+                                    {
+                                        "color": "#00000000",
+                                        "offsetX": {
+                                            "value": 0,
+                                            "unit": "px"
+                                        },
+                                        "offsetY": {
+                                            "value": 0,
+                                            "unit": "px"
+                                        },
+                                        "blur": {
+                                            "value": 0,
+                                            "unit": "px"
+                                        },
+                                        "spread": {
+                                            "value": 0,
+                                            "unit": "px"
+                                        }
+                                    }
+                                ],
+                                "component.card.shadow-hover": [
+                                    {
+                                        "color": "#00000000",
+                                        "offsetX": {
+                                            "value": 0,
+                                            "unit": "px"
+                                        },
+                                        "offsetY": {
+                                            "value": 0,
+                                            "unit": "px"
+                                        },
+                                        "blur": {
+                                            "value": 0,
+                                            "unit": "px"
+                                        },
+                                        "spread": {
+                                            "value": 0,
+                                            "unit": "px"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "$extensions": {
+        "variflow": {
+            "defaultScheme": "light",
+            "schemes": {
+                "light": {
+                    "label": "Light",
+                    "description": "Default for shop, journal and most content.",
+                    "overrides": {}
+                },
+                "dark": {
+                    "label": "Dark · night forest",
+                    "description": "Footers, evening trips, photo-heavy stories.",
+                    "overrides": {
+                        "color.surface.default": "{color.fern.950}",
+                        "color.surface.raised": "{color.fern.900}",
+                        "color.surface.sunken": "{color.base.black}",
+                        "color.surface.inverse": "{color.stone.50}",
+                        "color.surface.tint": "{color.fern.800}",
+                        "color.text.default": "{color.stone.50}",
+                        "color.text.muted": "{color.mist.300}",
+                        "color.text.inverse": "{color.stone.950}",
+                        "color.text.link": "{color.fern.300}",
+                        "color.text.link-hover": "{color.fern.200}",
+                        "color.action.primary": "{color.fern.300}",
+                        "color.action.on-primary": "{color.fern.950}",
+                        "color.action.secondary": "{color.river.300}",
+                        "color.border.default": "{color.fern.800}",
+                        "color.border.strong": "{color.fern.400}",
+                        "color.focus.ring": "{color.ember.300}",
+                        "color.feedback.success": "{color.fern.300}",
+                        "color.feedback.warning": "{color.moss.300}",
+                        "color.feedback.danger": "{color.ember.300}",
+                        "color.feedback.info": "{color.river.300}",
+                        "color.mix.target": "{color.base.white}"
+                    }
+                },
+                "brand": {
+                    "label": "Brand · deep fern",
+                    "description": "Calls to action, quotes, moments of pride.",
+                    "overrides": {
+                        "color.surface.default": "{color.fern.800}",
+                        "color.surface.raised": "{color.fern.700}",
+                        "color.surface.sunken": "{color.fern.900}",
+                        "color.surface.inverse": "{color.stone.50}",
+                        "color.surface.tint": "{color.fern.900}",
+                        "color.text.default": "{color.stone.50}",
+                        "color.text.muted": "{color.fern.200}",
+                        "color.text.inverse": "{color.fern.950}",
+                        "color.text.link": "{color.moss.200}",
+                        "color.text.link-hover": "{color.moss.100}",
+                        "color.action.primary": "{color.moss.200}",
+                        "color.action.on-primary": "{color.fern.950}",
+                        "color.action.secondary": "{color.river.200}",
+                        "color.border.default": "{color.fern.600}",
+                        "color.border.strong": "{color.fern.300}",
+                        "color.focus.ring": "{color.ember.300}",
+                        "color.feedback.success": "{color.fern.200}",
+                        "color.feedback.warning": "{color.moss.200}",
+                        "color.feedback.danger": "{color.ember.200}",
+                        "color.feedback.info": "{color.river.200}",
+                        "color.mix.target": "{color.base.white}"
+                    }
+                },
+                "muted": {
+                    "label": "Muted · warm stone",
+                    "description": "Repair, craft and visit-the-shop content.",
+                    "overrides": {
+                        "color.surface.default": "{color.stone.200}",
+                        "color.surface.raised": "{color.stone.100}",
+                        "color.surface.sunken": "{color.stone.300}",
+                        "color.surface.inverse": "{color.bark.900}",
+                        "color.surface.tint": "{color.bark.50}",
+                        "color.text.muted": "{color.stone.800}",
+                        "color.text.link": "{color.bark.700}",
+                        "color.text.link-hover": "{color.bark.800}",
+                        "color.action.primary": "{color.bark.700}",
+                        "color.action.secondary": "{color.river.700}",
+                        "color.border.default": "{color.stone.400}",
+                        "color.border.strong": "{color.stone.700}",
+                        "color.focus.ring": "{color.river.700}",
+                        "color.feedback.success": "{color.fern.800}",
+                        "color.feedback.warning": "{color.moss.800}",
+                        "color.feedback.danger": "{color.ember.800}",
+                        "color.feedback.info": "{color.river.800}"
+                    }
+                },
+                "seasonal": {
+                    "label": "Seasonal · ember",
+                    "description": "Autumn trips, larch season, events.",
+                    "overrides": {
+                        "color.surface.default": "{color.ember.50}",
+                        "color.surface.sunken": "{color.ember.100}",
+                        "color.surface.inverse": "{color.bark.950}",
+                        "color.surface.tint": "{color.moss.50}",
+                        "color.text.default": "{color.bark.950}",
+                        "color.text.muted": "{color.bark.700}",
+                        "color.text.inverse": "{color.ember.50}",
+                        "color.text.link": "{color.ember.700}",
+                        "color.text.link-hover": "{color.ember.800}",
+                        "color.action.primary": "{color.ember.700}",
+                        "color.action.on-primary": "{color.ember.50}",
+                        "color.action.secondary": "{color.bark.700}",
+                        "color.border.default": "{color.ember.200}",
+                        "color.border.strong": "{color.ember.600}",
+                        "color.focus.ring": "{color.river.700}",
+                        "color.feedback.danger": "{color.ember.800}"
+                    }
+                }
+            },
+            "contrastPairs": [
+                {
+                    "fg": "color.text.default",
+                    "bg": "color.surface.default",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.default",
+                    "bg": "color.surface.raised",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.default",
+                    "bg": "color.surface.sunken",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.default",
+                    "bg": "color.surface.tint",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.muted",
+                    "bg": "color.surface.default",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.muted",
+                    "bg": "color.surface.raised",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.muted",
+                    "bg": "color.surface.sunken",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.muted",
+                    "bg": "color.surface.tint",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.inverse",
+                    "bg": "color.surface.inverse",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.action.on-primary",
+                    "bg": "color.action.primary",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.action.on-primary",
+                    "bg": "color.action.primary-hover",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.action.on-primary",
+                    "bg": "color.action.primary-pressed",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.link",
+                    "bg": "color.surface.default",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.text.link-hover",
+                    "bg": "color.surface.default",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.action.secondary",
+                    "bg": "color.surface.default",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.action.secondary",
+                    "bg": "color.surface.raised",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.feedback.success",
+                    "bg": "color.surface.raised",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.feedback.warning",
+                    "bg": "color.surface.raised",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.feedback.danger",
+                    "bg": "color.surface.raised",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.feedback.info",
+                    "bg": "color.surface.raised",
+                    "rule": "text"
+                },
+                {
+                    "fg": "color.focus.ring",
+                    "bg": "color.surface.default",
+                    "rule": "ui"
+                },
+                {
+                    "fg": "color.focus.ring",
+                    "bg": "color.surface.raised",
+                    "rule": "ui"
+                },
+                {
+                    "fg": "color.border.strong",
+                    "bg": "color.surface.raised",
+                    "rule": "ui"
+                },
+                {
+                    "fg": "component.button.text",
+                    "bg": "component.button.background",
+                    "rule": "text"
+                },
+                {
+                    "fg": "component.button.text",
+                    "bg": "component.button.background-hover",
+                    "rule": "text"
+                }
+            ]
+        }
+    }
+}

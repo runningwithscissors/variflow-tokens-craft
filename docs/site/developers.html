@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developers · Variflow Tokens for Craft</title>
+<meta name="description" content="For plugin and module developers: the publish event, the services and the field value in PHP.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html" aria-current="page">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Developers</h1>
+    <article class="prose">
+<p>For plugin and module developers: what Variflow Tokens offers PHP code in Craft. For templates,
+see <a href="templates.html">Twig and GraphQL</a>.</p>
+<p>Two ways in:</p>
+<ul>
+<li><strong>The Integration API</strong> (<code>Plugin::getInstance()-&gt;integration</code>): the same contract, version and
+answers as the ExpressionEngine add-on's, for a plugin that offers tokens, schemes, variants or
+assets in its own editor. See <a href="#the-integration-api">The Integration API</a>.</li>
+<li><strong>The plugin's services</strong>, for code on your own site: builds, the live build, a field's value.</li>
+</ul>
+<p>A plugin that stores token references in its own storage can register a content source, so
+usage tracking, the build guard and renames cover it. See
+<a href="#writing-a-content-source">Writing a content source</a>.</p>
+<h2 id="the-integration-api"><a class="anchor" href="#the-integration-api" aria-hidden="true">#</a>The Integration API</h2>
+<pre><code class="language-php">use BisonDigital\Variflow\Craft\Plugin;
+use BisonDigital\Variflow\Craft\services\Integration;
+
+$variflow = Plugin::getInstance()?-&gt;integration;
+if ($variflow === null || Integration::API_VERSION &lt; 5) {
+    return; // Variflow Tokens isn't installed, or is older than you need
+}
+$siteId = Craft::$app-&gt;getSites()-&gt;getCurrentSite()-&gt;id;
+if (! $variflow-&gt;ready($siteId)) {
+    $why = $variflow-&gt;reason($siteId);   // &quot;Variflow has no live build for site 1 yet. …&quot;
+}
+</code></pre>
+<ul>
+<li><strong>Stable:</strong> it follows semver, so nothing in it changes incompatibly before 2.0. Check
+<code>API_VERSION</code> for what you use: 2 the grid, 3 component variants, 4 hidden tokens, 5 named
+assets, 6 (1.5.0) <code>schemes()</code> and pickers that load themselves, 7 (1.5.0) motion presets.
+Craft's first release is at 5.</li>
+<li><strong>Never throws:</strong> when Variflow can't serve a site (no tables, no live build), every query
+answers empty and <code>reason()</code> says why. Problems go to Craft's log, category <code>variflow</code>.</li>
+<li><strong>Plain data:</strong> it takes and returns arrays, strings and the value objects in
+<code>BisonDigital\Variflow\Platform\Integration</code> (<code>FieldOptions</code>, <code>PickerConfig</code>, <code>SourceCell</code>,
+<code>CellKey</code>) only.</li>
+<li><strong>The same answers as ExpressionEngine:</strong> both CMSs answer through the same code, so the same
+token file gives the same groups, tokens, variants, grid and assets.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ready($siteId)</code>, <code>reason($siteId)</code></td>
+<td>Whether the site can be served; why not</td>
+</tr>
+<tr>
+<td><code>options(array $settings, $siteId)</code></td>
+<td><code>FieldOptions</code>: what a picker with these settings offers (<code>mode</code>, <code>allowed_schemes</code>, <code>tiers</code>, <code>types</code>, <code>groups</code>, <code>explicit</code>, <code>default</code>, <code>display</code>, <code>hide_deprecated</code>, <code>component</code>, and from API 7 <code>motion_kind</code> for mode <code>motion</code>), validated as a field's are. Check <code>problems</code></td>
+</tr>
+<tr>
+<td><code>picker($options, $value, $inputName, $label = '', $compact = false, $readOnly = false)</code></td>
+<td><code>PickerConfig</code> for <code>&lt;vf-picker&gt;</code></td>
+</tr>
+<tr>
+<td><code>render(PickerConfig $config)</code></td>
+<td>The picker's markup, with a no-JavaScript fallback. On a CP request it registers the picker's asset bundle; elsewhere load <code>assets()</code>. From API 6 it works in the CP however it's inserted; see <a href="#pickers-added-after-page-load">Pickers added after page load</a></td>
+</tr>
+<tr>
+<td><code>assets()</code></td>
+<td><code>['scripts' =&gt; [module URLs], 'styles' =&gt; []]</code></td>
+</tr>
+<tr>
+<td><code>validate($value, $options, $previous = '')</code></td>
+<td>Null when <code>$value</code> may be saved, else a message (a field's save rule)</td>
+</tr>
+<tr>
+<td><code>output($reference, $params, $siteId, $options = null)</code></td>
+<td>Exactly what a Variflow Token field outputs. <code>modifier</code>: <code>''</code>, <code>value</code>, <code>class</code>, <code>handle</code>, <code>name</code>, <code>label</code>, and for a motion preset (API 7) <code>attribute</code> and <code>kind</code>; <code>part</code> for typography</td>
+</tr>
+<tr>
+<td><code>groups($siteId, $type = null)</code>, <code>tokens($siteId, $group, $type = null)</code>, <code>has($siteId, $path, $type = null)</code></td>
+<td>The live build's token groups and tokens; whether it has a token, group, <code>scheme:…</code>, variant or <code>motion:…</code> preset</td>
+</tr>
+<tr>
+<td><code>grid($siteId)</code></td>
+<td>The grid and layout presets (API 2), or null</td>
+</tr>
+<tr>
+<td><code>variants($siteId, $group = null)</code></td>
+<td>Component variants (API 3), with their previews</td>
+</tr>
+<tr>
+<td><code>schemes($siteId)</code></td>
+<td>The live build's schemes (API 6); see below</td>
+</tr>
+<tr>
+<td><code>motion($siteId)</code></td>
+<td>The live build's motion presets (API 7); see below</td>
+</tr>
+<tr>
+<td><code>namedAssets($siteId)</code>, <code>namedAsset($siteId, $name)</code></td>
+<td>The site's assets (API 5); see below</td>
+</tr>
+<tr>
+<td><code>recordUsage($source, $siteId, $entryId, $cells)</code>, <code>forget($source, $itemId)</code></td>
+<td>Keep a registered content source's usage rows current; see <a href="#writing-a-content-source">Writing a content source</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Not in Craft:</strong> EE's <code>settingsForm()</code>, which returns ExpressionEngine's shared-form rows. Build
+your plugin's settings with Craft's own form macros and pass what they post to <code>options()</code>.</p>
+<h3 id="schemes"><a class="anchor" href="#schemes" aria-hidden="true">#</a>Schemes</h3>
+<p>From 1.5.0 (<code>API_VERSION</code> 6), <code>schemes($siteId)</code> lists the live build's schemes, in the order a
+scheme picker shows them, with what its cards draw. Use it for a scheme control of your own, or
+to label a stored <code>scheme:…</code> value:</p>
+<pre><code class="language-php">if (Integration::API_VERSION &gt;= 6) {
+    foreach ($variflow-&gt;schemes($siteId) as $scheme) {
+        $options[] = ['label' =&gt; $scheme['label'], 'value' =&gt; $scheme['ref']];   // &quot;Dark&quot;, &quot;scheme:dark&quot;
+    }
+}
+</code></pre>
+<p>Each scheme has <code>name</code> (<code>dark</code>), <code>ref</code> (<code>scheme:dark</code>: store this), <code>label</code>, <code>description</code> (or
+null), <code>default</code> (true for the root scheme, when the file names one), <code>hidden</code> (kept out of
+editors' pickers, as <code>tokens()</code>' <code>hidden</code>; the token format can't hide a scheme yet, so false
+today) and <code>preview</code> (<code>surface</code>, <code>text</code>, <code>muted</code>, <code>action</code>: the colours a scheme card draws, or
+null for a role with no token). <code>[]</code> when there are no schemes, or no live build.</p>
+<h3 id="motion-presets"><a class="anchor" href="#motion-presets" aria-hidden="true">#</a>Motion presets</h3>
+<p>From 1.5.0 (<code>API_VERSION</code> 7), a token file can name motion presets
+(<a href="token-files.html#motion-presets">Motion presets</a>): entrances (Fade, Rise, Pop) that play once as an
+element scrolls into view, and interactions (Lift on hover) for hover, keyboard focus and press.
+<code>motion($siteId)</code> lists them in the order a motion picker offers them; a picker with
+<code>['mode' =&gt; 'motion', 'motion_kind' =&gt; 'entrance']</code> offers the entrances alone:</p>
+<pre><code class="language-php">if (Integration::API_VERSION &gt;= 7) {
+    foreach ($variflow-&gt;motion($siteId) as $preset) {
+        $options[] = ['label' =&gt; $preset['label'], 'value' =&gt; $preset['ref']];   // &quot;Rise&quot;, &quot;motion:rise&quot;
+    }
+}
+</code></pre>
+<p>Each preset has <code>name</code> (<code>rise</code>, the attribute value), <code>ref</code> (<code>motion:rise</code>: store this; <code>output()</code>
+gives <code>rise</code>, and <code>attribute</code> gives <code>data-vf-enter=&quot;rise&quot;</code>), <code>kind</code> (<code>entrance</code> or <code>interaction</code>),
+<code>attribute</code> (<code>data-vf-enter</code> or <code>data-vf-interact</code>), <code>label</code>, <code>description</code> (or null), <code>moves</code>
+(true when it moves or scales: what reduced motion takes away) and <code>preview</code> (what a motion card
+plays, resolved at the root: <code>duration</code>, <code>delay</code>, <code>easing</code>, an entrance's <code>from</code> and an
+interaction's <code>hover</code> and <code>press</code> states). <code>[]</code> when there are none, or no live build. The page
+needs <code>{{ variflowMotionCss() }}</code> for the attributes to do anything.</p>
+<h3 id="pickers-added-after-page-load"><a class="anchor" href="#pickers-added-after-page-load" aria-hidden="true">#</a>Pickers added after page load</h3>
+<p>From 1.5.0 (<code>API_VERSION</code> 6), a picker works wherever its markup lands in the control panel, with
+no script of yours: a full page, a <code>Craft.cp.renderFragment()</code> or slideout, HTML your controller
+returns that you set with <code>innerHTML</code>, a Vue <code>v-html</code>. Variflow registers a small loader on every
+CP page. It loads nothing until a <code>&lt;vf-picker&gt;</code> appears that isn't defined yet; then it imports
+the picker's bundle once and stops watching. A page that already has the bundle (from <code>render()</code>
+on a full page) doesn't load it twice.</p>
+<p>Before API 6, load <code>assets()</code> yourself for markup inserted after the page loads. Markup inside
+another component's shadow root is out of the loader's sight: call <code>window.Variflow?.loadPicker()</code>
+after inserting it (it returns a promise), or load <code>assets()</code>. On the front end, load <code>assets()</code>
+as before. Without JavaScript, the fallback inside <code>&lt;vf-picker&gt;</code> still posts the value.</p>
+<h3 id="assets"><a class="anchor" href="#assets" aria-hidden="true">#</a>Assets</h3>
+<p><code>namedAssets($siteId)</code> lists the logos and other files the token file and Tokens › Assets name,
+in build order. Offer them in your own image picker, store <code>asset:&lt;name&gt;</code>, and resolve it with
+<code>namedAsset()</code> when you output, so a file replaced on the Assets page follows on every page that
+uses it:</p>
+<pre><code class="language-php">$logo = $variflow-&gt;namedAsset($siteId, 'asset:logo');
+if ($logo !== null) {
+    echo Html::img($logo['url'], ['alt' =&gt; (string) $logo['alt']]);
+}
+</code></pre>
+<p>Each asset has <code>name</code>, <code>label</code>, <code>url</code> (as <code>:root</code> has it), <code>value</code> (as the file gives it), <code>alt</code>
+(<code>&quot;&quot;</code> for decorative, null when none is given), <code>description</code>, <code>cssName</code> (<code>--vf-asset-logo</code>) and
+<code>schemes</code> (scheme handle → URL, for the schemes that swap the file). An <code>&lt;img&gt;</code> can't follow
+<code>data-vf-scheme</code>; the CSS variable can.</p>
+<h3 id="in-templates"><a class="anchor" href="#in-templates" aria-hidden="true">#</a>In templates</h3>
+<p>The read-only queries are on <code>craft.variflow</code> for the current site: <code>schemes()</code> (API 6), <code>motion()</code> (API 7), <code>namedAssets()</code>,
+<code>namedAsset(name)</code>, <code>grid()</code>, <code>variants(group)</code>, <code>groups(type)</code>, <code>tokens(group, type)</code> and
+<code>has(path, type)</code>. See <a href="templates.html#assets">Twig and GraphQL</a>.</p>
+<h2 id="the-plugin-and-its-services"><a class="anchor" href="#the-plugin-and-its-services" aria-hidden="true">#</a>The plugin and its services</h2>
+<pre><code class="language-php">use BisonDigital\Variflow\Craft\Plugin;
+
+$plugin = Plugin::getInstance();
+$site = $plugin-&gt;siteConfigs-&gt;current();      // or -&gt;primary(), -&gt;forSite($siteIdOrHandle)
+$live = $plugin-&gt;builds-&gt;live($site);
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$plugin-&gt;siteConfigs-&gt;forSite(int|string $site)</code></td>
+<td>A site's resolved settings (<code>SiteConfig</code>): <code>config/variflow.php</code>, its <code>sites</code> entry, then the Settings page. <code>-&gt;tokensFile</code>, <code>-&gt;outputDir</code>, <code>-&gt;prefix</code>, <code>-&gt;siteId</code>, <code>-&gt;shortName</code> (the handle)</td>
+</tr>
+<tr>
+<td><code>$live-&gt;build()</code></td>
+<td>The live build (<code>BuildRecord</code>), or null</td>
+</tr>
+<tr>
+<td><code>$live-&gt;cssUrl()</code>, <code>$live-&gt;layoutUrl()</code></td>
+<td>The live stylesheet's and layout stylesheet's URLs, or null</td>
+</tr>
+<tr>
+<td><code>$live-&gt;css()</code>, <code>$live-&gt;layoutCss()</code></td>
+<td>Their contents</td>
+</tr>
+<tr>
+<td><code>$live-&gt;value($name, $part = null, $raw = false, $scheme = null)</code></td>
+<td>What <code>variflowValue()</code> outputs: <code>var(--vf-…)</code>, or the resolved value with <code>$raw</code>. Null when there's no such token</td>
+</tr>
+<tr>
+<td><code>$live-&gt;manifest()</code></td>
+<td>The live build's manifest: every token, scheme and variant, as an array</td>
+</tr>
+<tr>
+<td><code>$plugin-&gt;builds-&gt;build($site, 'cli')</code></td>
+<td>Run a build (<code>BuildResult</code>: <code>-&gt;ok()</code>, <code>-&gt;messages</code>, <code>-&gt;report</code>)</td>
+</tr>
+<tr>
+<td><code>$plugin-&gt;builds-&gt;verify($site)</code></td>
+<td>Check without publishing</td>
+</tr>
+<tr>
+<td><code>$plugin-&gt;builds-&gt;rollback($site, 'previous')</code></td>
+<td>Republish an earlier build (an ID, or <code>previous</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nothing here throws on the front end the way templates use it: with no live build, the <code>live</code>
+methods return null.</p>
+<h2 id="when-a-build-goes-live"><a class="anchor" href="#when-a-build-goes-live" aria-hidden="true">#</a>When a build goes live</h2>
+<p><code>Builds::EVENT_AFTER_PUBLISH</code> fires when a build or a rollback goes live, with the new build as
+<code>$event-&gt;build</code>. Use it to clear a cache that holds token values, warm a CDN, or tell a front end
+to fetch the new stylesheet:</p>
+<pre><code class="language-php">use BisonDigital\Variflow\Craft\events\BuildEvent;
+use BisonDigital\Variflow\Craft\services\Builds;
+use yii\base\Event;
+
+Event::on(Builds::class, Builds::EVENT_AFTER_PUBLISH, function (BuildEvent $event) {
+    $build = $event-&gt;build;    // -&gt;id, -&gt;siteId, -&gt;fileHash, -&gt;cssFile, -&gt;triggeredBy
+    Craft::$app-&gt;getElements()-&gt;invalidateCachesForElementType(\craft\elements\Entry::class);
+});
+</code></pre>
+<p>A build that changes nothing (&quot;Unchanged&quot;) doesn't publish, so the event doesn't fire. Variflow
+settles queued renames from the same event, so a listener of yours runs alongside that.</p>
+<h2 id="a-fields-value-in-php"><a class="anchor" href="#a-fields-value-in-php" aria-hidden="true">#</a>A field's value in PHP</h2>
+<p>A Variflow Token field's value is a <code>TokenValue</code>, the same object Twig gets:</p>
+<pre><code class="language-php">$look = $entry-&gt;getFieldValue('sectionLook');
+
+(string) $look;                 // 'data-vf-scheme=&quot;dark&quot;' (scheme), 'var(--vf-…)' (token), 'button:outline' (variant)
+$look-&gt;stored;                  // what's saved: 'scheme:dark', or '' when nothing is chosen
+$look-&gt;getName();               // the reference that applies (stored, or the field default)
+$look-&gt;getLabel();              // 'Dark'
+$look-&gt;getHandle();             // 'dark' (scheme and variant fields)
+$look-&gt;getClass();              // 'vf-scheme-dark' (scheme fields)
+$look-&gt;getValue();              // the resolved value (token fields); ['part' =&gt; 'font-size'] for typography
+$look-&gt;render(['part' =&gt; 'font-size']);
+$look-&gt;getState();              // 'default', 'selected', 'deprecated' or 'unresolved'
+$look-&gt;isEmpty();
+</code></pre>
+<p>Output is read from the live build of the element's site when you ask for it, so it follows the
+next build without re-saving the element.</p>
+<p><strong>Setting a value:</strong> <code>$entry-&gt;setFieldValue('sectionLook', 'scheme:dark')</code>, then save the element.
+Validation applies the field's save rule: a new value must be one of the field's current choices
+in the live build. <code>null</code> (or <code>''</code>) means &quot;use the default&quot;.</p>
+<h2 id="usage-and-other-element-types"><a class="anchor" href="#usage-and-other-element-types" aria-hidden="true">#</a>Usage and other element types</h2>
+<p>The usage index follows Craft's element events for any element whose field layout has a Variflow
+Token field, not only entries: saving, deleting and restoring a canonical element updates it,
+on each site. Drafts and revisions don't count. If your code writes field values without saving
+elements through Craft (raw SQL, an import with events off), run
+<code>php craft variflow/usage-rebuild</code> afterwards, or the build guard can't see that content.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="templates.html">Twig and GraphQL</a></li>
+<li><a href="field.html">The Variflow Token field</a></li>
+<li><a href="cli.html">Console commands</a></li>
+</ul>
+<h2 id="writing-a-content-source"><a class="anchor" href="#writing-a-content-source" aria-hidden="true">#</a>Writing a content source</h2>
+<p>A content source is somewhere your plugin stores token references outside a Variflow Token field:
+its own table, or JSON in a field of its own. Register one and Variflow covers it like a Variflow
+Token field:</p>
+<ul>
+<li><strong>Usage:</strong> <code>php craft variflow/usage-rebuild</code> reads <code>cells()</code>; after an element saves or is
+restored, Variflow re-reads <code>cellsFor()</code> for it; <code>recordUsage()</code> lets you push changes as they
+happen. A token's page lists the references.</li>
+<li><strong>The build guard:</strong> a build can't remove a token, scheme or variant your content uses.</li>
+<li><strong>Renames, deprecations and remaps</strong> <code>find()</code> and <code>replace()</code> your values.</li>
+</ul>
+<p>Variflow never reads or writes your storage itself. The interface,
+<code>BisonDigital\Variflow\Platform\Integration\ContentSource</code>, and its rules are the
+ExpressionEngine add-on's, word for word:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name()</code></td>
+<td>Your source's name: lower case letters, digits and <code>_</code>, starting with a letter, up to 32 characters. <code>entries</code> is taken</td>
+</tr>
+<tr>
+<td><code>available()</code></td>
+<td>Whether your storage is there to read</td>
+</tr>
+<tr>
+<td><code>cells($siteId)</code></td>
+<td>Every stored value on a site, empty ones included</td>
+</tr>
+<tr>
+<td><code>cellsFor($siteId, $entryId)</code></td>
+<td>One element's values (none if your content isn't element content)</td>
+</tr>
+<tr>
+<td><code>find($siteId, $reference)</code></td>
+<td>Exactly the cells whose value, ignoring surrounding whitespace, is <code>$reference</code></td>
+</tr>
+<tr>
+<td><code>replace($key, $from, $to)</code></td>
+<td>Write <code>$to</code> where the value is still <code>$from</code>; whether it wrote</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each <code>SourceCell</code> has a <code>CellKey</code> (your <code>name()</code>, the site, the element ID or 0, an <code>itemId</code> only
+you understand, up to 191 characters and stable across reads), the stored <code>value</code>, a
+<code>description</code> for the control panel and an optional <code>editUrl</code> (a CP path, not a full URL).
+Don't throw: if you do, Variflow catches it, logs it (category <code>variflow</code>), lists it in
+<code>variflow/doctor</code> and treats the call as returning nothing.</p>
+<h3 id="registering"><a class="anchor" href="#registering" aria-hidden="true">#</a>Registering</h3>
+<pre><code class="language-php">use BisonDigital\Variflow\Craft\events\RegisterContentSourcesEvent;
+use BisonDigital\Variflow\Craft\services\Usage;
+use yii\base\Event;
+
+Event::on(Usage::class, Usage::EVENT_REGISTER_CONTENT_SOURCES, function (RegisterContentSourcesEvent $e) {
+    $e-&gt;registrar-&gt;add(new NotesSource());
+});
+</code></pre>
+<p>Register it in your plugin's <code>init()</code>. The event fires once per request, the first time Variflow
+needs its sources. A source whose name is invalid or taken, or that throws, is skipped and
+logged, and <code>variflow/doctor</code> lists it under <strong>Content sources skipped</strong>.</p>
+<h3 id="keeping-usage-current"><a class="anchor" href="#keeping-usage-current" aria-hidden="true">#</a>Keeping usage current</h3>
+<p>Either let Variflow re-read <code>cellsFor()</code> after each element save (content stored with an
+element), or call <code>recordUsage()</code> as your plugin saves:</p>
+<pre><code class="language-php">$variflow = Plugin::getInstance()?-&gt;integration;
+$variflow?-&gt;recordUsage('notes', $siteId, $entryId, $cells); // replaces those items' rows
+$variflow?-&gt;forget('notes', $itemId);                       // after you delete an item
+</code></pre>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="changelog.html"><span>Previous</span>Changelog</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#the-integration-api">The Integration API</a></li>
+      <li class="l3"><a href="#schemes">Schemes</a></li>
+      <li class="l3"><a href="#motion-presets">Motion presets</a></li>
+      <li class="l3"><a href="#pickers-added-after-page-load">Pickers added after page load</a></li>
+      <li class="l3"><a href="#assets">Assets</a></li>
+      <li class="l3"><a href="#in-templates">In templates</a></li>
+      <li class="l2"><a href="#the-plugin-and-its-services">The plugin and its services</a></li>
+      <li class="l2"><a href="#when-a-build-goes-live">When a build goes live</a></li>
+      <li class="l2"><a href="#a-fields-value-in-php">A field's value in PHP</a></li>
+      <li class="l2"><a href="#usage-and-other-element-types">Usage and other element types</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+      <li class="l2"><a href="#writing-a-content-source">Writing a content source</a></li>
+      <li class="l3"><a href="#registering">Registering</a></li>
+      <li class="l3"><a href="#keeping-usage-current">Keeping usage current</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

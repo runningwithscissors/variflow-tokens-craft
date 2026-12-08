@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changing tokens · Variflow Tokens for Craft</title>
+<meta name="description" content="Rename, deprecate, queued changes and remap.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html" aria-current="page">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Changing tokens</h1>
+    <article class="prose">
+<p>Entries store token names. Change a name in the token file and every entry that stores it would
+break, so Variflow changes names in two steps: first the token file, then (if you want) the stored
+data. At no point does content point at a name the live build can't resolve.</p>
+<p>The control panel never writes your token file. <strong>Rename</strong> and <strong>Deprecate</strong> record what you asked
+for and give you the exact patch to commit. The change happens when a build from the updated file
+goes live.</p>
+<p>Rename, Deprecate and Remap need the <strong>Run builds and roll back</strong> permission.</p>
+<h2 id="renaming-a-token"><a class="anchor" href="#renaming-a-token" aria-hidden="true">#</a>Renaming a token</h2>
+<p>Open the token (<strong>Variflow Tokens</strong>, click its label) and choose <strong>Rename…</strong>. The page shows:</p>
+<ul>
+<li><strong>Impact:</strong> stored references, entries, fields and sections, and the tokens that alias this
+one. Below it, the fields whose settings name the token: see
+<a href="#field-settings-that-name-a-token">Field settings that name a token</a>.</li>
+<li><strong>The new name:</strong> checked when you click <strong>Preview</strong> (valid, not taken, no clash with another
+token's CSS name).</li>
+<li><strong>Stored entry data:</strong> what happens to content (below).</li>
+<li><strong>The patch:</strong> &quot;Commit this to &quot;, the diff, and <strong>Copy patch</strong>.</li>
+</ul>
+<p>The patch moves the token to its new name, keeps the old name under
+<code>$extensions.variflow.renames</code>, and updates every reference to it in the file. Commit it, then
+build.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Stored data</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alias only</strong> (the default)</td>
+<td>Entries keep the old name, which resolves to the new token. Nothing in your content changes.</td>
+</tr>
+<tr>
+<td><strong>Also rewrite stored entry data, after the next build</strong></td>
+<td>Queued. Once a build with the new name is live, entries are rewritten to the new name.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="deprecating-a-token"><a class="anchor" href="#deprecating-a-token" aria-hidden="true">#</a>Deprecating a token</h2>
+<p><strong>Deprecate…</strong> adds <code>$deprecated</code> (with the replacement, if you pick one) to the token.</p>
+<ul>
+<li><strong>Editors</strong> stop being offered the token. Entries that already use it keep rendering it, and
+editors see it marked as being retired, with <strong>Switch to …</strong> when there's a replacement.</li>
+<li><strong>Also swap stored values to the replacement:</strong> changes those entries straight away, because
+the replacement already exists.</li>
+</ul>
+<h2 id="pending-and-queued-changes"><a class="anchor" href="#pending-and-queued-changes" aria-hidden="true">#</a>Pending and queued changes</h2>
+<p>Every change shows on the token's page (with <strong>Copy patch</strong> and <strong>Cancel</strong>) and under
+<strong>Builds › Queued changes</strong> until it settles. The Tokens page marks the token <strong>Pending</strong>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pending</td>
+<td>Waiting for the token file to contain the change</td>
+</tr>
+<tr>
+<td>Queued</td>
+<td>A rename whose stored data is rewritten once the new name is live</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>Settled</td>
+</tr>
+<tr>
+<td>Cancelled</td>
+<td>Stopped before it ran</td>
+</tr>
+<tr>
+<td>Failed</td>
+<td>The rewrite hit an error; the note says why, and <strong>Retry</strong> runs it again</td>
+</tr>
+</tbody>
+</table></div>
+<p>A token can have one open change at a time. Cancel a pending or queued one from its page or from
+Builds.</p>
+<h2 id="field-settings-that-name-a-token"><a class="anchor" href="#field-settings-that-name-a-token" aria-hidden="true">#</a>Field settings that name a token</h2>
+<p>A Variflow Token field can list its tokens by name (<strong>Exactly these tokens</strong>) and name a
+<strong>Default</strong>. In Craft those settings live in project config, so Variflow never rewrites them: a
+change made on production would be overwritten by the next project config deploy, or refused
+when admin changes are off.</p>
+<ul>
+<li><strong>They keep working.</strong> A renamed token still resolves through <code>renames</code>, so a field that lists
+the old name keeps offering it, and a default that names it still outputs it.</li>
+<li><strong>You're told which.</strong> The Rename and Deprecate page lists the fields whose settings name the
+token, and a finished change's note adds &quot;Field settings that still name color.action.secondary:
+Field &quot;Accent&quot;.&quot; Update them in each field's settings, in development, and deploy the project
+config.</li>
+<li><strong>Filters that leave the token out.</strong> A field with no explicit list that filters by tier, type
+or group can stop offering the token: the old name passed the filter and the new one doesn't.
+The page warns, e.g. &quot;Field &quot;Accent&quot; filters by group color.brand; color.action.accent is
+outside it.&quot;, so you can widen the filter.</li>
+</ul>
+<h2 id="when-rewrites-run"><a class="anchor" href="#when-rewrites-run" aria-hidden="true">#</a>When rewrites run</h2>
+<p>After every publish (a build or a rollback), Variflow checks the site's open changes against the
+new live build, and runs a queued rewrite once the new name is live:</p>
+<ul>
+<li><strong>Console builds</strong> (<code>php craft variflow/build</code>, as a deploy runs it) settle changes at once, so
+a deploy needs no queue runner.</li>
+<li><strong>Control panel builds</strong> push a queue job, which Craft's queue runs on the next control panel
+request (or your queue worker, if you run one).</li>
+<li><strong>Where it looks:</strong> stored values exactly equal to the old name, in Variflow Token fields,
+Matrix nested entries included. Nothing else in an entry is touched.</li>
+<li><strong>Through the element API:</strong> each value is written by saving the element, so Craft's events,
+search indexes and caches see the change.</li>
+<li><strong>Safe to repeat:</strong> every write checks the value is still the old name, so an interrupted
+rewrite can simply run again.</li>
+<li><strong>Revisions:</strong> each changed entry gets a revision (&quot;Variflow Tokens: token references
+rewritten.&quot;), of the top-level entry for a Matrix entry, where its section keeps revisions. The
+Rename page names sections that don't, before you queue anything.</li>
+<li><strong>Failures:</strong> a rewrite that fails never fails the build, because the build is already
+published.</li>
+</ul>
+<p>On the command line, <code>php craft variflow/rewrite-run</code> does the same and says what's still
+waiting.</p>
+<h2 id="undo"><a class="anchor" href="#undo" aria-hidden="true">#</a>Undo</h2>
+<p>Craft's entry revisions hold everything a rewrite changes, so to undo a rename's rewrite, a swap or
+a remap, restore the entries' revisions as usual, or make the opposite change.</p>
+<h2 id="remapping-removed-tokens"><a class="anchor" href="#remapping-removed-tokens" aria-hidden="true">#</a>Remapping removed tokens</h2>
+<p>If a new token file removes tokens that content still uses, the build fails and says so. Click
+<strong>Remap usage…</strong> on the failure banner:</p>
+<ol>
+<li>Pick a replacement for each removed token: one that's in both the live build and the new
+file.</li>
+<li><strong>Apply.</strong> Stored values move to the replacements now, while the old build is still live.</li>
+<li>Rebuild: the page ticks the box to rebuild once the values have moved. The removal now
+passes.</li>
+</ol>
+<p>A field whose settings name the removed token (its explicit list or default) isn't changed: update
+it yourself (see <a href="#field-settings-that-name-a-token">Field settings that name a token</a>).</p>
+<p><strong>A name neither build has.</strong> Content can store a name the live build doesn't have as a token
+either: a reference that was already broken, or an old name the live build only resolves through
+a rename. Its type is unknown, so the replacement can be any token that's in both builds, and
+isn't deprecated in the new file. The list starts with the tokens nearest the old name
+(<code>color.brand.*</code>, then <code>color.*</code>), then the rest grouped by type. The page notes &quot;Neither build
+has this token, so its type is unknown: check the replacement suits where it's used&quot;, and there's
+no colour difference to show.</p>
+<p>Remap is how a stuck deploy gets unstuck, and it works whether or not admin changes are on.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="token-files.html">Token files</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="cli.html">Console commands</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="control-panel.html"><span>Previous</span>The control panel</a>
+      <a class="next" href="retrofitting.html"><span>Next</span>Retrofitting a site</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#renaming-a-token">Renaming a token</a></li>
+      <li class="l2"><a href="#deprecating-a-token">Deprecating a token</a></li>
+      <li class="l2"><a href="#pending-and-queued-changes">Pending and queued changes</a></li>
+      <li class="l2"><a href="#field-settings-that-name-a-token">Field settings that name a token</a></li>
+      <li class="l2"><a href="#when-rewrites-run">When rewrites run</a></li>
+      <li class="l2"><a href="#undo">Undo</a></li>
+      <li class="l2"><a href="#remapping-removed-tokens">Remapping removed tokens</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

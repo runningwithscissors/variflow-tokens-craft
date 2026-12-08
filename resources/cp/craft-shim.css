@@ -1,0 +1,19 @@
+/*
+ * The Variflow Tokens CP pages reuse the EE add-on's stylesheet (variflow-cp.css, copied by
+ * tools/build.php). It draws the add-on's own things (previews, scheme samples, diffs, the build
+ * strip) and leans on EE's panels for boxes; these rules give those panels Craft's look.
+ */
+.vf-cp { --vf-pad: 24px; }
+.vf-cp .panel {
+  background: var(--white, #fff);
+  border-radius: var(--large-border-radius, 5px);
+  box-shadow: 0 0 0 1px var(--hairline-color, rgba(51, 64, 77, 0.1)), 0 2px 12px var(--shadow-color, rgba(31, 41, 51, 0.1));
+  overflow: hidden;
+}
+.vf-cp .panel-heading { padding: 14px var(--vf-pad); border-bottom: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); }
+.vf-cp .panel-body { padding: 16px var(--vf-pad); }
+.vf-cp .title-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vf-cp .title-bar__title { margin: 0; font-size: 15px; }
+.vf-cp h1 { font-size: 20px; margin: 0 0 4px; }
+.vf-cp .vf-head form { display: inline; }
+.vf-cp select { max-width: 220px; }

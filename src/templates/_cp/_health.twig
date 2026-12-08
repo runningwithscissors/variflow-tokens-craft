@@ -1,0 +1,30 @@
+{#
+ # The Health panel (health from CpController::health()): on Health and the empty Tokens page.
+ # When cssLater is set, the CSS URL line says "checking…" and variflow-cp.js asks for it.
+ #}
+{% set later = health.cssLater %}
+{% set keys = health.checks|column('key') %}
+{% set pendingAfter = later ? ('live_build' in keys ? 'live_build' : keys|last) : null %}
+<section class="panel vf-health"{% if later %} data-vf-health-check="{{ later.check }}" data-vf-health-failed="{{ vfText('variflow_cp_health_no_answer')|striptags }}"{% endif %}>
+    <div class="panel-heading"><div class="title-bar">
+        <h3 class="title-bar__title">{{ vfText('variflow_cp_health_title') }}</h3>
+        <div class="title-bar__extra-tools"><strong class="vf-health__summary" data-vf-health-summary aria-live="polite">{{ health.summary }}</strong></div>
+    </div></div>
+    <div class="panel-body">
+    <p class="vf-small vf-muted">{{ vfText('variflow_cp_health_run_as', health.runAs) }}</p>
+    <ul class="vf-health__list">
+        {% for c in health.checks %}
+            {% include 'variflow/_cp/_health_row' with {c: c} only %}
+            {% if later and c.key == pendingAfter %}
+                <li class="vf-health__row" data-vf-health-key="css_url">
+                    <span class="vf-badge vf-badge--outline" data-vf-health-pending>{{ vfText('variflow_cp_health_checking') }}</span>
+                    <div>
+                        <strong>CSS URL</strong> <span class="vf-health__detail">{{ later.url }}</span>
+                        <a class="vf-small" href="{{ later.now }}">{{ vfText('variflow_cp_health_check_now') }}</a>
+                    </div>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    </div>
+</section>

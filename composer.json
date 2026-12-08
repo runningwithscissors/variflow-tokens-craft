@@ -1,0 +1,54 @@
+{
+    "name": "bison-digital/craft-variflow",
+    "description": "W3C design tokens in Craft: hashed CSS builds with rollback, and Twig functions to load them.",
+    "type": "craft-plugin",
+    "version": "1.0.0",
+    "keywords": [
+        "craft",
+        "cms",
+        "craftcms",
+        "craft-plugin",
+        "design tokens",
+        "dtcg",
+        "css"
+    ],
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Bison Digital",
+            "homepage": "https://bisondigital.com"
+        }
+    ],
+    "support": {
+        "docs": "https://gobison.digital/docs/variflow-tokens-craft"
+    },
+    "require": {
+        "php": ">=8.2",
+        "craftcms/cms": "^5.0.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "BisonDigital\\Variflow\\Craft\\": "src/",
+            "BisonDigital\\Variflow\\Core\\": "lib/variflow-core/src/",
+            "BisonDigital\\Variflow\\Platform\\": "lib/variflow-platform/src/"
+        }
+    },
+    "extra": {
+        "handle": "variflow",
+        "name": "Variflow Tokens",
+        "developer": "Bison Digital",
+        "developerUrl": "https://bisondigital.com",
+        "documentationUrl": "https://gobison.digital/docs/variflow-tokens-craft",
+        "changelogUrl": "https://raw.githubusercontent.com/bison-digital/craft-variflow/main/CHANGELOG.md",
+        "class": "BisonDigital\\Variflow\\Craft\\Plugin"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        },
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true,
+            "craftcms/plugin-installer": true
+        }
+    }
+}

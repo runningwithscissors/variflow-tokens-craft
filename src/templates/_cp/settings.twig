@@ -1,0 +1,125 @@
+{# Settings: config/variflow.php's values read-only; auto-build, contrast and builds-to-keep per site. #}
+{% extends 'variflow/_cp/_layout' %}
+{% import '_includes/forms' as forms %}
+{% set disabled = not canSave %}
+
+
+{% block actionButton %}
+    {% if canBuild %}
+        <a class="btn" href="{{ cpUrl('variflow/import', {site: vfSiteHandle}) }}">Import tokens</a>
+        <a class="btn" href="{{ cpUrl('variflow/convert', {site: vfSiteHandle}) }}">Convert a field</a>
+    {% endif %}
+{% endblock %}
+
+{% block vfContent %}
+    <p class="vf-muted">{{ vfText('variflow_cp_settings_intro', vfSiteHandle) }}</p>
+
+    {% if problems is not empty %}
+        <div class="vf-banner"><h2>{{ vfText('variflow_cp_config_problems') }}</h2><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+    {% endif %}
+
+    <section class="panel">
+        <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_set_files') }}</h3></div></div>
+        <div class="panel-body">
+            <p class="vf-muted vf-small" style="margin-bottom: 12px">{{ vfText('variflow_cp_set_files_intro') }}</p>
+            <table class="vf-table vf-settings-table">
+                <tbody>
+                {% for row in paths %}
+                    {% set label = row[0] %}{% set key = row[1] %}{% set value = row[2] %}{% set exists = row[3] %}
+                    <tr>
+                        <td><strong>{{ vfText(label) }}</strong><span class="vf-muted vf-small" style="display: block"><code>{{ key }}</code></span></td>
+                        <td>
+                            {% if value is null %}
+                                <span class="vf-muted">{{ vfText('variflow_cp_not_set') }}</span>
+                            {% else %}
+                                <code>{{ value }}</code>
+                                {% if exists is same as(true) %} <span class="vf-badge vf-badge--ok">{{ vfText('variflow_found') }}</span>{% elseif exists is same as(false) %} <span class="vf-badge vf-badge--err">{{ vfText('variflow_missing') }}</span>{% endif %}
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right">
+                            {% if value is not null %}
+                                {% set line = "'" ~ key ~ "' => '" ~ value ~ "'," %}
+                                <button type="button" class="btn small" data-vf-copy="{{ line }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}" title="{{ line }}">{{ vfText('variflow_cp_copy_line') }}</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                    <tr>
+                        <td><strong>{{ vfText('variflow_cp_set_maps') }}</strong><span class="vf-muted vf-small" style="display: block"><code>maps</code></span></td>
+                        <td colspan="2">
+                            {% if maps is empty %}<span class="vf-muted vf-small">{{ vfText('variflow_cp_set_maps_none') }}</span>{% endif %}
+                            {% for m in maps %}<div><code>{{ m }}</code></div>{% endfor %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_set_builds') }}</h3></div></div>
+        <form method="post" accept-charset="UTF-8">
+            {{ csrfInput() }}{{ actionInput('variflow/cp/save-settings') }}{{ hiddenInput('site', vfSiteHandle) }}
+            <div class="panel-body">
+                {% if not canSave %}
+                    <p class="vf-muted" style="margin-bottom: 12px">🔒 {{ vfText('variflow_cp_need_super_admin') }}</p>
+                {% endif %}
+                {{ forms.selectField({
+                    label: vfText('variflow_cp_set_auto')|striptags,
+                    instructions: vfText('variflow_cp_set_auto_desc', vfText(effective.auto_build ? 'variflow_cp_on' : 'variflow_cp_off'))|striptags,
+                    id: 'vf-auto',
+                    name: 'auto_build',
+                    value: locked.auto_build ? (effective.auto_build ? 'y' : 'n') : values.auto_build,
+                    disabled: disabled or locked.auto_build,
+                    options: [
+                        { label: vfText('variflow_cp_auto_default')|striptags, value: '' },
+                        { label: vfText('variflow_cp_auto_on')|striptags, value: 'y' },
+                        { label: vfText('variflow_cp_auto_off')|striptags, value: 'n' },
+                    ],
+                    tip: locked.auto_build ? vfText('variflow_cp_set_in_config')|striptags ~ ': ' ~ configKeys.auto_build : null,
+                    errors: errors.auto_build is defined ? [vfText(errors.auto_build)|striptags] : [],
+                }) }}
+                {{ forms.selectField({
+                    label: vfText('variflow_cp_set_strict')|striptags,
+                    instructions: vfText('variflow_cp_set_strict_desc')|striptags,
+                    id: 'vf-strict',
+                    name: 'contrast_strict',
+                    value: (locked.contrast_strict ? effective.contrast_strict : values.contrast_strict == 'y') ? 'y' : 'n',
+                    disabled: disabled or locked.contrast_strict,
+                    options: [
+                        { label: vfText('variflow_cp_strict_off')|striptags, value: 'n' },
+                        { label: vfText('variflow_cp_strict_on')|striptags, value: 'y' },
+                    ],
+                    tip: locked.contrast_strict ? vfText('variflow_cp_set_in_config')|striptags ~ ': ' ~ configKeys.contrast_strict : null,
+                    errors: errors.contrast_strict is defined ? [vfText(errors.contrast_strict)|striptags] : [],
+                }) }}
+                {{ forms.textField({
+                    label: vfText('variflow_cp_set_keep')|striptags,
+                    instructions: vfText('variflow_cp_set_keep_desc')|striptags,
+                    id: 'vf-keep',
+                    name: 'keep_builds',
+                    type: 'number',
+                    min: 1,
+                    max: keepMax,
+                    size: 5,
+                    value: locked.keep_builds ? effective.keep_builds : values.keep_builds,
+                    disabled: disabled or locked.keep_builds,
+                    tip: locked.keep_builds ? vfText('variflow_cp_set_in_config')|striptags ~ ': ' ~ configKeys.keep_builds : null,
+                    errors: errors.keep_builds is defined ? [vfText(errors.keep_builds)|striptags] : [],
+                }) }}
+            </div>
+            {% if canSave %}
+                <div class="panel-body"><button class="btn submit" type="submit">{{ vfText('variflow_cp_save') }}</button></div>
+            {% endif %}
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_system') }}</h3></div></div>
+        <div class="panel-body">
+            <dl class="vf-dl">
+                {% for label, value in system %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+            </dl>
+        </div>
+    </section>
+{% endblock %}

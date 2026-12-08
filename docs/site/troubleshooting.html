@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Variflow Tokens for Craft</title>
+<meta name="description" content="Start with variflow/doctor, then symptoms and fixes.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html" aria-current="page">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Troubleshooting</h1>
+    <article class="prose">
+<h2 id="start-with-variflowdoctor"><a class="anchor" href="#start-with-variflowdoctor" aria-hidden="true">#</a>Start with variflow/doctor</h2>
+<pre><code class="language-sh">php craft variflow/doctor
+</code></pre>
+<p>It checks the whole set-up and prints one line per check:</p>
+<ul>
+<li><strong><code>ok</code>:</strong> fine.</li>
+<li><strong><code>warn</code>:</strong> works, but worth a look.</li>
+<li><strong><code>FAIL</code>:</strong> needs fixing.</li>
+</ul>
+<p>Every line that isn't <code>ok</code> comes with what to do (→). Include the output whenever you ask for
+help. Add <code>--site=&lt;handle&gt;</code> to check another site.</p>
+<p>No terminal? <strong>Variflow Tokens › Health</strong> in the control panel shows the same checks
+(<a href="control-panel.html#health">Health</a>).</p>
+<h2 id="the-section-doesnt-change-colour"><a class="anchor" href="#the-section-doesnt-change-colour" aria-hidden="true">#</a>The section doesn't change colour</h2>
+<ol>
+<li><strong>Check the stylesheet loads.</strong> View the page source: the <code>&lt;head&gt;</code> should have
+<code>&lt;link rel=&quot;stylesheet&quot; href=&quot;…/tokens.&lt;hash&gt;.css&quot;&gt;</code> from <code>{{ variflowCss() }}</code>, and it should
+open in the browser.
+<ul>
+<li><strong>No link:</strong> there's no live build yet for this site. Run <code>php craft variflow/build</code>.</li>
+<li><strong>The link returns 404:</strong> the build's files are missing from the output folder. Run
+<code>variflow/build</code> to write them again, or check that <code>outputUrl</code> matches <code>outputDir</code> in
+<code>config/variflow.php</code>.</li>
+</ul>
+</li>
+<li><strong>Check the attribute is there.</strong> The element should have <code>data-vf-scheme=&quot;dark&quot;</code>: put
+<code>{{ entry.sectionLook }}</code> inside the opening tag.</li>
+<li><strong>Check your CSS uses the tokens.</strong> A scheme only changes token values, so your CSS has to use
+the tokens (<code>background: var(--vf-color-surface-default)</code>). Your own rules win over Variflow's
+layers.</li>
+</ol>
+<p>Craft's log (<code>storage/logs/web-*.log</code>, category <code>variflow</code>) says why a function or field output
+nothing.</p>
+<h2 id="my-css-didnt-change-after-a-deploy"><a class="anchor" href="#my-css-didnt-change-after-a-deploy" aria-hidden="true">#</a>My CSS didn't change after a deploy</h2>
+<ul>
+<li><strong>Did the build run?</strong> <code>variflow/build</code> prints &quot;Published build #…&quot;, or &quot;Unchanged&quot; when the
+output is the same as the live build.</li>
+<li><strong>Did it build the right site?</strong> Without <code>--site</code>, it builds the primary site. Use
+<code>--site=all</code>.</li>
+<li><strong>A cached page?</strong> The CSS file name changes with every build, so a cached page (Craft's
+<code>{% cache %}</code>, static caching, a CDN) keeps the old link until its cache clears.</li>
+<li><strong>Did the build fail?</strong> It says so, and the previous build stays live. The <strong>Builds</strong> page
+explains the error.</li>
+</ul>
+<h2 id="a-build-failed-with-removed_in_use"><a class="anchor" href="#a-build-failed-with-removed_in_use" aria-hidden="true">#</a>A build failed with <code>removed_in_use</code></h2>
+<p>The new token file removes tokens that content still uses. The error lists each token and how many
+places use it. Either:</p>
+<ul>
+<li><strong>Rename it properly</strong> (the old name keeps resolving): use <strong>Rename…</strong> on the token's page in
+the old build, and commit the patch.</li>
+<li><strong>Remap it:</strong> <strong>Builds › Remap usage…</strong> moves content onto replacements, then rebuild.</li>
+<li><strong>Add it to <code>renames</code>:</strong> put the old name under <code>$extensions.variflow.renames</code>, pointing at its
+replacement.</li>
+</ul>
+<p>See <a href="changing-tokens.html">Changing tokens</a>.</p>
+<h2 id="a-build-failed-with-another-error"><a class="anchor" href="#a-build-failed-with-another-error" aria-hidden="true">#</a>A build failed with another error</h2>
+<p><code>php craft variflow/verify</code> lists every error with the file and line, for example a missing
+reference or a reference loop. Fix the file and build again. Until then the previous build stays
+live.</p>
+<h2 id="the-picker-shows-plain-radio-buttons"><a class="anchor" href="#the-picker-shows-plain-radio-buttons" aria-hidden="true">#</a>The picker shows plain radio buttons</h2>
+<p>The field's editor components didn't load. They're in the plugin's <code>resources/build/</code> folder: if
+it's missing, reinstall the plugin with Composer. If it's there, clear Craft's caches
+(<strong>Utilities › Caches</strong>, including the control panel resources) and hard-reload the control panel
+(⌘⇧R / Ctrl+F5). The plain controls still save correctly.</p>
+<h2 id="the-field-says-tokens-arent-built-yet-so-theres-nothing-to-choose-from"><a class="anchor" href="#the-field-says-tokens-arent-built-yet-so-theres-nothing-to-choose-from" aria-hidden="true">#</a>The field says &quot;Tokens aren't built yet, so there's nothing to choose from&quot;</h2>
+<p>There's no live build for the site being edited. Run <code>php craft variflow/build --site=&lt;handle&gt;</code>,
+or <strong>Rebuild from file</strong> on the Builds page. Any value an entry already has is kept meanwhile.</p>
+<h2 id="editors-see-the-saved-look-was-removed-or-saved-choice-not-found"><a class="anchor" href="#editors-see-the-saved-look-was-removed-or-saved-choice-not-found" aria-hidden="true">#</a>Editors see &quot;The saved look was removed&quot; or &quot;Saved choice not found&quot;</h2>
+<p>The entry stores a token or scheme that the live build no longer has. It renders the field's
+default until an editor picks again. To fix many entries at once, remap the removed token
+(<strong>Builds › Remap usage…</strong>) or add it to <code>renames</code>. After a conversion with the escape hatch on,
+the raw values kept are shown this way too.</p>
+<h2 id="an-entry-wont-save-that-choice-isnt-available-for-this-field"><a class="anchor" href="#an-entry-wont-save-that-choice-isnt-available-for-this-field" aria-hidden="true">#</a>An entry won't save: &quot;That choice isn't available for this field&quot;</h2>
+<p>A new value must be one of the field's current choices in the live build. If the field's filters
+changed, or the token was removed, pick another value. An unchanged value always saves. The same
+check runs when a draft is applied.</p>
+<h2 id="the-plugins-files-and-database-are-different-versions"><a class="anchor" href="#the-plugins-files-and-database-are-different-versions" aria-hidden="true">#</a>The plugin's files and database are different versions</h2>
+<p>Doctor says &quot;files x, installed y&quot; under <strong>Plugin version</strong>: the plugin was updated but its
+migrations haven't run. Run <code>php craft up</code>, or apply the update from <strong>Utilities › Updates</strong>.</p>
+<h2 id="variflow-tokens-isnt-in-the-nav-or-a-button-is-missing"><a class="anchor" href="#variflow-tokens-isnt-in-the-nav-or-a-button-is-missing" aria-hidden="true">#</a>Variflow Tokens isn't in the nav, or a button is missing</h2>
+<ul>
+<li><strong>Access:</strong> the nav item needs <strong>Access Variflow Tokens</strong> and <strong>View tokens, schemes and
+builds</strong>.</li>
+<li><strong>Rebuild, Roll back, Rename, Deprecate, Remap, Import and Convert</strong> need <strong>Run builds and roll
+back</strong>.</li>
+<li><strong>Saving Settings</strong> needs <strong>Change settings</strong>.</li>
+</ul>
+<p>See <a href="control-panel.html#who-can-do-what">Who can do what</a>.</p>
+<h2 id="convert-or-saving-an-import-says-admin-changes-are-off"><a class="anchor" href="#convert-or-saving-an-import-says-admin-changes-are-off" aria-hidden="true">#</a>Convert, or saving an import, says admin changes are off</h2>
+<p>With <code>allowAdminChanges</code> off, field conversion and import are review-only: converting changes a
+field's type in project config, and import writes files that should come from your repository.
+Run them in development, then commit the token file and deploy the project config. Reviews, dry
+runs and <strong>Download</strong> still work.</p>
+<h2 id="a-field-still-lists-a-renamed-token"><a class="anchor" href="#a-field-still-lists-a-renamed-token" aria-hidden="true">#</a>A field still lists a renamed token</h2>
+<p>Variflow never rewrites field settings, because they live in project config. The old name keeps
+working through <code>renames</code>; update the field's <strong>Exactly these tokens</strong> list or <strong>Default</strong> in
+development, and deploy the project config. See
+<a href="changing-tokens.html#field-settings-that-name-a-token">Field settings that name a token</a>.</p>
+<h2 id="couldnt-write-the-build-files"><a class="anchor" href="#couldnt-write-the-build-files" aria-hidden="true">#</a>&quot;Couldn't write the build files&quot;</h2>
+<p>The output folder (<code>web/variflow-tokens/&lt;site&gt;</code> by default) isn't writable by the user PHP runs
+as. The message names that user. Make the folder writable by both the web server and the user
+that runs <code>php craft</code>.</p>
+<h2 id="a-build-says-a-token-is-in-use-but-i-cant-find-it"><a class="anchor" href="#a-build-says-a-token-is-in-use-but-i-cant-find-it" aria-hidden="true">#</a>A build says a token is in use, but I can't find it</h2>
+<p>Look at the token's page: the <strong>Usage</strong> list names every entry and field that uses it, with
+Matrix entries under the entry that holds them. Only canonical content counts, so a draft that
+uses a token doesn't hold it; an entry in the trash doesn't either. Filter the list by section and
+field, or <strong>Export CSV</strong>.</p>
+<h2 id="the-usage-counts-look-wrong"><a class="anchor" href="#the-usage-counts-look-wrong" aria-hidden="true">#</a>The usage counts look wrong</h2>
+<p>Content written without Craft's element events (a database restore, a bulk import that ran with
+events off, SQL) doesn't reach the usage index. Rebuild it:</p>
+<pre><code class="language-sh">php craft variflow/usage-rebuild --site=all
+</code></pre>
+<p>Add <code>--queue</code> to run it as a queue job on a big site. Doctor warns when the index is empty but
+content holds Variflow values.</p>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="deploying.html">Deploying</a></li>
+<li><a href="cli.html">Console commands</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="cli.html"><span>Previous</span>Console commands</a>
+      <a class="next" href="changelog.html"><span>Next</span>Changelog</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#start-with-variflowdoctor">Start with variflow/doctor</a></li>
+      <li class="l2"><a href="#the-section-doesnt-change-colour">The section doesn't change colour</a></li>
+      <li class="l2"><a href="#my-css-didnt-change-after-a-deploy">My CSS didn't change after a deploy</a></li>
+      <li class="l2"><a href="#a-build-failed-with-removed_in_use">A build failed with <code>removed_in_use</code></a></li>
+      <li class="l2"><a href="#a-build-failed-with-another-error">A build failed with another error</a></li>
+      <li class="l2"><a href="#the-picker-shows-plain-radio-buttons">The picker shows plain radio buttons</a></li>
+      <li class="l2"><a href="#the-field-says-tokens-arent-built-yet-so-theres-nothing-to-choose-from">The field says &quot;Tokens aren't built yet, so there's nothing to choose from&quot;</a></li>
+      <li class="l2"><a href="#editors-see-the-saved-look-was-removed-or-saved-choice-not-found">Editors see &quot;The saved look was removed&quot; or &quot;Saved choice not found&quot;</a></li>
+      <li class="l2"><a href="#an-entry-wont-save-that-choice-isnt-available-for-this-field">An entry won't save: &quot;That choice isn't available for this field&quot;</a></li>
+      <li class="l2"><a href="#the-plugins-files-and-database-are-different-versions">The plugin's files and database are different versions</a></li>
+      <li class="l2"><a href="#variflow-tokens-isnt-in-the-nav-or-a-button-is-missing">Variflow Tokens isn't in the nav, or a button is missing</a></li>
+      <li class="l2"><a href="#convert-or-saving-an-import-says-admin-changes-are-off">Convert, or saving an import, says admin changes are off</a></li>
+      <li class="l2"><a href="#a-field-still-lists-a-renamed-token">A field still lists a renamed token</a></li>
+      <li class="l2"><a href="#couldnt-write-the-build-files">&quot;Couldn't write the build files&quot;</a></li>
+      <li class="l2"><a href="#a-build-says-a-token-is-in-use-but-i-cant-find-it">A build says a token is in use, but I can't find it</a></li>
+      <li class="l2"><a href="#the-usage-counts-look-wrong">The usage counts look wrong</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{#
+ # The Assets page's list (EE's views/assets.php), apart from the CP layout so the dev check can
+ # render it from the console. Needs: rows, schemes, problem, assetsFile, tokensFileName,
+ # canChange, readOnly, vfSiteHandle.
+ #}
+{% set badges = {
+    file: ['vf-badge', 'variflow_cp_asset_src_file'],
+    page: ['vf-badge vf-badge--hi', 'variflow_cp_asset_src_page'],
+    replaced: ['vf-badge vf-badge--warn', 'variflow_cp_asset_src_replaced'],
+} %}
+
+{% if readOnly %}
+    <div class="vf-banner vf-banner--note"><p>{{ vfText('variflow_cp_assets_review_only') }}</p></div>
+{% endif %}
+
+{% if problem is not null %}
+    <div class="vf-banner"><h2>{{ vfText('variflow_cp_assets_unreadable') }}</h2><p>{{ problem }}</p></div>
+{% elseif rows is empty %}
+    <div class="vf-banner vf-banner--note" data-vf-assets-empty>
+        <h2>{{ vfText('variflow_cp_assets_none_title') }}</h2>
+        <p>{{ vfText('variflow_cp_assets_none_body') }}</p>
+        {% if canChange %}<p><a class="btn submit" href="{{ cpUrl('variflow/assets', {new: 1, site: vfSiteHandle}) }}">{{ vfText('variflow_cp_asset_add_first') }}</a></p>{% endif %}
+    </div>
+{% else %}
+    <div class="vf-assets">
+        {% for row in rows %}
+            {% set badge = badges[row.source] %}
+            <article class="vf-asset" aria-labelledby="vf-asset-{{ row.name }}" data-vf-asset="{{ row.name }}">
+                <div class="vf-asset__preview">
+                    {% if row.isImage %}
+                        <img src="{{ row.url }}" alt="" loading="lazy">
+                    {% else %}
+                        <span class="vf-muted" data-icon="asset" aria-hidden="true"></span>
+                    {% endif %}
+                </div>
+                <div class="vf-asset__body">
+                    <div class="vf-row" style="justify-content: space-between; align-items: flex-start">
+                        <div>
+                            <h2 id="vf-asset-{{ row.name }}">{{ row.displayLabel }}</h2>
+                            <code class="vf-muted">{{ row.name }}</code>
+                        </div>
+                        <span class="{{ badge[0] }}" title="{{ vfText(badge[1] ~ '_title', tokensFileName)|striptags }}">{{ vfText(badge[1]) }}</span>
+                    </div>
+
+                    <dl class="vf-asset__facts">
+                        <dt>{{ vfText('variflow_cp_asset_file') }}</dt>
+                        <dd><a href="{{ row.url }}" target="_blank" rel="noopener"><code>{{ row.value }}</code></a></dd>
+                        <dt>{{ vfText('variflow_cp_asset_alt') }}</dt>
+                        <dd data-vf-asset-alt>
+                            {% if row.alt is null %}
+                                <span class="vf-badge vf-badge--warn">{{ vfText('variflow_cp_asset_alt_missing') }}</span>
+                            {% elseif row.alt == '' %}
+                                <span class="vf-muted">{{ vfText('variflow_cp_asset_decorative') }}</span>
+                            {% else %}
+                                {{ row.alt }}
+                            {% endif %}
+                        </dd>
+                        {% if row.swaps is not empty %}
+                            <dt>{{ vfText('variflow_cp_asset_swaps') }}</dt>
+                            <dd class="vf-asset__swaps" data-vf-asset-swaps>
+                                {% for scheme, swap in row.swaps %}
+                                    <a href="{{ row.swapUrls[scheme] }}" target="_blank" rel="noopener" class="vf-asset__swap" data-vf-scheme-preview="{{ scheme }}">
+                                        {% if row.isImage %}<img src="{{ row.swapUrls[scheme] }}" alt="" loading="lazy">{% endif %}
+                                        <span>{{ schemes[scheme] ?? scheme }}</span>
+                                    </a>
+                                {% endfor %}
+                            </dd>
+                        {% endif %}
+                        <dt>{{ vfText('variflow_cp_asset_used') }}</dt>
+                        <dd data-vf-asset-used>
+                            {% if row.usedIn is empty %}
+                                <span class="vf-muted">{{ vfText('variflow_cp_asset_unused') }}</span>
+                            {% else %}
+                                {{ row.usedIn|join(', ') }}
+                            {% endif %}
+                        </dd>
+                    </dl>
+
+                    <div class="vf-asset__use">
+                        <code class="vf-asset__tag">{{ row.tag }}</code>
+                        <button type="button" class="btn small" data-vf-copy="{{ row.tag }}" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}">{{ vfText('variflow_cp_asset_copy_tag') }}</button>
+                        <button type="button" class="btn small" data-vf-copy="var({{ row.css }})" data-vf-copied="{{ vfText('variflow_cp_copied')|striptags }}" title="var({{ row.css }})">{{ vfText('variflow_cp_asset_copy_css') }}</button>
+                    </div>
+
+                    {% if canChange %}
+                        <div class="vf-asset__actions">
+                            <a class="btn small" href="{{ cpUrl('variflow/assets', {edit: row.name, site: vfSiteHandle}) }}">{{ vfText(row.source == 'file' ? 'variflow_cp_asset_replace' : 'variflow_cp_asset_edit') }}</a>
+                            {% if row.source != 'file' %}
+                                {% if row.source == 'replaced' %}
+                                    {% set confirmText = vfText('variflow_cp_asset_confirm_restore', row.name, tokensFileName) %}
+                                {% elseif row.usedIn is empty %}
+                                    {% set confirmText = vfText('variflow_cp_asset_confirm_remove', row.name) %}
+                                {% else %}
+                                    {% set confirmText = vfText('variflow_cp_asset_confirm_remove_used', row.name, row.usedIn|join(', ')) %}
+                                {% endif %}
+                                <form method="post" accept-charset="UTF-8" class="vf-inline-form" data-vf-confirm="{{ confirmText|striptags }}">
+                                    {{ csrfInput() }}
+                                    {{ actionInput('variflow/assets/remove') }}
+                                    {{ hiddenInput('name', row.name) }}
+                                    {{ hiddenInput('site', vfSiteHandle) }}
+                                    <button type="submit" class="btn small{{ row.source == 'page' ? ' vf-danger' }}">{{ vfText(row.source == 'replaced' ? 'variflow_cp_asset_undo_replace' : 'variflow_cp_asset_remove') }}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+    <p class="vf-muted vf-small" style="margin-top: 16px">{{ vfText('variflow_cp_assets_where', vfCode(assetsFile), vfCode(tokensFileName)) }}</p>
+{% endif %}

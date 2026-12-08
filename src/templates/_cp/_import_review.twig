@@ -1,0 +1,195 @@
+{#
+ # Import › Review (EE's _import_review): summary strip, then one table grouped like the field
+ # conversion artboard: tokens (high, then medium and manual), scheme overrides, unclassified. Each
+ # round trip posts the source and every row's decision back (d[<property>][include|name|type|tier]).
+ #}
+{% import 'variflow/_cp/_macros' as vf %}
+{% set s = summary %}
+{% set confidence = {
+    high: ['vf-badge--ok', 'variflow_cp_import_conf_high'],
+    medium: ['vf-badge--warn', 'variflow_cp_import_conf_medium'],
+    manual: ['vf-badge--hi', 'variflow_cp_import_conf_manual'],
+} %}
+
+<section class="panel vf-import-from">
+    <div class="vf-import-from__cell">
+        <span class="vf-eyebrow">{{ vfText('variflow_cp_import_from') }}</span>
+        <strong>{{ label }}</strong>
+        <span class="vf-small vf-muted">{{ vfText('variflow_cp_import_from_desc', s.properties) }}</span>
+    </div>
+    <div class="vf-import-from__cell">
+        <span class="vf-eyebrow">{{ vfText('variflow_cp_import_to') }}</span>
+        <strong>{{ vfText('variflow_cp_import_to_draft') }}</strong>
+        <span class="vf-small vf-muted">{{ vfText('variflow_cp_import_to_desc', vfCode(draftFile)) }}</span>
+    </div>
+</section>
+
+<section class="panel vf-import-summary" aria-label="{{ vfText('variflow_cp_import_summary')|striptags }}">
+    <div class="vf-import-summary__big">
+        <strong>{{ s.properties }}</strong><span>{{ vfText('variflow_cp_import_custom_props') }}</span>
+        <span class="vf-import-summary__arrow" aria-hidden="true">→</span>
+        <strong>{{ s.tokens }}</strong><span>{{ vfText('variflow_cp_import_tokens') }}</span>
+    </div>
+    <div class="vf-import-summary__counts">
+        <span><strong>{{ s.schemes }}</strong><span>{{ vfText('variflow_cp_import_schemes_n', s.overrides) }}</span></span>
+        <span class="is-ok"><strong>{{ s.confidence.high }}</strong><span>{{ vfText('variflow_cp_import_conf_high_long') }}</span></span>
+        <span class="is-warn"><strong>{{ s.confidence.medium }}</strong><span>{{ vfText('variflow_cp_import_conf_medium_long') }}</span></span>
+        {% if s.confidence.manual > 0 %}<span class="is-hi"><strong>{{ s.confidence.manual }}</strong><span>{{ vfText('variflow_cp_import_conf_manual_long') }}</span></span>{% endif %}
+        <span class="is-err"><strong>{{ unclassified|length }}</strong><span>{{ vfText('variflow_cp_import_unclassified_long') }}</span></span>
+    </div>
+</section>
+
+<form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-import-form" data-vf-import="1" data-vf-msg-invalid="{{ vfText('variflow_cp_import_name_invalid')|striptags }}" data-vf-msg-taken="{{ vfText('variflow_cp_import_name_taken')|striptags }}">
+    {{ csrfInput() }}
+    {{ hiddenInput('source', source) }}
+    {{ hiddenInput('path', path) }}
+    <textarea name="css" hidden>{{ css }}</textarea>
+
+    {% if review.draft.errors is not empty %}
+        <div class="vf-banner" role="alert" style="margin-bottom: 20px">
+            <h2>{{ vfText('variflow_cp_import_errors', review.draft.errors|length) }}</h2>
+            <p>{{ vfText('variflow_cp_import_errors_body') }}</p>
+        </div>
+    {% endif %}
+
+    <section class="panel">
+        <div class="vf-scroll">
+            <table class="vf-table vf-import-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ vfText('variflow_cp_import_col_include') }}</th>
+                        <th scope="col">{{ vfText('variflow_cp_import_col_property') }}</th>
+                        <th scope="col">{{ vfText('variflow_cp_import_col_name') }}</th>
+                        <th scope="col">{{ vfText('variflow_cp_import_col_type') }}</th>
+                        <th scope="col">{{ vfText('variflow_cp_import_col_tier') }}</th>
+                        <th scope="col">{{ vfText('variflow_cp_import_col_confidence') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr class="vf-import-group vf-import-group--ok"><td colspan="6">{{ vfText('variflow_cp_import_group_tokens', tokenCount) }}</td></tr>
+                {% for r in tokenRows %}
+                    {% set o = r.original %}
+                    {% set d = decisions[o] ?? {} %}
+                    {% set wantedType = d.type ?? r.type %}
+                    {% set wantedTier = d.tier ?? r.tier %}
+                    <tr class="{{ r.include ? '' : 'is-off' }}{{ r.error is not null ? ' is-error' }}" data-vf-import-row>
+                        <td>
+                            <input type="hidden" name="d[{{ o }}][include]" value="n">
+                            <input type="checkbox" id="{{ r.id }}" name="d[{{ o }}][include]" value="y"{{ r.include ? ' checked' }} data-vf-include aria-label="{{ vfText('variflow_cp_import_include_x', o)|striptags }}">
+                        </td>
+                        <td>
+                            <span class="vf-row" style="flex-wrap: nowrap">
+                                {{ vf.preview(r.preview, true) }}
+                                <span class="vf-table__name">
+                                    <label for="{{ r.id }}"><code>{{ o }}</code></label>
+                                    <span class="vf-table__sub"><code>{{ r.alias is not null ? '→ ' ~ r.alias : r.raw }}</code></span>
+                                </span>
+                            </span>
+                        </td>
+                        <td>
+                            <input type="text" class="text vf-mono vf-import-name" name="d[{{ o }}][name]" value="{{ d.name ?? r.name }}" data-vf-import-name data-vf-suggested="{{ r.suggested }}" aria-label="{{ vfText('variflow_cp_import_name_x', o)|striptags }}" spellcheck="false" autocomplete="off">
+                            <em class="vf-import-msg" data-vf-import-msg>{{ r.error ?? '' }}</em>
+                        </td>
+                        <td>
+                            {% if r.alias is not null %}
+                                <span class="vf-muted vf-small" title="{{ vfText('variflow_cp_import_type_from_alias')|striptags }}">{{ r.type }}</span>
+                            {% else %}
+                                <div class="select"><select name="d[{{ o }}][type]" aria-label="{{ vfText('variflow_cp_import_type_x', o)|striptags }}">
+                                    {% for t in types %}<option value="{{ t }}"{{ wantedType == t ? ' selected' }}>{{ t }}</option>{% endfor %}
+                                </select></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="select"><select name="d[{{ o }}][tier]" aria-label="{{ vfText('variflow_cp_import_tier_x', o)|striptags }}">
+                                {% for t in tiers %}<option value="{{ t }}"{{ wantedTier == t ? ' selected' }}>{{ t }}</option>{% endfor %}
+                            </select></div>
+                        </td>
+                        <td>
+                            <span class="vf-badge {{ confidence[r.confidence][0] }}">{{ vfText(confidence[r.confidence][1]) }}</span>
+                            {% if r.confidence == 'medium' %}<span class="vf-small vf-muted">{{ vfText('variflow_cp_import_check') }}</span>{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                {% if overrides is not empty %}
+                    <tr class="vf-import-group"><td colspan="6">{{ vfText('variflow_cp_import_group_overrides', overrides|length) }}</td></tr>
+                    {% for r in overrides %}
+                        <tr>
+                            <td></td>
+                            <td><span class="vf-row" style="flex-wrap: nowrap">{{ vf.preview(r.preview, true) }}<code>{{ r.value }}</code></span></td>
+                            <td><code>{{ r.name }}</code></td>
+                            <td colspan="2"><span class="vf-badge vf-badge--outline">{{ r.scheme }}</span></td>
+                            <td class="vf-small vf-muted">{{ vfText('variflow_cp_import_follows_token') }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+
+                {% if unclassified is not empty %}
+                    <tr class="vf-import-group vf-import-group--err"><td colspan="6">{{ vfText('variflow_cp_import_group_unclassified', unclassified|length) }}</td></tr>
+                    {% for r in unclassified %}
+                        {% set o = r.original %}
+                        {% set d = decisions[o] ?? {} %}
+                        {% set on = (d.include ?? false) is same as(true) %}
+                        <tr class="vf-import-out{{ on ? '' : ' is-off' }}{{ r.error is not null ? ' is-error' }}" data-vf-import-row>
+                            <td>
+                                {% if r.promotable %}
+                                    <input type="hidden" name="d[{{ o }}][include]" value="n">
+                                    <input type="checkbox" id="{{ r.id }}" name="d[{{ o }}][include]" value="y"{{ on ? ' checked' }} data-vf-include aria-label="{{ vfText('variflow_cp_import_include_x', o)|striptags }}">
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="vf-row" style="flex-wrap: nowrap">
+                                    {{ vf.preview(r.preview, true) }}
+                                    <span class="vf-table__name">
+                                        <label for="{{ r.id }}"><code>{{ o }}</code></label>
+                                        <span class="vf-table__sub"><code>{{ r.raw }}</code></span>
+                                    </span>
+                                </span>
+                            </td>
+                            {% if r.promotable %}
+                                <td>
+                                    <input type="text" class="text vf-mono vf-import-name" name="d[{{ o }}][name]" value="{{ d.name ?? '' }}" placeholder="{{ vfText('variflow_cp_import_name_auto')|striptags }}" data-vf-import-name data-vf-optional aria-label="{{ vfText('variflow_cp_import_name_x', o)|striptags }}" spellcheck="false" autocomplete="off">
+                                    <em class="vf-import-msg" data-vf-import-msg>{{ r.error ?? '' }}</em>
+                                </td>
+                                <td>
+                                    <div class="select"><select name="d[{{ o }}][type]" aria-label="{{ vfText('variflow_cp_import_type_x', o)|striptags }}">
+                                        <option value="">{{ vfText('variflow_cp_import_pick_type') }}</option>
+                                        {% for t in types %}<option value="{{ t }}"{{ (d.type ?? '') == t ? ' selected' }}>{{ t }}</option>{% endfor %}
+                                    </select></div>
+                                </td>
+                                <td>
+                                    <div class="select"><select name="d[{{ o }}][tier]" aria-label="{{ vfText('variflow_cp_import_tier_x', o)|striptags }}">
+                                        {% for t in tiers %}<option value="{{ t }}"{{ (d.tier ?? 'primitive') == t ? ' selected' }}>{{ t }}</option>{% endfor %}
+                                    </select></div>
+                                </td>
+                            {% else %}
+                                <td colspan="3" class="vf-small vf-muted">{{ r.context }}</td>
+                            {% endif %}
+                            <td><span class="vf-badge vf-badge--err">{{ vfText('variflow_cp_import_conf_none') }}</span> <span class="vf-small vf-muted">{{ r.reason }}</span></td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% if review.draft.notes is not empty %}
+        <details class="panel vf-import-notes">
+            <summary>{{ vfText('variflow_cp_import_notes', review.draft.notes|length) }}</summary>
+            <ul>{% for note in review.draft.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+        </details>
+    {% endif %}
+
+    <section class="panel vf-import-actions">
+        <div>
+            <p class="vf-small vf-muted">{{ vfText('variflow_cp_import_review_help') }}</p>
+        </div>
+        <div class="vf-row">
+            <button class="btn" type="submit" name="step" value="review">{{ vfText('variflow_cp_import_apply') }}</button>
+            {% if review.valid %}
+                <button class="btn submit" type="submit" name="step" value="result" data-vf-import-continue>{{ vfText('variflow_cp_import_continue', s.tokens) }}</button>
+            {% endif %}
+        </div>
+    </section>
+</form>

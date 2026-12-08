@@ -1,0 +1,50 @@
+{#
+ # The user guide inside the CP (DocsController; EE's views/docs.php): the guide's nav, the page,
+ # previous and next. The page's HTML comes from craft/docs/site/cp.json, built from the plugin's
+ # Markdown by tools/docs-site/build.php, with its links already rewritten to CP URLs.
+ #}
+{% extends 'variflow/_cp/_layout' %}
+
+{% block vfContent %}
+    {# EE's stylesheet draws the guide (.vf-docs, .vf-prose); Craft's shim has no panel footer. #}
+    {% css %}
+        .vf-cp .vf-docs .panel-footer { padding: 12px var(--vf-pad, 24px); border-top: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); }
+        {# Craft's CP collapses white space in pre; code blocks keep their lines. #}
+        .vf-cp .vf-prose pre, .vf-cp .vf-prose pre code { white-space: pre; overflow-x: auto; }
+    {% endcss %}
+    {% if guide is null %}
+        <div class="vf-banner vf-banner--note">
+            <p>The guide isn't in this copy of the plugin. It's built into <code>docs/site/</code> by <code>php tools/docs-site/build.php --guide=craft</code>, and is in every release.</p>
+        </div>
+    {% else %}
+        <div class="vf-head">
+            <div>
+                <p class="vf-muted">{{ page.desc ?? '' }}</p>
+            </div>
+            <span class="vf-small vf-muted">{{ vfText('variflow_cp_docs_version', guide.version()) }}</span>
+        </div>
+
+        <div class="vf-docs">
+            <nav class="vf-docs__nav panel" aria-label="Docs">
+                {% for group, slugs in guide.nav() %}
+                    <p class="vf-docs__group">{{ group }}</p>
+                    <ul>
+                        {% for s in slugs %}
+                            <li><a href="{{ links[s] }}"{% if s == slug %} aria-current="page"{% endif %}>{{ guide.pages()[s].title ?? s }}</a></li>
+                        {% endfor %}
+                    </ul>
+                {% endfor %}
+            </nav>
+
+            <article class="vf-docs__body panel">
+                <div class="panel-body vf-prose">
+                    {{ html|raw }}
+                </div>
+                <nav class="panel-footer vf-docs__pager" aria-label="{{ vfText('variflow_cp_docs_pager')|striptags }}">
+                    {% if prev is not null %}<a href="{{ links[prev] }}">← {{ guide.pages()[prev].title ?? prev }}</a>{% else %}<span></span>{% endif %}
+                    {% if next is not null %}<a href="{{ links[next] }}">{{ guide.pages()[next].title ?? next }} →</a>{% endif %}
+                </nav>
+            </article>
+        </div>
+    {% endif %}
+{% endblock %}

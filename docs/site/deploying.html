@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploying · Variflow Tokens for Craft</title>
+<meta name="description" content="Builds in deploy scripts, project config, auto-build, rollback, environments.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Tokens for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+    </ul>
+    <p class="nav-group">Using Variflow</p>
+    <ul>
+      <li><a href="token-files.html">Token files</a></li>
+      <li><a href="field.html">The Variflow Token field</a></li>
+      <li><a href="templates.html">Twig and GraphQL</a></li>
+      <li><a href="control-panel.html">The control panel</a></li>
+    </ul>
+    <p class="nav-group">Guides</p>
+    <ul>
+      <li><a href="changing-tokens.html">Changing tokens</a></li>
+      <li><a href="retrofitting.html">Retrofitting a site</a></li>
+      <li><a href="importing-design-tokens.html">From Figma, Tokens Studio or Sketch</a></li>
+      <li><a href="deploying.html" aria-current="page">Deploying</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="cli.html">Console commands</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="developers.html">Developers</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Deploying</h1>
+    <article class="prose">
+<p>Variflow works in <strong>file mode</strong>: the token file is in your repository, and each environment builds
+its own CSS from it. Builds are fast (a 300-token file takes about a tenth of a second on a modern
+server) and safe: a build with errors never replaces the live CSS.</p>
+<h2 id="in-a-deploy-script"><a class="anchor" href="#in-a-deploy-script" aria-hidden="true">#</a>In a deploy script</h2>
+<p>After your code is in place, and after Craft's own deploy steps:</p>
+<pre><code class="language-sh">php craft up                                   # migrations and project config, Variflow's included
+php craft variflow/verify --site=all || exit 1 # stop the deploy if the token file has errors
+php craft variflow/build --site=all
+</code></pre>
+<ul>
+<li><strong><code>variflow/verify</code></strong> checks the file and compares it with the live build. It writes nothing,
+and exits non-zero on errors.</li>
+<li><strong><code>variflow/build</code></strong> publishes. When the output is the same as the live build it publishes
+nothing (&quot;Unchanged&quot;), so running it on every deploy is free. If the live build's files have
+gone missing from the output folder, it writes them again.</li>
+<li><strong>Queued rename rewrites</strong> run by themselves when the build goes live, in the same command, so
+a deploy needs no queue runner. <code>php craft variflow/rewrite-run</code> does the same on demand.</li>
+</ul>
+<p>Without <code>--site</code>, the commands work on the primary site. <code>--site=all</code> builds every site, each from
+its own token file.</p>
+<h2 id="what-travels-with-project-config-and-what-doesnt"><a class="anchor" href="#what-travels-with-project-config-and-what-doesnt" aria-hidden="true">#</a>What travels with project config, and what doesn't</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Where it lives</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Your repository</strong></td>
+<td>The token file (and a base file or assets file), <code>config/variflow.php</code></td>
+</tr>
+<tr>
+<td><strong>Project config</strong></td>
+<td>Variflow Token fields and their settings, the plugin's installed state, user group permissions</td>
+</tr>
+<tr>
+<td><strong>The database</strong></td>
+<td>Builds and their history, the usage index, queued changes, conversions, and the Settings page's per-site values</td>
+</tr>
+<tr>
+<td><strong>The output folder</strong></td>
+<td>The built CSS and manifests, per environment</td>
+</tr>
+</tbody>
+</table></div>
+<p>So:</p>
+<ul>
+<li><strong>Field changes</strong> (new Variflow fields, a converted field's new type) are made in development
+and deployed as project config, like any field change. With <code>allowAdminChanges</code> off, field
+conversion and import are review-only.</li>
+<li><strong>Each environment builds its own CSS</strong> from the committed token file, and keeps its own build
+history.</li>
+</ul>
+<h2 id="where-the-css-goes"><a class="anchor" href="#where-the-css-goes" aria-hidden="true">#</a>Where the CSS goes</h2>
+<p>Builds are written to <code>web/variflow-tokens/&lt;site handle&gt;/</code> (<code>@webroot/variflow-tokens</code>) as
+<code>tokens.&lt;hash&gt;.css</code>, alongside a manifest (<code>.json</code>, which the control panel and pickers read) and
+the source it was built from.</p>
+<ul>
+<li><strong>Don't commit it.</strong> Each environment builds its own. Add the folder to <code>.gitignore</code>. If your
+deploy replaces the web root, either keep that folder between deploys (a shared or persistent
+folder) or run <code>variflow/build</code> after it: the build writes the live files back.</li>
+<li><strong>Elsewhere:</strong> set <code>outputDir</code> in <code>config/variflow.php</code> and, if it's served from another URL,
+<code>outputUrl</code>. The default URL is <code>@web/variflow-tokens</code>, where <code>@web</code> is the web root on each
+site's own domain. A Craft install served from a subfolder sets <code>outputUrl</code> in full.</li>
+<li><strong>Several servers:</strong> builds use Craft's mutex, so two builds of one site never run at once. On a
+load-balanced site, put the output folder on shared storage (or build on each server), and give
+Craft a database or Redis mutex so the lock is shared.</li>
+</ul>
+<h2 id="automatic-builds"><a class="anchor" href="#automatic-builds" aria-hidden="true">#</a>Automatic builds</h2>
+<p>With <code>autoBuild</code> on, the first control panel request after the token file changes runs a build
+for each site whose file changed, and shows the result as a notice.</p>
+<ul>
+<li><strong>With <code>devMode</code> on:</strong> on by default.</li>
+<li><strong>Otherwise:</strong> off by default.</li>
+</ul>
+<p>Production should build from the deploy script, so a broken file is caught there, not by the
+first editor who logs in.</p>
+<pre><code class="language-php">return [
+    'autoBuild' =&gt; false,
+];
+</code></pre>
+<h2 id="environments"><a class="anchor" href="#environments" aria-hidden="true">#</a>Environments</h2>
+<p>Paths, the prefix and the output folder come from <code>config/variflow.php</code> only, never the database,
+because the database travels between local, staging and production while paths differ. Any value
+may be an environment variable or start with an alias, so set them per environment the way you set
+Craft's own:</p>
+<pre><code class="language-php">return [
+    'tokensFile' =&gt; '$VARIFLOW_TOKENS_FILE',
+    'outputUrl' =&gt; '$VARIFLOW_OUTPUT_URL',
+    'autoBuild' =&gt; '$VARIFLOW_AUTO_BUILD',
+];
+</code></pre>
+<p>Craft's multi-environment config works too: return <code>'*'</code>, <code>'dev'</code> and <code>'production'</code> keys from
+<code>config/variflow.php</code>.</p>
+<p>The settings on the Settings page (automatic builds, contrast checks, builds to keep) are stored
+per site in the database. A value in <code>config/variflow.php</code> always wins over them.</p>
+<h2 id="rolling-back"><a class="anchor" href="#rolling-back" aria-hidden="true">#</a>Rolling back</h2>
+<pre><code class="language-sh">php craft variflow/rollback --list
+php craft variflow/rollback previous
+</code></pre>
+<p>Or <strong>Builds › Roll back to #N</strong> in the control panel.</p>
+<ul>
+<li><strong>What it does:</strong> republishes an earlier build's files without recompiling, so it works even
+when the current token file is broken.</li>
+<li><strong>How far back:</strong> the live build and the five before it keep their files (<code>keepBuilds</code>). Older
+builds stay in the history without files.</li>
+<li><strong>Afterwards:</strong> roll forward by building again, once the file is fixed.</li>
+</ul>
+<h2 id="checking-an-environment"><a class="anchor" href="#checking-an-environment" aria-hidden="true">#</a>Checking an environment</h2>
+<pre><code class="language-sh">php craft variflow/doctor
+</code></pre>
+<p>It checks:</p>
+<ul>
+<li>PHP and its extensions, Craft's version, and the plugin's version and database;</li>
+<li>the token file and <code>config/variflow.php</code>;</li>
+<li>the output folder, and that the live CSS answers over HTTP;</li>
+<li>the live build and its files, and auto-build;</li>
+<li>the usage index.</li>
+</ul>
+<h2 id="related"><a class="anchor" href="#related" aria-hidden="true">#</a>Related</h2>
+<ul>
+<li><a href="cli.html">Console commands</a></li>
+<li><a href="changing-tokens.html">Changing tokens</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="importing-design-tokens.html"><span>Previous</span>From Figma, Tokens Studio or Sketch</a>
+      <a class="next" href="cli.html"><span>Next</span>Console commands</a>
+    </nav>
+    <footer class="foot">Variflow Tokens for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#in-a-deploy-script">In a deploy script</a></li>
+      <li class="l2"><a href="#what-travels-with-project-config-and-what-doesnt">What travels with project config, and what doesn't</a></li>
+      <li class="l2"><a href="#where-the-css-goes">Where the CSS goes</a></li>
+      <li class="l2"><a href="#automatic-builds">Automatic builds</a></li>
+      <li class="l2"><a href="#environments">Environments</a></li>
+      <li class="l2"><a href="#rolling-back">Rolling back</a></li>
+      <li class="l2"><a href="#checking-an-environment">Checking an environment</a></li>
+      <li class="l2"><a href="#related">Related</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=6e6bfa2b"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

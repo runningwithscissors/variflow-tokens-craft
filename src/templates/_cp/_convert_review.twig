@@ -1,0 +1,153 @@
+{#
+ # Convert a field › Review mappings (EE's _convert_review): From/To, the summary strip, the table
+ # grouped as Matched and Outliers, and the footer with the backup line, the escape hatch, Dry run
+ # and Convert. Every round trip posts the field, the settings, the mapping and the value-set hash.
+ #}
+{% import 'variflow/_cp/_macros' as vf %}
+{% set s = summary %}
+{% set words = {
+    exact: 'variflow_cp_convert_conf_exact', high: 'variflow_cp_convert_conf_high', medium: 'variflow_cp_convert_conf_medium',
+    low: 'variflow_cp_convert_conf_low', empty: 'variflow_cp_convert_conf_empty', unparseable: 'variflow_cp_convert_conf_unparseable',
+} %}
+{% if settings.isScheme() %}
+    {% set describe = vfText('variflow_cp_convert_to_schemes') %}
+{% elseif settings.explicit is not empty %}
+    {% set describe = vfText('variflow_cp_convert_n_tokens', settings.explicit|length) %}
+{% elseif settings.groups is not empty %}
+    {% set describe = settings.groups|join(' + ') %}
+{% elseif settings.types is not empty %}
+    {% set describe = settings.types|join(' + ') %}
+{% else %}
+    {% set describe = vfText('variflow_cp_convert_all_tokens') %}
+{% endif %}
+{% set matchedCount = groups.shown|length + groups.more|length %}
+
+<section class="panel vf-import-from">
+    <div class="vf-import-from__cell">
+        <span class="vf-eyebrow">{{ vfText('variflow_cp_import_from') }}</span>
+        <strong>{{ target.label() }} <span class="vf-muted" style="font-weight: 400">· {{ target.typeLabel() }}</span></strong>
+        <span class="vf-small vf-muted"><code>{{ target.key() }}</code> · {{ vfText('variflow_cp_convert_n_entries', s.entries) }} · <a href="{{ action }}">{{ vfText('variflow_cp_convert_change_field') }}</a></span>
+    </div>
+    <div class="vf-import-from__cell">
+        <span class="vf-eyebrow">{{ vfText('variflow_cp_import_to') }}</span>
+        <strong>Variflow Token <span class="vf-muted" style="font-weight: 400">· {{ vfText(settings.isScheme() ? 'variflow_cp_convert_scheme_picker' : 'variflow_cp_convert_token_picker', describe) }}</span></strong>
+        <span class="vf-small vf-muted">
+            Same handle, so {{ vfCode(target.tag()) }} keeps working in templates ·
+            <form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-inline-form">
+                {{ csrfInput() }}
+                {{ hiddenInput('step', 'settings') }}
+                {{ hiddenInput('target', target.key()) }}
+                {{ hiddenInput('settings', settingsJson) }}
+                <button type="submit" class="vf-link-button">{{ vfText('variflow_cp_convert_edit_settings') }}</button>
+            </form>
+        </span>
+        {% if not settings.isScheme() %}
+            <span class="vf-small vf-muted">{{ vfText('variflow_cp_convert_value_tag', vfCode(target.valueTag())) }}</span>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel vf-import-summary" aria-label="{{ vfText('variflow_cp_import_summary')|striptags }}">
+    <div class="vf-import-summary__big">
+        <strong>{{ s.values }}</strong><span>{{ vfText('variflow_cp_convert_distinct') }}</span>
+        <span class="vf-import-summary__arrow" aria-hidden="true">→</span>
+        <strong>{{ s.tokens }}</strong><span>{{ vfText(settings.isScheme() ? 'variflow_cp_convert_schemes' : 'variflow_cp_import_tokens') }}</span>
+    </div>
+    {% if s.swatches is not empty %}
+        <div class="vf-convert-swatches" aria-hidden="true">
+            {% for sw in s.swatches %}<span title="{{ sw.label }}">{{ vf.preview(sw.preview, false) }}</span>{% endfor %}
+        </div>
+    {% endif %}
+    <div class="vf-import-summary__counts">
+        <span class="is-ok"><strong>{{ s.entries_mapped }}</strong><span>{{ vfText('variflow_cp_convert_entries_mapped') }}</span></span>
+        <span class="is-warn"><strong>{{ s.medium }}</strong><span>{{ vfText('variflow_cp_convert_medium_long') }}</span></span>
+        <span class="is-err"><strong>{{ s.outliers }}</strong><span>{{ vfText('variflow_cp_convert_outliers_long', s.outlier_entries) }}</span></span>
+    </div>
+</section>
+
+{% if notice == 'too_big' %}
+    <div class="vf-banner vf-banner--note" role="status">
+        <h2>{{ vfText('variflow_cp_convert_too_big_title', s.writes|number) }}</h2>
+        <p>{{ vfText('variflow_cp_convert_too_big_body', limit|number) }}</p>
+        <p class="vf-small">{{ vfText('variflow_cp_convert_settings_file') }}</p>
+        <pre class="vf-pre">{{ command.settings }}</pre>
+        <p class="vf-small">{{ vfText('variflow_cp_convert_map_file') }}</p>
+        <pre class="vf-pre">{{ command.map }}</pre>
+        <pre class="vf-pre">{{ command.line }}</pre>
+    </div>
+{% elseif notice is not null %}
+    <div class="vf-banner" role="alert"><h2>{{ vfText('variflow_cp_convert_refused') }}</h2><p>{{ notice }}</p></div>
+{% endif %}
+
+{% if dry is not null and notice is null %}
+    <div class="vf-banner vf-banner--note vf-convert-dry" role="status">
+        <h2>{{ vfText('variflow_cp_convert_dry_title') }}</h2>
+        <p>{{ vfText('variflow_cp_convert_dry_body', dry.writes, dry.write_entries, dry.revisions) }}</p>
+        {% if dry.unversioned is not empty %}
+            <p>{{ vfText('variflow_cp_convert_dry_unversioned', dry.unversioned|join(', ')) }}</p>
+        {% endif %}
+        {% if dry.too_big_for_cp %}
+            <p>{{ vfText('variflow_cp_convert_too_big_body', limit|number) }} {{ vfCode(command.line) }}</p>
+        {% endif %}
+    </div>
+{% endif %}
+
+<form method="post" action="{{ action }}" accept-charset="UTF-8" class="vf-convert-form-review" data-vf-convert="1">
+    {{ csrfInput() }}
+    {{ hiddenInput('step', 'review') }}
+    {{ hiddenInput('target', target.key()) }}
+    {{ hiddenInput('settings', settingsJson) }}
+    {{ hiddenInput('hash', plan.hash()) }}
+    {{ hiddenInput('keep_raw_was', plan.keepRaw ? 'y' : 'n') }}
+
+    <section class="panel vf-convert-table-panel">
+        {% if groups.more is not empty %}<input type="checkbox" id="vf-convert-more" class="vf-convert-more-toggle">{% endif %}
+        <div class="vf-scroll">
+            <table class="vf-table vf-convert-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ vfText('variflow_cp_convert_col_value') }}</th>
+                        <th scope="col" class="vf-num">{{ vfText('variflow_cp_convert_col_entries') }}</th>
+                        <th scope="col">{{ vfText('variflow_cp_convert_col_nearest') }}</th>
+                        <th scope="col">{{ vfText('variflow_cp_import_col_confidence') }}</th>
+                        <th scope="col">{{ vfText('variflow_cp_convert_col_map') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="vf-import-group vf-import-group--ok"><td colspan="5">{{ vfText('variflow_cp_convert_group_matched', matchedCount) }}</td></tr>
+                    {% for r in groups.shown %}{% include 'variflow/_cp/_convert_row' %}{% endfor %}
+                    {% if groups.more is not empty %}
+                        <tr class="vf-convert-more-row"><td colspan="5"><label for="vf-convert-more" class="vf-link-button">{{ vfText('variflow_cp_convert_show_more', groups.more|length, groups.more_entries) }}</label></td></tr>
+                    {% endif %}
+                </tbody>
+                {% if groups.more is not empty %}
+                    <tbody class="vf-convert-more">{% for r in groups.more %}{% include 'variflow/_cp/_convert_row' %}{% endfor %}</tbody>
+                {% endif %}
+                {% if groups.outliers is not empty %}
+                    <tbody>
+                        <tr class="vf-import-group vf-import-group--err vf-convert-out"><td colspan="5">{{ vfText('variflow_cp_convert_group_outliers', groups.outliers|length, groups.outlier_entries) }}</td></tr>
+                        {% for r in groups.outliers %}{% include 'variflow/_cp/_convert_row' %}{% endfor %}
+                    </tbody>
+                {% endif %}
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-body vf-convert-foot">
+            <div class="vf-convert-foot__text">
+                <p class="vf-convert-backup">{{ vfText('variflow_cp_convert_backup') }}</p>
+                <p class="vf-small vf-muted">{{ plan.keepRaw ? vfText('variflow_cp_convert_outliers_raw') : vfText('variflow_cp_convert_outliers_default', defaultLabel ?? vfText('variflow_cp_convert_empty_value')) }} {{ vfText('variflow_cp_convert_every_entry') }}</p>
+                <label class="vf-convert-hatch">
+                    <input type="checkbox" name="keep_raw" value="y"{{ plan.keepRaw ? ' checked' }} data-vf-convert-hatch>
+                    <span>{{ vfText('variflow_cp_convert_hatch') }}</span>
+                </label>
+                <button type="submit" name="do" value="apply" class="btn small" data-vf-nojs>{{ vfText('variflow_cp_import_apply') }}</button>
+            </div>
+            <div class="vf-convert-foot__actions">
+                <button type="submit" name="do" value="dry" class="btn">{{ vfText('variflow_cp_convert_dry_run') }}</button>
+                <button type="submit" name="do" value="convert" class="btn submit"{% if not allowed %} disabled title="{{ refusedMessage }}"{% endif %}>{{ vfText('variflow_cp_convert_button', s.write_entries) }}</button>
+            </div>
+        </div>
+    </section>
+</form>
