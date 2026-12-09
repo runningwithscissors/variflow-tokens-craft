@@ -1,5 +1,5 @@
 {
-    "name": "bison-digital/craft-variflow",
+    "name": "variflow/craft-tokens",
     "description": "W3C design tokens in Craft: hashed CSS builds with rollback, and Twig functions to load them.",
     "type": "craft-plugin",
     "version": "1.0.0",
