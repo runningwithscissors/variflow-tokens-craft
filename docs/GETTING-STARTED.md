@@ -91,7 +91,7 @@ php craft variflow/build
 ```
 
 ```
-[default] Published build #1 (3ec6222).
+[default] Published build #1 · file 9b04c1e · CSS tokens.3ec6222.css.
   CSS: https://example.test/variflow-tokens/default/tokens.3ec6222.css
 ```
 

@@ -71,7 +71,8 @@ build leaves the previous CSS live.</li>
 <li>Automatic builds on control panel requests, on by default in dev mode.</li>
 <li><code>config/variflow.php</code>, with per-site settings by site handle.</li>
 <li>Colour schemes, component variants, a layout grid, assets and motion presets, all from the
-token file. Contrast pairs are checked on every build.</li>
+token file. Contrast pairs are checked on every build, and text below 1.5:1 (text you can't
+read) fails the build even with <code>contrastStrict</code> off.</li>
 </ul>
 <h3 id="templates"><a class="anchor" href="#templates" aria-hidden="true">#</a>Templates</h3>
 <ul>
@@ -138,7 +139,7 @@ presets, and reuse the picker in your own plugin's fields. See
     </ul>
   </aside>
 </div>
-<script src="assets/search-index.js?v=a1bde51e"></script>
+<script src="assets/search-index.js?v=5935a6ea"></script>
 <script src="assets/site.js?v=7e8165d6"></script>
 </body>
 </html>

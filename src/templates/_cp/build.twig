@@ -11,7 +11,7 @@
 {% block vfContent %}
     <div class="vf-row">
         <span class="vf-badge {{ tone[build.status] ?? '' }}">{{ vfText('variflow_cp_status_' ~ build.status) }}</span>
-        <span class="vf-muted">{{ build.createdAt|datetime('short') }} · {{ vfText('variflow_trigger_' ~ build.triggeredBy) }} · {{ summary }}</span>
+        <span class="vf-muted">{{ build.hashes() }} · {{ build.createdAt|datetime('short') }} · {{ vfText('variflow_trigger_' ~ build.triggeredBy) }} · {{ summary }}</span>
     </div>
 
     {% if failure %}{{ vf.failure(failure, vfSiteHandle, true, null) }}{% endif %}
@@ -26,7 +26,7 @@
         <section class="panel">
             <div class="panel-body">
                 <dl class="vf-dl">
-                    <dt>{{ vfText('variflow_cp_file_hash') }}</dt><dd><code>{{ build.fileHash|slice(0, 12) }}</code></dd>
+                    <dt>{{ vfText('variflow_cp_file_hash') }}</dt><dd><code>{{ build.shortFileHash() }}</code></dd>
                     <dt>{{ vfText('variflow_cp_output') }}</dt><dd>{% if build.cssFile is not null %}<code>{{ build.cssFile }}</code>{% if layout %} · <code>{{ layout.layoutFile }}</code>{% endif %}{% if motion %} · <code>{{ motion.motionFile }}</code>{% endif %}{% else %}<span class="vf-muted">{{ vfText('variflow_cp_files_pruned') }}</span>{% endif %}</dd>
                 </dl>
             </div>

@@ -105,6 +105,7 @@ final class Differ
         }
 
         array_push($entries, ...$this->schemeEntries($from, $to));
+        array_push($entries, ...$this->variantEntries($from, $to, $usage === null ? null : $counts));
 
         return new Diff(
             $entries,
@@ -195,6 +196,42 @@ final class Differ
             }
             if ($changes !== []) {
                 $entries[] = new DiffEntry(DiffKind::SchemeChanged, $name, null, $changes);
+            }
+        }
+
+        return $entries;
+    }
+
+    /**
+     * Component variants added or removed, named by reference ("button:outline"). A removed group
+     * removes each of its variants. A removed variant that content still uses is also on the
+     * blocking list; listing it here keeps the summary from reading "no changes" when it isn't.
+     *
+     * @param array<string, int>|null $counts direct usage counts, null when usage isn't known
+     * @return list<DiffEntry>
+     */
+    private function variantEntries(TokenSet $from, TokenSet $to, ?array $counts): array
+    {
+        $impact = function (string $ref) use ($counts): array {
+            $n = $counts === null ? null : (int) ($counts[$ref] ?? 0);
+
+            return ['directRefs' => $n, 'dependentTokens' => 0, 'totalRefs' => $n];
+        };
+        $entries = [];
+        foreach ($from->variantGroups as $group) {
+            foreach ($group->variants as $name => $variant) {
+                $ref = $group->ref((string) $name);
+                if ($to->variant($ref) === null) {
+                    $entries[] = new DiffEntry(DiffKind::VariantRemoved, $ref, null, ['group' => $group->group], $impact($ref));
+                }
+            }
+        }
+        foreach ($to->variantGroups as $group) {
+            foreach ($group->variants as $name => $variant) {
+                $ref = $group->ref((string) $name);
+                if ($from->variant($ref) === null) {
+                    $entries[] = new DiffEntry(DiffKind::VariantAdded, $ref, null, ['group' => $group->group], $impact($ref));
+                }
             }
         }
 

@@ -7,7 +7,7 @@ namespace BisonDigital\Variflow\Core\Diff;
 final class DiffEntry
 {
     /**
-     * @param string               $name    token name (the old name for a rename) or scheme name
+     * @param string               $name    token name (the old name for a rename), scheme name, or variant reference ("button:outline")
      * @param string|null          $to      the new name, for a rename
      * @param array<string, mixed> $details what changed, before/after
      * @param array{directRefs: int|null, dependentTokens: int, totalRefs: int|null}|null $impact usage impact (token entries)

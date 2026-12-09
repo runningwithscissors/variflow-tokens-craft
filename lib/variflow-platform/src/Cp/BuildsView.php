@@ -117,7 +117,7 @@ final class BuildsView
             $blocking[(string) $b['reference']] = (int) $b['count'];
         }
 
-        $sections = ['removed' => [], 'changed' => [], 'renamed' => [], 'deprecated' => [], 'added' => [], 'schemes' => []];
+        $sections = ['removed' => [], 'changed' => [], 'renamed' => [], 'deprecated' => [], 'added' => [], 'schemes' => [], 'variants' => []];
         foreach ($diff['entries'] ?? [] as $e) {
             $name = (string) $e['name'];
             $impact = is_array($e['impact'] ?? null) ? $e['impact'] : [];
@@ -171,6 +171,15 @@ final class BuildsView
                         'preview' => $token === null ? null : Preview::of($token),
                     ];
                     break;
+                case 'variantAdded':
+                case 'variantRemoved':
+                    $sections['variants'][] = [
+                        'kind' => (string) $e['kind'],
+                        'name' => $name,
+                        'refs' => $blocking[$name] ?? $refs,
+                        'blocking' => isset($blocking[$name]),
+                    ];
+                    break;
                 default: // schemeAdded, schemeRemoved, schemeChanged
                     $sections['schemes'][] = ['kind' => (string) $e['kind'], 'name' => $name, 'details' => $e['details'] ?? []];
             }
@@ -189,6 +198,7 @@ final class BuildsView
                 'deprecated' => (int) ($summary['deprecated'] ?? 0),
                 'added' => (int) ($summary['added'] ?? 0),
                 'schemes' => (int) ($summary['schemeAdded'] ?? 0) + (int) ($summary['schemeRemoved'] ?? 0) + (int) ($summary['schemeChanged'] ?? 0),
+                'variants' => (int) ($summary['variantAdded'] ?? 0) + (int) ($summary['variantRemoved'] ?? 0),
             ],
             'usageKnown' => (bool) ($diff['usageKnown'] ?? false),
             'probableRenames' => $diff['probableRenames'] ?? [],
@@ -209,7 +219,8 @@ final class BuildsView
 
         return [
             'build' => $live,
-            'fileHash' => substr($live->fileHash, 0, 7),
+            'fileHash' => $live->shortFileHash(),
+            'label' => $live->label(),
             'cssFile' => $live->cssFile,
             'cssBytes' => $stat['size'] ?? null,
             'tokens' => $manifest === null ? null : count($manifest->tokens()),
@@ -439,7 +450,10 @@ final class BuildsView
     {
         return array_map(fn (BuildRecord $b) => [
             'build' => $b,
-            'fileHash' => substr($b->fileHash, 0, 7),
+            'fileHash' => $b->shortFileHash(),
+            // "Build #774 · file 02d5d59 · CSS tokens.2f76b50.css", as the CLI names it.
+            'label' => $b->label(),
+            'hashes' => $b->hashes(),
             'summary' => $this->summary($b),
             'canRollback' => $b->status === BuildRecord::SUPERSEDED && $b->hasFiles(),
         ], $this->history);
@@ -452,7 +466,11 @@ final class BuildsView
             $diff = self::json($build->diffJson);
             $blocking = $diff['blocking'] ?? [];
             if ($blocking !== []) {
-                return sprintf('%d removed token%s in use', count($blocking), count($blocking) === 1 ? '' : 's');
+                // "button:outline" (a variant) and "scheme:dark" aren't tokens.
+                $tokens = array_filter($blocking, fn ($b) => ! str_contains((string) ($b['reference'] ?? ''), ':'));
+                $what = count($tokens) === count($blocking) ? 'token' : ($tokens === [] && ! array_filter($blocking, fn ($b) => preg_match('/^(scheme|motion):/', (string) ($b['reference'] ?? '')) === 1) ? 'variant' : 'reference');
+
+                return sprintf('%d removed %s%s in use', count($blocking), $what, count($blocking) === 1 ? '' : 's');
             }
             foreach (self::json($build->reportJson)['issues'] ?? [] as $issue) {
                 if (($issue['severity'] ?? '') === 'error') {
@@ -468,7 +486,7 @@ final class BuildsView
         }
         $s = $diff['summary'] ?? [];
         $parts = [];
-        foreach (['added' => '+%d token%s', 'removed' => '−%d token%s', 'changed' => '%d changed', 'renamed' => '%d renamed', 'deprecated' => '%d deprecated', 'schemeAdded' => '+%d scheme%s', 'schemeChanged' => '%d scheme%s changed'] as $key => $format) {
+        foreach (['added' => '+%d token%s', 'removed' => '−%d token%s', 'changed' => '%d changed', 'renamed' => '%d renamed', 'deprecated' => '%d deprecated', 'schemeAdded' => '+%d scheme%s', 'schemeRemoved' => '−%d scheme%s', 'schemeChanged' => '%d scheme%s changed', 'variantAdded' => '+%d variant%s', 'variantRemoved' => '−%d variant%s'] as $key => $format) {
             $n = (int) ($s[$key] ?? 0) + ($key === 'changed' ? (int) ($s['aliasTarget'] ?? 0) : 0);
             if ($n > 0) {
                 $parts[] = sprintf($format, $n, $n === 1 ? '' : 's');

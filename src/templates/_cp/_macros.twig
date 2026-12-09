@@ -83,7 +83,7 @@
             </p>
             <div class="vf-diff-chips" style="margin-bottom: 16px">
                 {% if s.removed > 0 %}<span class="vf-badge {{ s.blocking > 0 ? 'vf-badge--err' : 'vf-badge--outline' }}">{{ vfText('variflow_cp_n_removed', s.removed) }}{{ s.blocking > 0 ? ' · ' ~ vfText('variflow_cp_n_blocking', s.blocking) }}</span>{% endif %}
-                {% for k in ['changed', 'renamed', 'deprecated', 'added', 'schemes'] %}
+                {% for k in ['changed', 'renamed', 'deprecated', 'added', 'schemes', 'variants'] %}
                     {% if s[k] > 0 %}<span class="vf-badge vf-badge--outline">{{ vfText('variflow_cp_n_' ~ k, s[k]) }}</span>{% endif %}
                 {% endfor %}
                 {% if s|reduce((carry, v) => carry + v, 0) == 0 %}<span class="vf-muted">{{ vfText('variflow_cp_no_changes') }}</span>{% endif %}
@@ -169,6 +169,19 @@
                                 {% set n = (sc.details.changed ?? [])|length + (sc.details.added ?? [])|length + (sc.details.removed ?? [])|length %}
                                 <span class="vf-diff-row__end">{{ vfText('variflow_cp_overrides_changed', n, n == 1 ? '' : 's') }}</span>
                             {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if sec.variants is not empty %}
+                <div class="vf-diff-group">
+                    <h3>{{ vfText('variflow_cp_sec_variants', sec.variants|length) }}</h3>
+                    {% for vr in sec.variants %}
+                        <div class="vf-diff-row{{ vr.blocking ? ' vf-diff-row--blocking' }}">
+                            <code>{{ vr.name }}</code>
+                            <span class="vf-muted">{{ vfText('variflow_cp_' ~ vr.kind) }}</span>
+                            {% if vr.kind == 'variantRemoved' and vr.refs is not null %}<span class="vf-diff-row__end">{{ vr.blocking ? vfText('variflow_cp_still_used', vr.refs, vr.refs == 1 ? '' : 's') : vfText('variflow_cp_refs_n', vr.refs, vr.refs == 1 ? '' : 's') }}</span>{% endif %}
                         </div>
                     {% endfor %}
                 </div>

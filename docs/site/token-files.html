@@ -295,7 +295,8 @@ opacity: shadow colours, scrims and tints stay tokens instead of hand-typed <cod
 <li><strong>Every scheme:</strong> each pair is checked in each scheme.</li>
 <li><strong>What a failure does:</strong> a failing pair is a warning, unless you set <code>'contrastStrict' =&gt; true</code>
 in <code>config/variflow.php</code> (or <strong>Contrast checks</strong> on the Settings page); then a failing <code>text</code>
-pair blocks the build.</li>
+pair blocks the build. A <code>text</code> pair below 1.5:1, which can't be read at all, blocks the build
+either way.</li>
 <li><strong>Translucent colours:</strong> a translucent foreground is mixed over its background first.</li>
 <li><strong>Component variants:</strong> a pair with a token that <a href="#component-variants">variants</a> change is
 checked in every scheme × variant combination, and a failure names it (&quot;in scheme &quot;dark&quot; with
@@ -758,7 +759,7 @@ scheme that swaps an asset that isn't declared.</li>
     </ul>
   </aside>
 </div>
-<script src="assets/search-index.js?v=a1bde51e"></script>
+<script src="assets/search-index.js?v=5935a6ea"></script>
 <script src="assets/site.js?v=7e8165d6"></script>
 </body>
 </html>

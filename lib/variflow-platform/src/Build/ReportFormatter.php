@@ -52,7 +52,7 @@ final class ReportFormatter
         $diff = $result->diff;
         if ($diff !== null) {
             $summary = array_filter($diff->toArray()['summary'], fn ($n, $k) => $n > 0 && $k !== 'blocking', ARRAY_FILTER_USE_BOTH);
-            $lines[] = '  Changes since live: ' . ($summary === [] ? 'none' : implode(', ', array_map(fn ($k, $n) => "{$n} {$k}", array_keys($summary), $summary)));
+            $lines[] = '  Changes since live: ' . ($summary === [] ? 'none' : implode(', ', array_map(fn ($k, $n) => self::change((string) $k, (int) $n), array_keys($summary), $summary)));
             foreach ($diff->blocking as $blocking) {
                 $lines[] = sprintf('    Blocking: %s is removed but used %d time%s', $blocking['reference'], $blocking['count'], $blocking['count'] === 1 ? '' : 's');
             }
@@ -67,13 +67,34 @@ final class ReportFormatter
         return $lines;
     }
 
-    /** @param list<BuildRecord> $history @return array{0: list<string>, 1: list<list<string>>} headers and rows */
+    /**
+     * Builds as rollback --list shows them: the same build number, file hash and CSS file the
+     * control panel shows.
+     *
+     * @param list<BuildRecord> $history @return array{0: list<string>, 1: list<list<string>>} headers and rows
+     */
     public function historyTable(array $history): array
     {
         return [
-            ['ID', 'Status', 'Hash', 'Trigger', 'Created (UTC)', 'Files'],
-            array_map(fn (BuildRecord $b) => [(string) $b->id, $b->status, $b->cssHash() ?? '-', $b->triggeredBy, $b->createdAt->format('Y-m-d H:i:s'), $b->hasFiles() ? 'kept' : '-'], $history),
+            ['Build', 'Status', 'File', 'CSS', 'Trigger', 'Created (UTC)', 'Files'],
+            array_map(fn (BuildRecord $b) => ['#' . $b->id, $b->status, $b->shortFileHash(), $b->cssFile ?? '-', $b->triggeredBy, $b->createdAt->format('Y-m-d H:i:s'), $b->hasFiles() ? 'kept' : '-'], $history),
         ];
+    }
+
+    /** One count of the diff summary in words: "2 removed", "1 variant removed". */
+    private static function change(string $kind, int $n): string
+    {
+        $s = $n === 1 ? '' : 's';
+
+        return match ($kind) {
+            'aliasTarget' => "{$n} alias target{$s} changed",
+            'schemeAdded' => "{$n} scheme{$s} added",
+            'schemeRemoved' => "{$n} scheme{$s} removed",
+            'schemeChanged' => "{$n} scheme{$s} changed",
+            'variantAdded' => "{$n} variant{$s} added",
+            'variantRemoved' => "{$n} variant{$s} removed",
+            default => "{$n} {$kind}",
+        };
     }
 
     /** @param list<Issue> $issues @return array<string, list<Issue>> */

@@ -264,7 +264,8 @@ opacity: shadow colours, scrims and tints stay tokens instead of hand-typed `rgb
 - **Every scheme:** each pair is checked in each scheme.
 - **What a failure does:** a failing pair is a warning, unless you set `'contrastStrict' => true`
   in `config/variflow.php` (or **Contrast checks** on the Settings page); then a failing `text`
-  pair blocks the build.
+  pair blocks the build. A `text` pair below 1.5:1, which can't be read at all, blocks the build
+  either way.
 - **Translucent colours:** a translucent foreground is mixed over its background first.
 - **Component variants:** a pair with a token that [variants](#component-variants) change is
   checked in every scheme × variant combination, and a failure names it ("in scheme "dark" with

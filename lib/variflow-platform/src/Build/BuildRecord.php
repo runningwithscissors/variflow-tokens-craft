@@ -29,6 +29,28 @@ final class BuildRecord
         return $this->cssFile !== null && preg_match('/^tokens\.([0-9a-f]+)\.css$/', $this->cssFile, $m) === 1 ? $m[1] : null;
     }
 
+    /** The token files' hash as people see it: its first 7 characters. */
+    public function shortFileHash(): string
+    {
+        return substr($this->fileHash, 0, 7);
+    }
+
+    /**
+     * How a build is named to people, the same in the CLI and the control panel:
+     * "Build #774 · file 02d5d59 · CSS tokens.2f76b50.css". The CSS part is left out when the
+     * build has no CSS (it failed, or retention removed its files).
+     */
+    public function label(): string
+    {
+        return sprintf('Build #%d · %s', (int) $this->id, $this->hashes());
+    }
+
+    /** The label after "Build #774": "file 02d5d59 · CSS tokens.2f76b50.css". */
+    public function hashes(): string
+    {
+        return 'file ' . $this->shortFileHash() . ($this->cssFile === null ? '' : ' · CSS ' . $this->cssFile);
+    }
+
     public function sourceFile(): ?string
     {
         $hash = $this->cssHash();
@@ -95,6 +117,7 @@ final class BuildRecord
             'status' => $this->status,
             'hash' => $this->cssHash(),
             'fileHash' => $this->fileHash,
+            'label' => $this->label(),
             'cssFile' => $this->cssFile,
             'manifestFile' => $this->manifestFile,
             'triggeredBy' => $this->triggeredBy,

@@ -43,7 +43,7 @@
                     <div class="panel-heading"><div class="title-bar"><h3 class="title-bar__title">{{ vfText('variflow_cp_live_build') }}</h3><div class="title-bar__extra-tools"><span class="vf-badge vf-badge--ok">{{ vfText('variflow_cp_n_live', lb.id) }}</span></div></div></div>
                     <div class="panel-body">
                         <dl class="vf-dl">
-                            <dt>{{ vfText('variflow_cp_file_hash') }}</dt><dd><code>{{ liveCard.fileHash }}</code></dd>
+                            <dt>{{ vfText('variflow_cp_build') }}</dt><dd>{{ liveCard.label }}</dd>
                             <dt>{{ vfText('variflow_cp_built') }}</dt><dd>{{ lb.createdAt|datetime('short') }}</dd>
                             <dt>{{ vfText('variflow_cp_trigger') }}</dt><dd>{{ vfText('variflow_trigger_' ~ lb.triggeredBy) }}</dd>
                             <dt>{{ vfText('variflow_cp_output') }}</dt><dd><code>{{ liveCard.cssFile }}</code>{{ liveCard.cssBytes is not null ? ' · ' ~ (liveCard.cssBytes / 1024)|number_format(1) ~ ' KB' }}</dd>
@@ -62,8 +62,8 @@
                             <li{{ b.status == 'live' ? ' class="vf-history__live"' }}>
                                 <span class="vf-history__top">
                                     <span class="vf-badge {{ tone[b.status] ?? '' }}">{{ vfText('variflow_cp_status_' ~ b.status) }}</span>
-                                    <a href="{{ cpUrl('variflow/builds/' ~ b.id, {site: vfSiteHandle}) }}">#{{ b.id }}</a>
-                                    <code class="vf-muted">{{ row.fileHash }}</code>
+                                    <a href="{{ cpUrl('variflow/builds/' ~ b.id, {site: vfSiteHandle}) }}">{{ vfText('variflow_cp_build_n', b.id) }}</a>
+                                    <span class="vf-muted">· {{ row.hashes }}</span>
                                 </span>
                                 <span class="vf-muted vf-small">{{ b.createdAt|datetime('short') }} · {{ row.summary }}</span>
                                 {% if row.canRollback and canBuild %}<span>{{ vf.rollback(b, vfSiteHandle, true) }}</span>{% endif %}

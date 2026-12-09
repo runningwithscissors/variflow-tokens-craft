@@ -28,6 +28,13 @@ final class ContrastChecker
 {
     public const BACKDROP_TOKEN = 'color.surface.default';
 
+    /**
+     * A text pair below this ratio can't be read at all (1.00:1 is text the colour of its
+     * background), so it's an error even with contrastStrict off. contrastStrict makes every
+     * failing text pair an error.
+     */
+    public const TEXT_UNREADABLE_BELOW = 1.5;
+
     public function __construct(private readonly Resolver $resolver = new Resolver())
     {
     }

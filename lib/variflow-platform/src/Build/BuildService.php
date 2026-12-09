@@ -107,7 +107,7 @@ final class BuildService
                 BuildResult::ROLLED_BACK,
                 $site->shortName,
                 $now,
-                messages: [sprintf('Build #%d is live again%s.', $build->id, $live === null ? '' : sprintf(' (replacing #%d)', $live->id)), ...$tailwind],
+                messages: [sprintf('%s is live again%s.', $now->label(), $live === null ? '' : sprintf(' (replacing #%d)', $live->id)), ...$tailwind],
                 cssUrl: $site->url((string) $now->cssFile),
             );
         });
@@ -170,7 +170,7 @@ final class BuildService
         } catch (InvalidTokenFile $e) {
             $record = $verifyOnly ? null : $this->fail($site, $fileHash, $e->report, null, $trigger);
 
-            return new BuildResult($verifyOnly ? BuildResult::VERIFIED : BuildResult::FAILED, $site->shortName, $record, $e->report, messages: [$e->getMessage()], exitCode: BuildResult::EXIT_ERRORS);
+            return new BuildResult($verifyOnly ? BuildResult::VERIFIED : BuildResult::FAILED, $site->shortName, $record, $e->report, messages: [($record === null ? '' : $record->label() . ' failed: ') . $e->getMessage()], exitCode: BuildResult::EXIT_ERRORS);
         }
 
         // Which rules of each framework map apply, for the coverage line.
@@ -204,7 +204,7 @@ final class BuildService
                 $record,
                 $report,
                 $diff,
-                [sprintf('%d error%s; %s', $count, $count === 1 ? '' : 's', $verifyOnly ? 'a build would fail.' : 'nothing was published. The live build is unchanged.')],
+                [sprintf('%s%d error%s; %s', $record === null ? '' : $record->label() . ' failed: ', $count, $count === 1 ? '' : 's', $verifyOnly ? 'a build would fail.' : 'nothing was published. The live build is unchanged.')],
                 exitCode: BuildResult::EXIT_ERRORS,
             );
         }
@@ -218,7 +218,7 @@ final class BuildService
         } catch (CompileRefused $e) {
             $record = $this->fail($site, $fileHash, $e->report, $diff, $trigger);
 
-            return new BuildResult(BuildResult::FAILED, $site->shortName, $record, $e->report, $diff, [$e->getMessage()], exitCode: BuildResult::EXIT_ERRORS);
+            return new BuildResult(BuildResult::FAILED, $site->shortName, $record, $e->report, $diff, [$record->label() . ' failed: ' . $e->getMessage()], exitCode: BuildResult::EXIT_ERRORS);
         }
 
         $source = $sources->snapshot();
@@ -229,14 +229,14 @@ final class BuildService
                 || ($compiled->layoutFileName !== null && ! $this->files->exists($site->path($compiled->layoutFileName)))
                 || ($compiled->motionFileName !== null && ! $this->files->exists($site->path($compiled->motionFileName)))
                 || ($compiled->motionScriptFileName !== null && ! $this->files->exists($site->path($compiled->motionScriptFileName)));
-            $message = sprintf('Unchanged: the output matches live build #%d (%s). Nothing published.', $live->id, $compiled->hash);
+            $message = sprintf('Unchanged: the output matches live %s. Nothing published.', lcfirst($live->label()));
             if ($missing) {
                 try {
                     $this->writeFiles($site, $compiled, $source);
                 } catch (\RuntimeException $e) {
                     return BuildResult::problem($site->shortName, 'The live build\'s files are missing and couldn\'t be written again: ' . $e->getMessage(), $report);
                 }
-                $message = sprintf('Unchanged: the output matches live build #%d (%s). Its files were missing from the output folder; wrote them again.', $live->id, $compiled->hash);
+                $message = sprintf('Unchanged: the output matches live %s. Its files were missing from the output folder; wrote them again.', lcfirst($live->label()));
             }
 
             return new BuildResult(BuildResult::UNCHANGED, $site->shortName, $live, $report, $diff, [$message, ...$this->tailwind($site, $compiled->manifestJson)], $site->url((string) $live->cssFile), $compiled->notes);
@@ -267,7 +267,7 @@ final class BuildService
             $record,
             $report,
             $diff,
-            [sprintf('Published build #%d (%s)%s.', $id, $compiled->hash, $warnings === 0 ? '' : sprintf(' with %d warning%s', $warnings, $warnings === 1 ? '' : 's')), ...$tailwind],
+            [sprintf('Published %s%s.', lcfirst($record->label()), $warnings === 0 ? '' : sprintf(', with %d warning%s', $warnings, $warnings === 1 ? '' : 's')), ...$tailwind],
             $site->url($compiled->cssFileName),
             $compiled->notes,
         );

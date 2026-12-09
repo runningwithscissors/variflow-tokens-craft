@@ -634,7 +634,12 @@ final class Validator
             }
             $params += ['ratio' => $result->ratio, 'required' => $result->required()];
             $message = sprintf('%s on %s%s has contrast %.2f:1; %s needs %s:1.', $pair->fg, $pair->bg, $where, $result->ratio, $pair->rule, $pair->rule === 'text' ? '4.5' : '3');
-            $issues[] = ($options->contrastStrict && $pair->rule === ContrastPair::RULE_TEXT)
+            $text = $pair->rule === ContrastPair::RULE_TEXT;
+            $unreadable = $text && $result->ratio < ContrastChecker::TEXT_UNREADABLE_BELOW;
+            if ($unreadable && ! $options->contrastStrict) {
+                $message .= sprintf(' Below %s:1 text can\'t be read, so this fails the build even with contrastStrict off.', ContrastChecker::TEXT_UNREADABLE_BELOW);
+            }
+            $issues[] = ($text && ($options->contrastStrict || $unreadable))
                 ? Issue::error('contrast_text_fail', $message, $params, $pair->fg, $result->scheme, ...$at)
                 : Issue::warning('contrast_low', $message, $params, $pair->fg, $result->scheme, ...$at);
         }

@@ -17,6 +17,9 @@ enum DiffKind: string
     case SchemeAdded = 'schemeAdded';
     case SchemeRemoved = 'schemeRemoved';
     case SchemeChanged = 'schemeChanged';
+    // Component variants ("button:outline", 1.3.0) added to or removed from a group.
+    case VariantAdded = 'variantAdded';
+    case VariantRemoved = 'variantRemoved';
 
     public function rank(): int
     {
@@ -26,5 +29,10 @@ enum DiffKind: string
     public function isScheme(): bool
     {
         return in_array($this, [self::SchemeAdded, self::SchemeRemoved, self::SchemeChanged], true);
+    }
+
+    public function isVariant(): bool
+    {
+        return $this === self::VariantAdded || $this === self::VariantRemoved;
     }
 }

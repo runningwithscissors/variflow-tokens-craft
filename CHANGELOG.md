@@ -13,7 +13,8 @@ for ExpressionEngine does, with Craft's commands, Twig functions, field and cont
 - Automatic builds on control panel requests, on by default in dev mode.
 - `config/variflow.php`, with per-site settings by site handle.
 - Colour schemes, component variants, a layout grid, assets and motion presets, all from the
-  token file. Contrast pairs are checked on every build.
+  token file. Contrast pairs are checked on every build, and text below 1.5:1 (text you can't
+  read) fails the build even with `contrastStrict` off.
 
 ### Templates
 - `{{ variflowCss() }}`, `{{ variflowLayoutCss() }}`, `{{ variflowValue('…') }}`,

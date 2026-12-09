@@ -66,9 +66,11 @@ final class BenchSet
             }
             $schemes[$name] = ['overrides' => $overrides];
         }
+        // The colours are random, so a text pair could fall below ContrastChecker::TEXT_UNREADABLE_BELOW
+        // and fail the build. ui pairs are checked the same way but never fail it.
         $pairs = [];
         for ($i = 0; $i < 10; $i++) {
-            $pairs[] = ['fg' => $p . 'semantic.s' . $i, 'bg' => $p . 'semantic.s' . ($i + 10), 'rule' => $i % 2 ? 'ui' : 'text'];
+            $pairs[] = ['fg' => $p . 'semantic.s' . $i, 'bg' => $p . 'semantic.s' . ($i + 10), 'rule' => 'ui'];
         }
         $extensions = ['variflow' => ['schemes' => $schemes, 'defaultScheme' => 'light', 'contrastPairs' => $pairs]];
         if ($group !== '') {
