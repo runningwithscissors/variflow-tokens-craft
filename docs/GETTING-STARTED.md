@@ -26,7 +26,7 @@ do by hand.
    the control panel), or with Composer:
 
    ```sh
-   composer require bison-digital/craft-variflow
+   composer require variflow/craft-tokens
    php craft plugin/install variflow
    ```
 
@@ -177,7 +177,7 @@ Load the page. The section should take the Dark scheme's colours. If it doesn't:
 Update the plugin as you update any other: **Utilities › Updates** in the control panel, or
 
 ```sh
-composer update bison-digital/craft-variflow
+composer update variflow/craft-tokens
 php craft up
 ```
 

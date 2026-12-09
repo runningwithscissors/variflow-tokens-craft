@@ -1,6 +1,6 @@
 # Variflow Tokens for Craft CMS
 
-`bison-digital/craft-variflow`, handle `variflow`, namespace `BisonDigital\Variflow\Craft\`.
+`variflow/craft-tokens`, handle `variflow`, namespace `BisonDigital\Variflow\Craft\`.
 
 Variflow Tokens brings a site's W3C DTCG design tokens into Craft. It compiles them to hashed CSS,
 publishes a build only when the token file has no errors, keeps earlier builds for rollback, and
@@ -19,7 +19,7 @@ Craft CMS 5 and PHP 8.2 or newer. See [docs/compat.md](../docs/compat.md).
 ## Install
 
 ```sh
-composer require bison-digital/craft-variflow
+composer require variflow/craft-tokens
 php craft plugin/install variflow
 php craft variflow/init      # writes config/tokens/site.tokens.json
 php craft variflow/build
